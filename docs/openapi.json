@@ -1,0 +1,469 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Lifune API",
+    "version": "0.1.0",
+    "description": "Personal Life Management Platform API (NestJS 11 Modular Monolith + Fastify + Drizzle ORM + pg-boss). Rendered via lightweight custom Next.js /api-docs Explorer instead of Swagger UI."
+  },
+  "servers": [
+    {
+      "url": "http://localhost:4000",
+      "description": "Local Development Server"
+    }
+  ],
+  "tags": [
+    { "name": "System", "description": "Health checks & platform metadata" },
+    { "name": "Auth", "description": "Invite-only authentication, refresh rotation & Google Sign-In" },
+    { "name": "Workspaces", "description": "Personal & Shared workspaces, invitations, RBAC & Opt-in Free/Busy" },
+    { "name": "Tasks", "description": "Projects, tasks, time-blocking & checklists" },
+    { "name": "Calendar", "description": "Local calendars, Free/Busy engine & Google Calendar sync" },
+    { "name": "Habits", "description": "Daily/weekly habits, flexible streaks & shared habit tracking" },
+    { "name": "Nutrition", "description": "Personal-only nutrition targets, foods library & snapshotted meal logs" },
+    { "name": "Finance", "description": "VND accounts, INCOME/EXPENSE/TRANSFER transactions & calendar-month budgets" },
+    { "name": "AI Assistant", "description": "Marten Multi-Agent router, structured tools, tiered approvals & usage metering" },
+    { "name": "Body & Notes", "description": "Body tracking (R2), Markdown notes (pgvector RAG) & Google Sheets/Tasks" },
+    { "name": "Analytics", "description": "Cross-module summaries, reports & weekly AI reviews" }
+  ],
+  "paths": {
+    "/health/live": {
+      "get": {
+        "tags": ["System"],
+        "summary": "Liveness probe",
+        "description": "Returns immediately when the NestJS Fastify HTTP process is running.",
+        "x-status": "live",
+        "x-phase": "Phase 0",
+        "x-auth": "public",
+        "responses": {
+          "200": {
+            "description": "Service process is alive",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": { "type": "string", "example": "ok" },
+                    "service": { "type": "string", "example": "lifune-api" },
+                    "uptimeSeconds": { "type": "number", "example": 12.4 },
+                    "timestamp": { "type": "string", "format": "date-time" }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/health/ready": {
+      "get": {
+        "tags": ["System"],
+        "summary": "Readiness probe (PostgreSQL + pg-boss)",
+        "description": "Runs SELECT 1 against PostgreSQL and verifies the pg-boss job queue is healthy.",
+        "x-status": "live",
+        "x-phase": "Phase 0",
+        "x-auth": "public",
+        "responses": {
+          "200": {
+            "description": "All dependencies are healthy",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": { "type": "string", "example": "ok" },
+                    "checks": {
+                      "type": "object",
+                      "properties": {
+                        "database": {
+                          "type": "object",
+                          "properties": {
+                            "status": { "type": "string", "example": "up" },
+                            "latencyMs": { "type": "number", "example": 2 }
+                          }
+                        },
+                        "jobQueue": {
+                          "type": "object",
+                          "properties": {
+                            "status": { "type": "string", "example": "up" },
+                            "engine": { "type": "string", "example": "pg-boss" }
+                          }
+                        }
+                      }
+                    },
+                    "timestamp": { "type": "string", "format": "date-time" }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "One or more dependencies are degraded"
+          }
+        }
+      }
+    },
+    "/api/v1/system/meta": {
+      "get": {
+        "tags": ["System"],
+        "summary": "Platform architecture metadata",
+        "description": "Returns runtime metadata for Lifune API (version, active phase, ORM, queue engine, default timezone).",
+        "x-status": "live",
+        "x-phase": "Phase 0",
+        "x-auth": "public",
+        "responses": {
+          "200": {
+            "description": "System metadata",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "name": { "type": "string", "example": "Lifune API" },
+                    "version": { "type": "string", "example": "0.1.0" },
+                    "phase": { "type": "string", "example": "Phase 0" },
+                    "architecture": { "type": "string", "example": "NestJS 11 Modular Monolith (Fastify)" },
+                    "orm": { "type": "string", "example": "Drizzle ORM" },
+                    "queue": { "type": "string", "example": "pg-boss" },
+                    "timezone": { "type": "string", "example": "Asia/Ho_Chi_Minh" },
+                    "timestamp": { "type": "string", "format": "date-time" }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/login": {
+      "post": {
+        "tags": ["Auth"],
+        "summary": "Login with email & password",
+        "description": "Verifies Argon2id hash, issues 15m JWT access token and rotates 30d DB-backed refresh token cookie/token.",
+        "x-status": "coming_soon",
+        "x-phase": "Phase 1",
+        "x-auth": "public",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["email", "password"],
+                "properties": {
+                  "email": { "type": "string", "format": "email" },
+                  "password": { "type": "string", "minLength": 8 }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Authenticated session" },
+          "401": { "description": "Invalid credentials" }
+        }
+      }
+    },
+    "/api/v1/auth/refresh": {
+      "post": {
+        "tags": ["Auth"],
+        "summary": "Rotate refresh token",
+        "description": "Performs refresh token rotation with reuse detection to revoke compromised token chains.",
+        "x-status": "coming_soon",
+        "x-phase": "Phase 1",
+        "x-auth": "public",
+        "responses": { "200": { "description": "New access + refresh tokens" } }
+      }
+    },
+    "/api/v1/auth/accept-invite": {
+      "post": {
+        "tags": ["Auth"],
+        "summary": "Register via invite-only token",
+        "description": "Accepts a single-use 72h SHA-256-hashed invitation locked to the invited email address.",
+        "x-status": "coming_soon",
+        "x-phase": "Phase 1",
+        "x-auth": "public",
+        "responses": {
+          "201": { "description": "User created with automatic Personal Workspace" },
+          "403": { "description": "Invalid or expired invitation" }
+        }
+      }
+    },
+    "/api/v1/auth/google": {
+      "post": {
+        "tags": ["Auth"],
+        "summary": "Invite-only Google Sign-In",
+        "description": "Verifies Google ID token (openid email profile) and signs in only invited/existing family users.",
+        "x-status": "coming_soon",
+        "x-phase": "Phase 1",
+        "x-auth": "public",
+        "responses": { "200": { "description": "Authenticated session" } }
+      }
+    },
+    "/api/v1/workspaces": {
+      "get": {
+        "tags": ["Workspaces"],
+        "summary": "List user workspaces",
+        "description": "Returns Personal and Shared workspaces the authenticated user belongs to, along with RBAC role.",
+        "x-status": "coming_soon",
+        "x-phase": "Phase 1",
+        "x-auth": "jwt",
+        "responses": { "200": { "description": "Workspace list" } }
+      },
+      "post": {
+        "tags": ["Workspaces"],
+        "summary": "Create a shared workspace",
+        "description": "Creates a SHARED workspace (e.g., family, friends, or project group) with creator assigned as OWNER.",
+        "x-status": "coming_soon",
+        "x-phase": "Phase 1",
+        "x-auth": "jwt",
+        "responses": { "201": { "description": "Created shared workspace" } }
+      }
+    },
+    "/api/v1/workspaces/{workspaceId}/free-busy-settings": {
+      "patch": {
+        "tags": ["Workspaces"],
+        "summary": "Update Opt-in Free/Busy sharing",
+        "description": "Allows a member to opt in/out of sharing anonymized BUSY time blocks with a Shared Workspace.",
+        "x-status": "coming_soon",
+        "x-phase": "Phase 1",
+        "x-auth": "jwt+workspace",
+        "responses": { "200": { "description": "Updated privacy setting" } }
+      }
+    },
+    "/api/v1/tasks": {
+      "get": {
+        "tags": ["Tasks"],
+        "summary": "List workspace tasks",
+        "description": "Supports filtering by status, priority, project, due date window (today/overdue).",
+        "x-status": "coming_soon",
+        "x-phase": "Phase 2",
+        "x-auth": "jwt+workspace",
+        "responses": { "200": { "description": "Paginated tasks" } }
+      },
+      "post": {
+        "tags": ["Tasks"],
+        "summary": "Create a task",
+        "description": "Creates a task scoped strictly to the active workspace.",
+        "x-status": "coming_soon",
+        "x-phase": "Phase 2",
+        "x-auth": "jwt+workspace",
+        "responses": { "201": { "description": "Created task" } }
+      }
+    },
+    "/api/v1/tasks/{taskId}/time-block": {
+      "post": {
+        "tags": ["Tasks"],
+        "summary": "Time-block task onto Calendar",
+        "description": "Explicitly creates a real calendar_event linked via linkedTaskId (Business Rule #7).",
+        "x-status": "coming_soon",
+        "x-phase": "Phase 2",
+        "x-auth": "jwt+workspace",
+        "responses": { "201": { "description": "Created linked calendar event" } }
+      }
+    },
+    "/api/v1/finance/transactions": {
+      "get": {
+        "tags": ["Finance"],
+        "summary": "List VND transactions",
+        "description": "Lists INCOME, EXPENSE, and TRANSFER records stored as BIGINT VND.",
+        "x-status": "coming_soon",
+        "x-phase": "Phase 2",
+        "x-auth": "jwt+workspace",
+        "responses": { "200": { "description": "Transactions list" } }
+      },
+      "post": {
+        "tags": ["Finance"],
+        "summary": "Record transaction (INCOME / EXPENSE / TRANSFER)",
+        "description": "Internal TRANSFER updates two account balances without affecting income/expense or budget totals (Business Rule #1).",
+        "x-status": "coming_soon",
+        "x-phase": "Phase 2",
+        "x-auth": "jwt+workspace",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["type", "amountVnd", "accountId"],
+                "properties": {
+                  "type": { "type": "string", "enum": ["INCOME", "EXPENSE", "TRANSFER"] },
+                  "amountVnd": { "type": "integer", "example": 150000 },
+                  "accountId": { "type": "string", "format": "uuid" },
+                  "targetAccountId": { "type": "string", "format": "uuid" },
+                  "categoryId": { "type": "string", "format": "uuid" },
+                  "note": { "type": "string" }
+                }
+              }
+            }
+          }
+        },
+        "responses": { "201": { "description": "Transaction recorded" } }
+      }
+    },
+    "/api/v1/finance/budgets/summary": {
+      "get": {
+        "tags": ["Finance"],
+        "summary": "Monthly calendar-month budget summary",
+        "description": "Calculates spent % against budgets strictly on the calendar month (day 1 to last day, Business Rule #2).",
+        "x-status": "coming_soon",
+        "x-phase": "Phase 2",
+        "x-auth": "jwt+workspace",
+        "responses": { "200": { "description": "Budget usage and threshold alerts" } }
+      }
+    },
+    "/api/v1/habits": {
+      "get": {
+        "tags": ["Habits"],
+        "summary": "List habits with streaks",
+        "description": "Supports DAILY and WEEKLY_TARGET frequencies; shared workspaces display each member's streak side-by-side.",
+        "x-status": "coming_soon",
+        "x-phase": "Phase 2",
+        "x-auth": "jwt+workspace",
+        "responses": { "200": { "description": "Habits with computed streaks" } }
+      }
+    },
+    "/api/v1/habits/{habitId}/logs": {
+      "put": {
+        "tags": ["Habits"],
+        "summary": "Tick or backfill habit log",
+        "description": "Idempotent upsert on (habit_id, user_id, log_date); allows yesterday backfill in Asia/Ho_Chi_Minh.",
+        "x-status": "coming_soon",
+        "x-phase": "Phase 2",
+        "x-auth": "jwt+workspace",
+        "responses": { "200": { "description": "Updated log and streak" } }
+      }
+    },
+    "/api/v1/nutrition/today": {
+      "get": {
+        "tags": ["Nutrition"],
+        "summary": "Get daily nutrition summary (Personal only)",
+        "description": "Returns remaining kcal/protein/carbs/fat vs targets (default 2500 kcal, 180P/70F/288C). Blocked in Shared Workspaces.",
+        "x-status": "coming_soon",
+        "x-phase": "Phase 2",
+        "x-auth": "jwt+workspace",
+        "responses": {
+          "200": { "description": "Today's snapshotted meal totals" },
+          "403": { "description": "Nutrition is only accessible in Personal Workspace" }
+        }
+      }
+    },
+    "/api/v1/nutrition/meals": {
+      "post": {
+        "tags": ["Nutrition"],
+        "summary": "Log meal with macro snapshot",
+        "description": "Snapshots calories/protein/carbs/fat directly into meal_items so later food edits never alter history (Business Rule #5).",
+        "x-status": "coming_soon",
+        "x-phase": "Phase 2",
+        "x-auth": "jwt+workspace",
+        "responses": { "201": { "description": "Meal logged" } }
+      }
+    },
+    "/api/v1/calendar/events": {
+      "get": {
+        "tags": ["Calendar"],
+        "summary": "List calendar events & task deadline overlays",
+        "description": "Returns local + synced Google events plus read-only task due-date overlays without duplicating DB rows.",
+        "x-status": "coming_soon",
+        "x-phase": "Phase 2",
+        "x-auth": "jwt+workspace",
+        "responses": { "200": { "description": "Events and overlays" } }
+      }
+    },
+    "/api/v1/calendar/free-busy": {
+      "post": {
+        "tags": ["Calendar"],
+        "summary": "Compute common free slots",
+        "description": "Deterministic TypeScript interval merge respecting Opt-in Free/Busy privacy (strips 100% of personal event titles).",
+        "x-status": "coming_soon",
+        "x-phase": "Phase 2",
+        "x-auth": "jwt+workspace",
+        "responses": { "200": { "description": "Available time slots" } }
+      }
+    },
+    "/api/v1/integrations/google/calendar/sync": {
+      "post": {
+        "tags": ["Calendar"],
+        "summary": "Trigger Google Calendar incremental sync",
+        "description": "Enqueues a pg-boss job using syncToken (fallback 410 Gone). Token encrypted with AES-256-GCM.",
+        "x-status": "coming_soon",
+        "x-phase": "Phase 3",
+        "x-auth": "jwt+workspace",
+        "responses": { "202": { "description": "Sync job enqueued" } }
+      }
+    },
+    "/api/v1/ai/chat": {
+      "post": {
+        "tags": ["AI Assistant"],
+        "summary": "Send message to Multi-Agent AI Orchestrator",
+        "description": "Routes via Flash triage to Domain Specialists or Pro Planner. Streams SSE events, Undo tokens (Tier 1), and Confirm Cards (Tier 2).",
+        "x-status": "coming_soon",
+        "x-phase": "Phase 3",
+        "x-auth": "jwt+workspace",
+        "responses": { "200": { "description": "SSE stream of assistant output and tool cards" } }
+      }
+    },
+    "/api/v1/ai/approvals/{approvalId}/confirm": {
+      "post": {
+        "tags": ["AI Assistant"],
+        "summary": "Execute pending Tier 2 AI action",
+        "description": "Validates ownership, TTL (15m), idempotency key, and RBAC before executing deletes, Google Calendar writes, or transactions >= 2M VND.",
+        "x-status": "coming_soon",
+        "x-phase": "Phase 3",
+        "x-auth": "jwt+workspace",
+        "responses": { "200": { "description": "Action executed and audited" } }
+      }
+    },
+    "/api/v1/ai/executions/{executionId}/undo": {
+      "post": {
+        "tags": ["AI Assistant"],
+        "summary": "Undo a Tier 1 auto-executed AI action",
+        "description": "Rolls back / soft-deletes a low-risk write created by the AI assistant in one click.",
+        "x-status": "coming_soon",
+        "x-phase": "Phase 3",
+        "x-auth": "jwt+workspace",
+        "responses": { "200": { "description": "Action reverted" } }
+      }
+    },
+    "/api/v1/body/measurements": {
+      "post": {
+        "tags": ["Body & Notes"],
+        "summary": "Log body measurement (Personal only)",
+        "description": "Records weight, body fat %, and measurements for fat-loss/muscle-retention tracking.",
+        "x-status": "coming_soon",
+        "x-phase": "Phase 4",
+        "x-auth": "jwt+workspace",
+        "responses": { "201": { "description": "Measurement saved" } }
+      }
+    },
+    "/api/v1/notes": {
+      "get": {
+        "tags": ["Body & Notes"],
+        "summary": "Search workspace notes (pgvector RAG)",
+        "description": "Semantic search over note_chunks strictly filtered by workspace_id.",
+        "x-status": "coming_soon",
+        "x-phase": "Phase 5",
+        "x-auth": "jwt+workspace",
+        "responses": { "200": { "description": "Relevant notes" } }
+      }
+    },
+    "/api/v1/integrations/google/sheets/export": {
+      "post": {
+        "tags": ["Body & Notes"],
+        "summary": "Export finance report to Google Sheets",
+        "description": "Uses drive.file scope only (no CASA Tier 2) to generate a formatted monthly sheet.",
+        "x-status": "coming_soon",
+        "x-phase": "Phase 5",
+        "x-auth": "jwt+workspace",
+        "responses": { "201": { "description": "Google Sheet URL" } }
+      }
+    },
+    "/api/v1/analytics/overview": {
+      "get": {
+        "tags": ["Analytics"],
+        "summary": "Cross-module performance analytics",
+        "description": "Aggregates tasks, habits, nutrition, body weight, and VND cash flow trends.",
+        "x-status": "coming_soon",
+        "x-phase": "Phase 6",
+        "x-auth": "jwt+workspace",
+        "responses": { "200": { "description": "Analytics dataset" } }
+      }
+    }
+  }
+}
