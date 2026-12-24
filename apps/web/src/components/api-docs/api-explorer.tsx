@@ -1,0 +1,905 @@
+'use client';
+
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { AnimatePresence, motion } from 'motion/react';
+import {
+  Braces,
+  Download,
+  RefreshCw,
+  Search,
+  Copy,
+  Check,
+  Play,
+  Lock,
+  Globe,
+  Database,
+  Layers,
+  ChevronDown,
+  X,
+  Clock,
+} from 'lucide-react';
+import type {
+  EndpointStatus,
+  HealthReadyResponse,
+  OpenApiDocument,
+  OpenApiOperation,
+} from '@lifune/shared';
+import { WorkspaceHeader } from '@/components/layout/workspace-header';
+import { MotionIcon } from '@/components/ui/motion-icon';
+import { ApiResponseSkeleton, PixelSkeleton } from '@/components/ui/pixel-skeleton';
+import { useI18n } from '@/providers/i18n-provider';
+import { cn } from '@/lib/utils';
+
+interface FlattenedEndpoint {
+  id: string;
+  path: string;
+  method: string;
+  tag: string;
+  status: EndpointStatus;
+  phase: string;
+  auth: string;
+  operation: OpenApiOperation;
+}
+
+interface FieldRow {
+  name: string;
+  type: string;
+  required: boolean;
+  detail: string;
+}
+
+const METHOD_COLORS: Record<string, string> = {
+  GET: 'border-emerald-500/35 bg-emerald-500/12 text-emerald-700 dark:text-emerald-300',
+  POST: 'border-blue-500/35 bg-blue-500/12 text-blue-700 dark:text-blue-300',
+  PUT: 'border-amber-500/35 bg-amber-500/12 text-amber-700 dark:text-amber-300',
+  PATCH: 'border-violet-500/35 bg-violet-500/12 text-violet-700 dark:text-violet-300',
+  DELETE: 'border-rose-500/35 bg-rose-500/12 text-rose-700 dark:text-rose-300',
+};
+
+const API_BASE_URL = (process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4000').replace(
+  /\/$/,
+  '',
+);
+
+function parseSchemaToRows(schema?: Record<string, unknown>, prefix = ''): FieldRow[] {
+  if (!schema || typeof schema !== 'object') return [];
+  const props = schema.properties as Record<string, Record<string, unknown>> | undefined;
+  const requiredList = Array.isArray(schema.required) ? (schema.required as string[]) : [];
+  if (!props) return [];
+
+  const rows: FieldRow[] = [];
+  for (const [key, def] of Object.entries(props)) {
+    const fieldName = prefix ? `${prefix}.${key}` : key;
+    const rawType = typeof def.type === 'string' ? def.type : 'object';
+    const format = typeof def.format === 'string' ? ` (${def.format})` : '';
+    const enumVals = Array.isArray(def.enum) ? `enum: ${(def.enum as string[]).join(' | ')}` : '';
+    const example =
+      def.example !== undefined
+        ? `eg: ${typeof def.example === 'string' ? def.example : JSON.stringify(def.example)}`
+        : '';
+    const desc = typeof def.description === 'string' ? def.description : '';
+
+    rows.push({
+      name: fieldName,
+      type: `${rawType}${format}`,
+      required: requiredList.includes(key),
+      detail: [example, enumVals, desc].filter(Boolean).join(' · ') || '—',
+    });
+
+    if (rawType === 'object' && def.properties) {
+      rows.push(...parseSchemaToRows(def, fieldName));
+    }
+  }
+  return rows;
+}
+
+function buildSampleFromSchema(schema?: Record<string, unknown>): unknown {
+  if (!schema || typeof schema !== 'object') return null;
+  if (schema.example !== undefined) return schema.example;
+  const props = schema.properties as Record<string, Record<string, unknown>> | undefined;
+  if (!props) return null;
+
+  const out: Record<string, unknown> = {};
+  for (const [key, def] of Object.entries(props)) {
+    if (def.example !== undefined) {
+      out[key] = def.example;
+    } else if (def.type === 'object' && def.properties) {
+      out[key] = buildSampleFromSchema(def);
+    } else if (def.type === 'number' || def.type === 'integer') {
+      out[key] = 0;
+    } else if (def.type === 'boolean') {
+      out[key] = true;
+    } else if (def.format === 'date-time') {
+      out[key] = '2026-12-24T08:00:00.000Z';
+    } else if (Array.isArray(def.enum) && def.enum.length > 0) {
+      out[key] = def.enum[0];
+    } else {
+      out[key] = 'string';
+    }
+  }
+  return out;
+}
+
+function JsonHighlighter({ text }: { text: string }) {
+  const lines = text.split('\n');
+  return (
+    <pre className="font-mono text-[11px] leading-relaxed overflow-x-auto text-zinc-100 m-0">
+      {lines.map((line, i) => {
+        const keyMatch = line.match(/^(\s*)("[^"]+"):\s*(.*)$/);
+        if (!keyMatch) {
+          return (
+            <div key={i} className="text-zinc-300">
+              {line}
+            </div>
+          );
+        }
+        const [, indent, key, rest] = keyMatch;
+        let valClass = 'text-zinc-200';
+        if (rest.startsWith('"')) valClass = 'text-emerald-300';
+        else if (/^\d/.test(rest)) valClass = 'text-amber-300';
+        else if (rest.startsWith('true') || rest.startsWith('false') || rest.startsWith('null'))
+          valClass = 'text-sky-300';
+        return (
+          <div key={i}>
+            <span>{indent}</span>
+            <span className="text-indigo-300">{key}</span>
+            <span className="text-zinc-400">: </span>
+            <span className={valClass}>{rest}</span>
+          </div>
+        );
+      })}
+    </pre>
+  );
+}
+
+export function ApiExplorer({ spec }: { spec: OpenApiDocument }) {
+  const { t } = useI18n();
+
+  const endpoints = useMemo<FlattenedEndpoint[]>(() => {
+    const list: FlattenedEndpoint[] = [];
+    for (const [path, methods] of Object.entries(spec.paths)) {
+      for (const [method, operation] of Object.entries(methods)) {
+        const upper = method.toUpperCase();
+        list.push({
+          id: `${upper}:${path}`,
+          path,
+          method: upper,
+          tag: operation.tags?.[0] ?? 'General',
+          status: operation['x-status'] ?? 'coming_soon',
+          phase: operation['x-phase'] ?? 'TBD',
+          auth: operation['x-auth'] ?? 'jwt+workspace',
+          operation,
+        });
+      }
+    }
+    return list;
+  }, [spec]);
+
+  const liveEndpoints = useMemo(() => endpoints.filter((e) => e.status === 'live'), [endpoints]);
+  const plannedEndpoints = useMemo(() => endpoints.filter((e) => e.status !== 'live'), [endpoints]);
+
+  const [listTab, setListTab] = useState<'live' | 'planned'>('live');
+  const [search, setSearch] = useState('');
+  const [selectedId, setSelectedId] = useState<string>(
+    liveEndpoints[0]?.id ?? endpoints[0]?.id ?? '',
+  );
+  const [schemaView, setSchemaView] = useState<'table' | 'json'>('table');
+  const [codeLang, setCodeLang] = useState<'curl' | 'fetch'>('curl');
+  const [mobilePane, setMobilePane] = useState<'doc' | 'try'>('doc');
+  const [pickerOpen, setPickerOpen] = useState(false);
+  const [copiedKey, setCopiedKey] = useState<string | null>(null);
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  const [tryState, setTryState] = useState<{
+    loading: boolean;
+    httpStatus?: number;
+    latencyMs?: number;
+    body?: string;
+    error?: string;
+  }>({ loading: false });
+
+  const [health, setHealth] = useState<{
+    loading: boolean;
+    online: boolean;
+    latencyMs?: number;
+    data?: HealthReadyResponse;
+  }>({ loading: true, online: false });
+
+  const checkHealth = useCallback(async () => {
+    setHealth((prev) => ({ ...prev, loading: true }));
+    const start = performance.now();
+    try {
+      const res = await fetch(`${API_BASE_URL}/health/ready`, { cache: 'no-store' });
+      const latencyMs = Math.round(performance.now() - start);
+      const data = (await res.json()) as HealthReadyResponse;
+      setHealth({ loading: false, online: res.ok, latencyMs, data });
+    } catch {
+      setHealth({ loading: false, online: false });
+    }
+  }, []);
+
+  useEffect(() => {
+    void checkHealth();
+  }, [checkHealth]);
+
+  const activeList = useMemo(() => {
+    const base = listTab === 'live' ? liveEndpoints : plannedEndpoints;
+    const q = search.trim().toLowerCase();
+    if (!q) return base;
+    return base.filter(
+      (ep) =>
+        ep.path.toLowerCase().includes(q) ||
+        ep.method.toLowerCase().includes(q) ||
+        ep.tag.toLowerCase().includes(q) ||
+        (ep.operation.summary ?? '').toLowerCase().includes(q),
+    );
+  }, [listTab, liveEndpoints, plannedEndpoints, search]);
+
+  const groupedEndpoints = useMemo(() => {
+    return activeList.reduce<Record<string, FlattenedEndpoint[]>>((acc, ep) => {
+      (acc[ep.tag] ??= []).push(ep);
+      return acc;
+    }, {});
+  }, [activeList]);
+
+  const selectedEndpoint = useMemo(
+    () => endpoints.find((e) => e.id === selectedId) ?? activeList[0] ?? endpoints[0],
+    [endpoints, selectedId, activeList],
+  );
+
+  useEffect(() => {
+    setTryState({ loading: false });
+  }, [selectedEndpoint?.id]);
+
+  const copyText = (key: string, value: string) => {
+    void navigator.clipboard?.writeText(value);
+    setCopiedKey(key);
+    setTimeout(() => setCopiedKey(null), 1500);
+  };
+
+  const handleDownloadJson = () => {
+    const blob = new Blob([JSON.stringify(spec, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'lifune-openapi-3.1.json';
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const handleSendRequest = async () => {
+    if (!selectedEndpoint || selectedEndpoint.status !== 'live') return;
+    setTryState({ loading: true });
+    const start = performance.now();
+    try {
+      const res = await fetch(`${API_BASE_URL}${selectedEndpoint.path}`, {
+        method: selectedEndpoint.method,
+        cache: 'no-store',
+      });
+      const latencyMs = Math.round(performance.now() - start);
+      const raw = await res.text();
+      let formatted = raw;
+      try {
+        formatted = JSON.stringify(JSON.parse(raw), null, 2);
+      } catch {
+        // leave plain text
+      }
+      setTryState({ loading: false, httpStatus: res.status, latencyMs, body: formatted });
+    } catch (err) {
+      setTryState({
+        loading: false,
+        error: err instanceof Error ? err.message : 'Network error',
+      });
+    }
+  };
+
+  const reqSchema = selectedEndpoint?.operation.requestBody?.content?.['application/json']?.schema;
+  const res200Schema =
+    selectedEndpoint?.operation.responses?.['200']?.content?.['application/json']?.schema;
+
+  const reqRows = useMemo(() => parseSchemaToRows(reqSchema), [reqSchema]);
+  const resRows = useMemo(() => parseSchemaToRows(res200Schema), [res200Schema]);
+  const reqSample = useMemo(() => buildSampleFromSchema(reqSchema), [reqSchema]);
+  const resSample = useMemo(() => buildSampleFromSchema(res200Schema), [res200Schema]);
+
+  const fullUrl = selectedEndpoint ? `${API_BASE_URL}${selectedEndpoint.path}` : API_BASE_URL;
+  const curlSnippet = selectedEndpoint
+    ? `curl -X ${selectedEndpoint.method} "${fullUrl}" \\\n  -H "Accept: application/json"`
+    : '';
+  const fetchSnippet = selectedEndpoint
+    ? `const res = await fetch("${fullUrl}", {\n  method: "${selectedEndpoint.method}",\n  headers: { Accept: "application/json" },\n});\nconst data = await res.json();`
+    : '';
+
+  const renderNavigatorList = (onPick?: () => void) => (
+    <div className="flex flex-col h-full">
+      {/* 2-Tab Split: Active (Live) vs Planned */}
+      <div className="grid grid-cols-2 gap-1 rounded-md border border-border bg-muted/60 p-0.5 mb-2.5">
+        <button
+          type="button"
+          onClick={() => {
+            setListTab('live');
+            if (liveEndpoints[0]) setSelectedId(liveEndpoints[0].id);
+          }}
+          className={cn(
+            'h-8 rounded-md text-[11px] font-semibold transition-colors cursor-pointer flex items-center justify-center gap-1',
+            listTab === 'live'
+              ? 'border border-border bg-background text-foreground'
+              : 'text-muted-foreground hover:text-foreground',
+          )}
+        >
+          <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+          <span>{t.apiDocs.tabLive}</span>
+          <span className="font-mono opacity-75">({liveEndpoints.length})</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => {
+            setListTab('planned');
+            if (plannedEndpoints[0]) setSelectedId(plannedEndpoints[0].id);
+          }}
+          className={cn(
+            'h-8 rounded-md text-[11px] font-semibold transition-colors cursor-pointer flex items-center justify-center gap-1',
+            listTab === 'planned'
+              ? 'border border-border bg-background text-foreground'
+              : 'text-muted-foreground hover:text-foreground',
+          )}
+        >
+          <span>{t.apiDocs.tabPlanned}</span>
+          <span className="font-mono opacity-75">({plannedEndpoints.length})</span>
+        </button>
+      </div>
+
+      {/* Search */}
+      <div className="relative mb-3">
+        <MotionIcon
+          icon={Search}
+          effect="pulse"
+          className="text-sm absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none"
+        />
+        <input
+          type="text"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          placeholder={t.apiDocs.searchPlaceholder}
+          className="h-9 w-full rounded-md border border-input bg-background pl-8 pr-2.5 text-base sm:text-xs outline-none focus:border-ring"
+        />
+      </div>
+
+      {/* Grouped Endpoint List */}
+      <div className="flex-1 overflow-y-auto space-y-3 pr-0.5">
+        {Object.keys(groupedEndpoints).length === 0 ? (
+          <div className="py-6 text-center text-xs text-muted-foreground">
+            {t.apiDocs.noEndpoints}
+          </div>
+        ) : (
+          Object.entries(groupedEndpoints).map(([tag, items]) => (
+            <div key={tag}>
+              <div className="px-2 pb-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                {tag}
+              </div>
+              <div className="space-y-0.5">
+                {items.map((ep) => {
+                  const active = selectedEndpoint?.id === ep.id;
+                  return (
+                    <button
+                      key={ep.id}
+                      type="button"
+                      onClick={() => {
+                        setSelectedId(ep.id);
+                        onPick?.();
+                      }}
+                      className={cn(
+                        'w-full flex items-center gap-2 rounded-md px-2 py-2 text-left transition-colors cursor-pointer',
+                        active
+                          ? 'bg-primary/12 text-foreground border-l-2 border-primary'
+                          : 'hover:bg-muted/60 text-foreground/85 border-l-2 border-transparent',
+                      )}
+                    >
+                      <span
+                        className={cn(
+                          'shrink-0 rounded-md border px-1 py-0.5 font-mono text-[9px] font-bold w-11 text-center',
+                          METHOD_COLORS[ep.method],
+                        )}
+                      >
+                        {ep.method}
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate font-mono text-[11px] font-medium">
+                          {ep.path}
+                        </span>
+                        <span className="block truncate text-[10px] text-muted-foreground">
+                          {ep.operation.summary}
+                        </span>
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          ))
+        )}
+      </div>
+    </div>
+  );
+
+  const renderFieldTable = (title: string, rows: FieldRow[], sample: unknown) => {
+    if (rows.length === 0 && !sample) return null;
+    return (
+      <div className="space-y-2">
+        <div className="flex items-center justify-between gap-2">
+          <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+            {title}
+          </h3>
+          <div className="grid grid-cols-2 gap-0.5 rounded-md border border-border bg-muted/60 p-0.5">
+            <button
+              type="button"
+              onClick={() => setSchemaView('table')}
+              className={cn(
+                'px-2 py-0.5 rounded-md text-[10px] font-semibold cursor-pointer',
+                schemaView === 'table' ? 'bg-background text-foreground' : 'text-muted-foreground',
+              )}
+            >
+              {t.apiDocs.viewTable}
+            </button>
+            <button
+              type="button"
+              onClick={() => setSchemaView('json')}
+              className={cn(
+                'px-2 py-0.5 rounded-md text-[10px] font-semibold cursor-pointer',
+                schemaView === 'json' ? 'bg-background text-foreground' : 'text-muted-foreground',
+              )}
+            >
+              {t.apiDocs.viewJson}
+            </button>
+          </div>
+        </div>
+
+        {schemaView === 'table' && rows.length > 0 ? (
+          <div className="rounded-lg border border-border overflow-hidden">
+            <div className="hidden sm:grid grid-cols-[1.2fr_0.9fr_0.55fr_1.4fr] gap-2 border-b border-border bg-muted/50 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+              <span>{t.apiDocs.colField}</span>
+              <span>{t.apiDocs.colType}</span>
+              <span>{t.apiDocs.colReq}</span>
+              <span>{t.apiDocs.colDesc}</span>
+            </div>
+            <div className="divide-y divide-border">
+              {rows.map((row) => (
+                <div
+                  key={row.name}
+                  className="grid grid-cols-1 sm:grid-cols-[1.2fr_0.9fr_0.55fr_1.4fr] gap-1 sm:gap-2 px-3 py-2 text-xs"
+                >
+                  <span className="font-mono font-semibold text-foreground break-all">
+                    {row.name}
+                  </span>
+                  <span className="font-mono text-[11px] text-primary">{row.type}</span>
+                  <span className="text-[11px]">
+                    {row.required ? (
+                      <span className="text-rose-600 dark:text-rose-400 font-semibold">Yes</span>
+                    ) : (
+                      <span className="text-muted-foreground">Optional</span>
+                    )}
+                  </span>
+                  <span className="text-[11px] text-muted-foreground break-words">
+                    {row.detail}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
+        ) : (
+          <div className="rounded-lg border border-border bg-zinc-950 p-3">
+            <JsonHighlighter text={JSON.stringify(sample ?? {}, null, 2)} />
+          </div>
+        )}
+      </div>
+    );
+  };
+
+  return (
+    <div className="flex flex-1 flex-col min-h-0">
+      <WorkspaceHeader
+        icon={<MotionIcon icon={Braces} effect="tilt" className="text-base" />}
+        title={t.apiDocs.title}
+        badge={
+          <span className="hidden sm:inline-flex items-center rounded-md border border-border bg-muted/60 px-2 py-0.5 font-mono text-[10px] font-semibold text-muted-foreground">
+            OpenAPI {spec.openapi}
+          </span>
+        }
+        guide={t.apiDocs.guide}
+        actions={
+          <div className="flex items-center gap-2">
+            {/* Compact Live Health Chip */}
+            {health.loading ? (
+              <PixelSkeleton className="h-8 w-28" />
+            ) : (
+              <button
+                type="button"
+                onClick={() => void checkHealth()}
+                className={cn(
+                  'inline-flex h-8 items-center gap-1.5 rounded-md border px-2.5 text-[11px] font-semibold cursor-pointer transition-colors',
+                  health.online
+                    ? 'border-emerald-500/35 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
+                    : 'border-amber-500/35 bg-amber-500/10 text-amber-700 dark:text-amber-300',
+                )}
+                title={t.apiDocs.refresh}
+              >
+                <span
+                  className={cn(
+                    'h-1.5 w-1.5 rounded-full',
+                    health.online ? 'bg-emerald-500' : 'bg-amber-500',
+                  )}
+                />
+                <span>{health.online ? t.apiDocs.healthOnline : t.apiDocs.healthOffline}</span>
+                {health.latencyMs !== undefined && (
+                  <span className="font-mono opacity-80">{health.latencyMs}ms</span>
+                )}
+                <MotionIcon icon={RefreshCw} effect="spin" className="text-xs opacity-70" />
+              </button>
+            )}
+
+            <button
+              type="button"
+              onClick={handleDownloadJson}
+              className="inline-flex h-8 items-center gap-1.5 rounded-md border border-border bg-background px-2.5 text-xs font-semibold text-foreground hover:bg-muted/70 cursor-pointer"
+            >
+              <MotionIcon icon={Download} effect="nudge-down" className="text-sm" />
+              <span className="hidden sm:inline">{t.apiDocs.download}</span>
+            </button>
+          </div>
+        }
+      />
+
+      {/* Mobile Endpoint Picker Bar + Doc/Try Switcher */}
+      <div className="lg:hidden border-b border-border bg-card p-3 space-y-2.5">
+        <button
+          type="button"
+          onClick={() => setPickerOpen(true)}
+          className="flex h-11 w-full items-center justify-between gap-2 rounded-md border border-border bg-background px-3 text-left cursor-pointer"
+        >
+          <span className="flex items-center gap-2 min-w-0">
+            {selectedEndpoint && (
+              <span
+                className={cn(
+                  'shrink-0 rounded-md border px-1.5 py-0.5 font-mono text-[10px] font-bold',
+                  METHOD_COLORS[selectedEndpoint.method],
+                )}
+              >
+                {selectedEndpoint.method}
+              </span>
+            )}
+            <span className="truncate font-mono text-xs font-semibold">
+              {selectedEndpoint?.path ?? t.apiDocs.chooseEndpoint}
+            </span>
+          </span>
+          <MotionIcon icon={ChevronDown} effect="nudge-down" className="text-base shrink-0 text-muted-foreground" />
+        </button>
+
+        <div className="grid grid-cols-2 gap-1 rounded-md border border-border bg-muted/60 p-0.5">
+          <button
+            type="button"
+            onClick={() => setMobilePane('doc')}
+            className={cn(
+              'h-8 rounded-md text-xs font-semibold cursor-pointer',
+              mobilePane === 'doc' ? 'border border-border bg-background text-foreground' : 'text-muted-foreground',
+            )}
+          >
+            {t.apiDocs.mobileDocTab}
+          </button>
+          <button
+            type="button"
+            onClick={() => setMobilePane('try')}
+            className={cn(
+              'h-8 rounded-md text-xs font-semibold cursor-pointer',
+              mobilePane === 'try' ? 'border border-border bg-background text-foreground' : 'text-muted-foreground',
+            )}
+          >
+            {t.apiDocs.mobileTryTab}
+          </button>
+        </div>
+      </div>
+
+      {/* Stripe / Scalar 3-Column Master-Detail Layout */}
+      <div className="flex-1 grid grid-cols-1 lg:grid-cols-[16.75rem_minmax(0,1fr)_23.125rem] min-h-0">
+        {/* Column 1: Desktop Navigator */}
+        <aside className="hidden lg:flex flex-col border-r border-border bg-card/50 p-3 min-h-0 max-h-[calc(100dvh-4.25rem)] sticky top-[3.25rem]">
+          {renderNavigatorList()}
+        </aside>
+
+        {/* Column 2: Readable Documentation */}
+        <section
+          className={cn(
+            'p-4 sm:p-6 space-y-5 min-w-0',
+            mobilePane !== 'doc' && 'hidden lg:block',
+          )}
+        >
+          {selectedEndpoint ? (
+            <>
+              <div className="space-y-2.5 border-b border-border pb-4">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span
+                    className={cn(
+                      'rounded-md border px-2 py-0.5 font-mono text-[11px] font-bold',
+                      METHOD_COLORS[selectedEndpoint.method],
+                    )}
+                  >
+                    {selectedEndpoint.method}
+                  </span>
+                  <span
+                    className={cn(
+                      'inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[10px] font-semibold',
+                      selectedEndpoint.status === 'live'
+                        ? 'border-emerald-500/35 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
+                        : 'border-border bg-muted/60 text-muted-foreground',
+                    )}
+                  >
+                    {selectedEndpoint.status === 'live' && (
+                      <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                    )}
+                    {selectedEndpoint.status === 'live'
+                      ? t.apiDocs.tabLive
+                      : selectedEndpoint.status === 'building'
+                        ? 'Building'
+                        : 'Coming Soon'}
+                  </span>
+                  <span className="rounded-md border border-primary/30 bg-primary/10 px-2 py-0.5 font-mono text-[10px] font-semibold text-primary">
+                    {selectedEndpoint.phase}
+                  </span>
+                  <span className="inline-flex items-center gap-1 rounded-md border border-border bg-muted/50 px-2 py-0.5 text-[10px] font-medium text-muted-foreground">
+                    {selectedEndpoint.auth === 'public' ? (
+                      <MotionIcon icon={Globe} effect="spin" className="text-xs text-emerald-500" />
+                    ) : (
+                      <MotionIcon icon={Lock} effect="tilt" className="text-xs text-amber-500" />
+                    )}
+                    {selectedEndpoint.auth}
+                  </span>
+                </div>
+
+                {/* Endpoint URL Bar */}
+                <div className="flex items-center justify-between gap-2 rounded-md border border-border bg-muted/40 px-3 py-2">
+                  <code className="font-mono text-xs sm:text-sm font-semibold break-all text-foreground">
+                    {selectedEndpoint.path}
+                  </code>
+                  <button
+                    type="button"
+                    onClick={() => copyText('url', fullUrl)}
+                    className="inline-flex h-7 shrink-0 items-center gap-1 rounded-md border border-border bg-background px-2 text-[11px] font-medium hover:bg-muted cursor-pointer"
+                  >
+                    {copiedKey === 'url' ? (
+                      <>
+                        <MotionIcon icon={Check} effect="pop" className="text-xs text-emerald-500" />
+                        <span>{t.apiDocs.copied}</span>
+                      </>
+                    ) : (
+                      <>
+                        <MotionIcon icon={Copy} effect="pop" className="text-xs" />
+                        <span className="hidden sm:inline">{t.apiDocs.copyUrl}</span>
+                      </>
+                    )}
+                  </button>
+                </div>
+
+                <div>
+                  <h2 className="text-lg font-bold tracking-tight">
+                    {selectedEndpoint.operation.summary}
+                  </h2>
+                  <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
+                    {selectedEndpoint.operation.description}
+                  </p>
+                </div>
+              </div>
+
+              {/* Health Dependencies Snapshot when inspecting /health/ready */}
+              {selectedEndpoint.path === '/health/ready' && health.data && (
+                <div className="grid grid-cols-2 gap-2.5">
+                  <div className="rounded-lg border border-border bg-card p-3 flex items-center gap-2.5">
+                    <MotionIcon icon={Database} effect="bounce" className="text-base text-primary shrink-0" />
+                    <div className="min-w-0">
+                      <div className="text-[10px] uppercase tracking-wider text-muted-foreground">
+                        PostgreSQL 16
+                      </div>
+                      <div className="font-mono text-xs font-bold text-emerald-600 dark:text-emerald-400">
+                        {health.data.checks.database.status}
+                        {health.data.checks.database.latencyMs !== undefined
+                          ? ` (${health.data.checks.database.latencyMs}ms)`
+                          : ''}
+                      </div>
+                    </div>
+                  </div>
+                  <div className="rounded-lg border border-border bg-card p-3 flex items-center gap-2.5">
+                    <MotionIcon icon={Layers} effect="tilt" className="text-base text-primary shrink-0" />
+                    <div className="min-w-0">
+                      <div className="text-[10px] uppercase tracking-wider text-muted-foreground">
+                        Job Queue
+                      </div>
+                      <div className="font-mono text-xs font-bold text-emerald-600 dark:text-emerald-400">
+                        {health.data.checks.jobQueue.engine}: {health.data.checks.jobQueue.status}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {renderFieldTable(t.apiDocs.requestBody, reqRows, reqSample)}
+              {renderFieldTable(t.apiDocs.responseOk, resRows, resSample)}
+
+              {!reqRows.length && !resRows.length && !reqSample && !resSample && (
+                <div className="rounded-lg border border-border bg-muted/35 p-4 text-xs text-muted-foreground">
+                  {t.apiDocs.plannedNotice}
+                </div>
+              )}
+            </>
+          ) : null}
+        </section>
+
+        {/* Column 3: Interactive Console (cURL / fetch / Send Request) */}
+        <aside
+          className={cn(
+            'lg:border-l border-border bg-card/50 p-4 space-y-4 min-w-0',
+            mobilePane !== 'try' && 'hidden lg:block',
+          )}
+        >
+          {selectedEndpoint && (
+            <>
+              {/* Send Request Action */}
+              <div className="rounded-lg border border-border bg-card p-3.5 space-y-3">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-mono text-[11px] font-bold text-muted-foreground truncate">
+                    {selectedEndpoint.method} {selectedEndpoint.path}
+                  </span>
+                  {selectedEndpoint.status === 'live' ? (
+                    <button
+                      type="button"
+                      onClick={() => void handleSendRequest()}
+                      disabled={tryState.loading}
+                      className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-md bg-primary px-3 text-xs font-semibold text-primary-foreground transition-colors hover:bg-primary-hover cursor-pointer disabled:opacity-60"
+                    >
+                      <MotionIcon icon={Play} effect="nudge-right" className="text-xs" />
+                      <span>{tryState.loading ? t.apiDocs.sending : t.apiDocs.sendRequest}</span>
+                    </button>
+                  ) : (
+                    <span className="inline-flex h-7 shrink-0 items-center gap-1 rounded-md border border-border bg-muted px-2 text-[10px] font-semibold text-muted-foreground">
+                      <MotionIcon icon={Clock} effect="spin" className="text-xs" />
+                      {selectedEndpoint.phase}
+                    </span>
+                  )}
+                </div>
+
+                {selectedEndpoint.status !== 'live' && (
+                  <p className="text-[11px] leading-relaxed text-muted-foreground">
+                    {t.apiDocs.plannedNotice}
+                  </p>
+                )}
+
+                {tryState.loading && <ApiResponseSkeleton />}
+
+                {!tryState.loading && (tryState.body || tryState.error) && (
+                  <div className="space-y-2">
+                    <div className="flex items-center gap-2 text-[11px] font-mono">
+                      {tryState.httpStatus !== undefined && (
+                        <span
+                          className={cn(
+                            'rounded-md border px-2 py-0.5 font-bold',
+                            tryState.httpStatus < 400
+                              ? 'border-emerald-500/35 bg-emerald-500/12 text-emerald-700 dark:text-emerald-300'
+                              : 'border-rose-500/35 bg-rose-500/12 text-rose-700 dark:text-rose-300',
+                          )}
+                        >
+                          HTTP {tryState.httpStatus}
+                        </span>
+                      )}
+                      {tryState.latencyMs !== undefined && (
+                        <span className="text-muted-foreground">{tryState.latencyMs} ms</span>
+                      )}
+                    </div>
+                    <div className="rounded-lg border border-border bg-zinc-950 p-3 max-h-72 overflow-y-auto">
+                      {tryState.error ? (
+                        <div className="font-mono text-xs text-rose-400">
+                          Error: {tryState.error}
+                        </div>
+                      ) : (
+                        <JsonHighlighter text={tryState.body ?? ''} />
+                      )}
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              {/* Code Snippets: cURL / fetch */}
+              <div className="rounded-lg border border-border bg-zinc-950 overflow-hidden">
+                <div className="flex items-center justify-between border-b border-zinc-800 px-2.5 py-1.5">
+                  <div className="flex gap-1">
+                    {(['curl', 'fetch'] as const).map((lang) => (
+                      <button
+                        key={lang}
+                        type="button"
+                        onClick={() => setCodeLang(lang)}
+                        className={cn(
+                          'rounded-md px-2 py-1 text-[10px] font-mono font-semibold uppercase cursor-pointer',
+                          codeLang === lang
+                            ? 'bg-zinc-800 text-zinc-100'
+                            : 'text-zinc-400 hover:text-zinc-200',
+                        )}
+                      >
+                        {lang}
+                      </button>
+                    ))}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      copyText('code', codeLang === 'curl' ? curlSnippet : fetchSnippet)
+                    }
+                    className="inline-flex h-6 items-center gap-1 rounded-md px-2 text-[10px] font-medium text-zinc-300 hover:bg-zinc-800 cursor-pointer"
+                  >
+                    {copiedKey === 'code' ? (
+                      <>
+                        <MotionIcon icon={Check} effect="pop" className="text-xs text-emerald-400" />
+                        <span>{t.apiDocs.copied}</span>
+                      </>
+                    ) : (
+                      <>
+                        <MotionIcon icon={Copy} effect="pop" className="text-xs" />
+                        <span>Copy</span>
+                      </>
+                    )}
+                  </button>
+                </div>
+                <pre className="p-3 font-mono text-[11px] leading-relaxed text-zinc-100 overflow-x-auto m-0">
+                  {codeLang === 'curl' ? curlSnippet : fetchSnippet}
+                </pre>
+              </div>
+            </>
+          )}
+        </aside>
+      </div>
+
+      {/* Portaled Mobile Endpoint Picker Bottom Sheet */}
+      {mounted &&
+        createPortal(
+          <AnimatePresence>
+            {pickerOpen && (
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.16 }}
+                className="fixed inset-0 z-[80] flex items-end bg-black/45 backdrop-blur-[2px] lg:hidden"
+                onClick={() => setPickerOpen(false)}
+                role="dialog"
+                aria-modal="true"
+                aria-label={t.apiDocs.chooseEndpoint}
+              >
+                <motion.div
+                  initial={{ y: '100%' }}
+                  animate={{ y: 0 }}
+                  exit={{ y: '100%' }}
+                  transition={{ type: 'spring', stiffness: 360, damping: 32 }}
+                  className="flex h-[78dvh] w-full flex-col rounded-t-xl border-t border-border bg-popover p-4 pb-[calc(18px+env(safe-area-inset-bottom))] shadow-2xl"
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  <div className="mb-3 flex items-center justify-between border-b border-border pb-2.5">
+                    <span className="text-sm font-semibold">{t.apiDocs.chooseEndpoint}</span>
+                    <button
+                      type="button"
+                      onClick={() => setPickerOpen(false)}
+                      className="inline-flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground hover:bg-muted cursor-pointer"
+                      aria-label="Close"
+                    >
+                      <MotionIcon icon={X} effect="tilt" className="text-base" />
+                    </button>
+                  </div>
+                  <div className="flex-1 min-h-0">{renderNavigatorList(() => setPickerOpen(false))}</div>
+                </motion.div>
+              </motion.div>
+            )}
+          </AnimatePresence>,
+          document.body,
+        )}
+    </div>
+  );
+}
