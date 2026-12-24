@@ -143,8 +143,8 @@
       "dod": "Có đủ docs/ARCHITECTURE.md, AGENTS.md, docs/roadmap-progress.json, docs/openapi.json và docs/lifune-personal-tracker.xlsx",
       "startDate": "2026-12-24",
       "endDate": "2026-12-24",
-      "commit": "docs/",
-      "note": "Single Source of Truth đã sẵn sàng"
+      "commit": "98ecf37",
+      "note": "Single Source of Truth đã sẵn sàng (init docs trên main)"
     },
     {
       "id": "P0-02",
@@ -159,8 +159,8 @@
       "dod": "pnpm.cmd lint, typecheck, build chạy sạch trên toàn monorepo",
       "startDate": "2026-12-24",
       "endDate": "2026-12-24",
-      "commit": "phase-0",
-      "note": "Monorepo pnpm + Turborepo + ESLint + Prettier + soft pre-commit hook hoàn tất"
+      "commit": "df7a94a (#1), 03a5f16 (#2)",
+      "note": "Monorepo pnpm + Turborepo + @lifune/shared + ESLint + Prettier + soft pre-commit hook hoàn tất"
     },
     {
       "id": "P0-03",
@@ -175,7 +175,7 @@
       "dod": "docker compose up -d healthy; kết nối được Postgres local & mở được Mailpit UI",
       "startDate": "2026-12-24",
       "endDate": "2026-12-24",
-      "commit": "phase-0",
+      "commit": "df7a94a (#1)",
       "note": "lifune-postgres (PostgreSQL 16) & lifune-mailpit đang chạy healthy trên local"
     },
     {
@@ -191,7 +191,7 @@
       "dod": "API chạy sạch, log redact trường nhạy cảm, endpoint /api/v1/system/meta trả chuẩn Zod",
       "startDate": "2026-12-24",
       "endDate": "2026-12-24",
-      "commit": "phase-0",
+      "commit": "7438c88 (#3)",
       "note": "NestJS 11 Fastify + nestjs-zod + nestjs-pino + Custom /api-docs (OpenAPI 3.1.0)"
     },
     {
@@ -207,7 +207,7 @@
       "dod": "drizzle-kit generate & migrate chạy mượt trên Postgres local",
       "startDate": "2026-12-24",
       "endDate": "2026-12-24",
-      "commit": "phase-0",
+      "commit": "7438c88 (#3)",
       "note": "Drizzle migration 0000_sturdy_blur.sql đã chạy thành công trên Postgres 16"
     },
     {
@@ -223,10 +223,10 @@
       "dod": "/health/ready kiểm tra thật Postgres + pg-boss trả 200 OK (503 khi degraded)",
       "startDate": "2026-12-24",
       "endDate": "2026-12-24",
-      "commit": "phase-0",
+      "commit": "7438c88 (#3)",
       "note": "pg-boss v10.4.2 + @nestjs/schedule healthy; /health/ready xác nhận DB & queue up"
     },
-    { "id": "P0-07", "phase": "Phase 0", "group": "MVP v1", "moduleKey": "infra", "title": "Next.js 15 Lifune Design System (verune@3d545d99 + Square UI Mainline soft-pixel radii, 5 palettes × 3 modes, zoom 75%/100%/125%, Be Vietnam Pro local), Marten 16-bit Pixel SVG, 100% MotionIcon, Multi-Space Switcher, Mobile-first iPhone 12+, Portal Hero /, Skeleton sóng bậc thang 60fps & /api-docs 3 cột", "priority": "P0", "difficulty": "medium", "status": "Done", "pct": 1.0, "dod": "Sidebar popovers mở sang phải (Space Switcher & Appearance), đa khu vực chung kiểu nhóm chat (tạo/xóa localStorage), gỡ sạch tham chiếu cá nhân cũ, Skeleton sóng bậc thang 60fps node 12px bo mềm", "startDate": "2026-12-24", "endDate": "2026-12-24", "commit": "phase-0-lifune", "note": "Đã đổi dropdown Sidebar mở sang phải, nâng cấp Space Switcher đa khu vực chung (Gia đình, Nhóm bạn + tạo/xóa nhóm), dọn sạch 100% wording cũ và dựng lại Skeleton sóng bậc thang 60fps node 12px" },
+    { "id": "P0-07", "phase": "Phase 0", "group": "MVP v1", "moduleKey": "infra", "title": "Next.js 15 Lifune Design System (verune@3d545d99 + Square UI Mainline soft-pixel radii, 5 palettes × 3 modes, zoom 75%/100%/125%, Be Vietnam Pro local), Marten 16-bit Pixel SVG, 100% MotionIcon, Multi-Space Switcher, Mobile-first iPhone 12+, Portal Hero /, Skeleton sóng bậc thang 60fps & /api-docs 3 cột", "priority": "P0", "difficulty": "medium", "status": "Done", "pct": 1.0, "dod": "Sidebar popovers mở sang phải (Space Switcher & Appearance), đa khu vực chung kiểu nhóm chat (tạo/xóa localStorage), gỡ sạch tham chiếu cá nhân cũ, Skeleton sóng bậc thang 60fps node 12px bo mềm", "startDate": "2026-12-24", "endDate": "2026-12-24", "commit": "e23174d (#4), 2d4281b (#5), ba712b5 (#6)", "note": "Đã đổi dropdown Sidebar mở sang phải, nâng cấp Space Switcher đa khu vực chung (Gia đình, Nhóm bạn + tạo/xóa nhóm), dọn sạch 100% wording cũ và dựng lại Skeleton sóng bậc thang 60fps node 12px" },
     {
       "id": "P0-08",
       "phase": "Phase 0",
@@ -240,8 +240,8 @@
       "dod": "Đủ Dockerfile, ci.yml, railway.json, vercel.json & README hoàn chỉnh; sẵn sàng nối cloud",
       "startDate": "2026-12-24",
       "endDate": "2026-12-24",
-      "commit": "phase-0",
-      "note": "Đủ Dockerfile, ci.yml, railway.json, vercel.json & README; sẵn sàng nối cloud"
+      "commit": "df7a94a (#1), 7438c88 (#3)",
+      "note": "Đủ Dockerfile, ci.yml, railway.json, vercel.json & README; CI GitHub Actions xanh 100%"
     },
     {
       "id": "P1-01",

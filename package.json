@@ -1,0 +1,30 @@
+{
+  "name": "lifune",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Lifune — Personal Life Management Platform (pnpm + Turborepo monorepo)",
+  "packageManager": "pnpm@10.34.5",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "dev": "turbo run dev",
+    "build": "turbo run build",
+    "lint": "turbo run lint",
+    "typecheck": "turbo run typecheck",
+    "test": "turbo run test",
+    "clean": "turbo run clean",
+    "format": "prettier --write \"**/*.{ts,tsx,js,mjs,json,md,css}\"",
+    "db:generate": "pnpm --filter @lifune/api db:generate",
+    "db:migrate": "pnpm --filter @lifune/api db:migrate",
+    "db:studio": "pnpm --filter @lifune/api db:studio",
+    "check:progress": "node scripts/check-progress-updated.mjs",
+    "hooks:install": "git config core.hooksPath .githooks"
+  },
+  "devDependencies": {
+    "eslint": "^9.22.0",
+    "prettier": "^3.5.3",
+    "turbo": "^2.4.4",
+    "typescript": "^5.8.2"
+  }
+}
