@@ -16,48 +16,48 @@ export interface PaletteOption {
 
 export const PALETTES: readonly PaletteOption[] = [
   {
-    id: 'pine',
-    name: 'Pine Canopy',
-    taglineVi: 'Xanh rừng nguyên bản',
-    taglineEn: 'Original forest green',
-    outerSwatch: '#1d3e2e',
-    accentLight: '#1d6b48',
-    accentDark: '#34d399',
-  },
-  {
-    id: 'coastal',
-    name: 'Coastal Mist',
-    taglineVi: 'Xanh ngọc trầm dịu mắt',
-    taglineEn: 'Calm misty teal',
-    outerSwatch: '#173c46',
-    accentLight: '#0e697d',
+    id: 'lagoon',
+    name: 'Coastal Lagoon',
+    taglineVi: 'Xanh ngọc hồ biển trong lành',
+    taglineEn: 'Clear turquoise lagoon water',
+    outerSwatch: '#113c47',
+    accentLight: '#0d6a7e',
     accentDark: '#38bdf8',
   },
   {
-    id: 'cedar',
-    name: 'Cedar Warmth',
-    taglineVi: 'Gỗ tuyết tùng ấm áp',
-    taglineEn: 'Warm amber cedar',
-    outerSwatch: '#432b1c',
-    accentLight: '#b45309',
-    accentDark: '#fbbf24',
+    id: 'kelp',
+    name: 'Kelp Cove',
+    taglineVi: 'Xanh rong biển dịu mắt',
+    taglineEn: 'Calm sea-kelp green',
+    outerSwatch: '#173c2c',
+    accentLight: '#1a6b48',
+    accentDark: '#34d399',
   },
   {
-    id: 'slate',
-    name: 'Nordic Slate',
-    taglineVi: 'Xám xanh chính xác',
-    taglineEn: 'Crisp indigo slate',
-    outerSwatch: '#253344',
-    accentLight: '#3755db',
+    id: 'coral',
+    name: 'Warm Coral',
+    taglineVi: 'San hô nắng ấm áp',
+    taglineEn: 'Sunlit warm reef coral',
+    outerSwatch: '#472719',
+    accentLight: '#b94a17',
+    accentDark: '#fb923c',
+  },
+  {
+    id: 'tide',
+    name: 'Deep Tide',
+    taglineVi: 'Xanh biển sâu chính xác',
+    taglineEn: 'Crisp deep ocean indigo',
+    outerSwatch: '#1f2b48',
+    accentLight: '#3252d6',
     accentDark: '#818cf8',
   },
   {
-    id: 'berry',
-    name: 'Dusk Berry',
-    taglineVi: 'Tím mận chiều tĩnh lặng',
-    taglineEn: 'Quiet dusk plum',
-    outerSwatch: '#3c2238',
-    accentLight: '#9d2b6b',
+    id: 'reef',
+    name: 'Dusk Reef',
+    taglineVi: 'Tím hải quỳ chiều tĩnh lặng',
+    taglineEn: 'Quiet dusk anemone plum',
+    outerSwatch: '#3d1f36',
+    accentLight: '#9c2969',
     accentDark: '#f472b6',
   },
 ];
@@ -68,11 +68,26 @@ const THEME_KEY = 'lifune.theme';
 const PALETTE_KEY = 'lifune.palette';
 const ZOOM_KEY = 'lifune.zoom';
 
+const LEGACY_PALETTE_MAP: Record<string, ThemePalette> = {
+  coastal: 'lagoon',
+  pine: 'kelp',
+  cedar: 'coral',
+  slate: 'tide',
+  berry: 'reef',
+};
+
 const validTheme = (val: unknown): ThemeMode =>
   val === 'light' || val === 'dark' ? val : 'system';
 
-const validPalette = (val: unknown): ThemePalette =>
-  val === 'coastal' || val === 'cedar' || val === 'slate' || val === 'berry' ? val : 'pine';
+const validPalette = (val: unknown): ThemePalette => {
+  if (val === 'lagoon' || val === 'kelp' || val === 'coral' || val === 'tide' || val === 'reef') {
+    return val;
+  }
+  if (typeof val === 'string' && val in LEGACY_PALETTE_MAP) {
+    return LEGACY_PALETTE_MAP[val];
+  }
+  return 'lagoon';
+};
 
 const validZoom = (val: unknown): UiZoom => {
   const num = Number(val);
@@ -172,7 +187,7 @@ const ThemeContext = createContext<ThemeContextValue | null>(null);
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [mode, setModeState] = useState<ThemeMode>('system');
   const [resolvedMode, setResolvedMode] = useState<'light' | 'dark'>('light');
-  const [palette, setPaletteState] = useState<ThemePalette>('pine');
+  const [palette, setPaletteState] = useState<ThemePalette>('lagoon');
   const [zoom, setZoomState] = useState<UiZoom>(100);
   const [skeletonPreview, setSkeletonPreview] = useState(false);
 
@@ -188,18 +203,22 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
       root.style.colorScheme = resolved;
       const meta = document.querySelector('meta[name="theme-color"]');
       if (meta) {
-        meta.setAttribute('content', resolved === 'dark' ? '#0f1412' : '#fbfdfb');
+        meta.setAttribute('content', resolved === 'dark' ? '#0a1216' : '#f7fbfc');
       }
     }
   };
 
   useEffect(() => {
     let savedMode: ThemeMode = 'system';
-    let savedPalette: ThemePalette = 'pine';
+    let savedPalette: ThemePalette = 'lagoon';
     let savedZoom: UiZoom = 100;
     try {
       savedMode = validTheme(localStorage.getItem(THEME_KEY));
-      savedPalette = validPalette(localStorage.getItem(PALETTE_KEY));
+      const rawPalette = localStorage.getItem(PALETTE_KEY);
+      savedPalette = validPalette(rawPalette);
+      if (rawPalette && rawPalette !== savedPalette) {
+        localStorage.setItem(PALETTE_KEY, savedPalette);
+      }
       const rawZoom = localStorage.getItem(ZOOM_KEY);
       savedZoom = validZoom(rawZoom);
       if (rawZoom && rawZoom !== String(savedZoom)) {

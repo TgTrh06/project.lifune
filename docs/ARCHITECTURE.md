@@ -322,7 +322,7 @@ flowchart LR
 ### 8.3. Kiến trúc Sync Engine (v1 gọn nhẹ → v2 Two-way)
 - **v1 (MVP — 1 chiều đọc về + đẩy khi tạo):**
   - Job định kỳ trên `pg-boss` (mỗi 15 phút hoặc khi user bấm nút *"Đồng bộ ngay"*) gọi `events.list` dùng `syncToken` (incremental sync — chỉ tải các sự kiện thay đổi, tiết kiệm quota). Nếu Google trả `410 Gone`, fallback chạy full sync cửa sổ `[-30 ngày, +90 ngày]`.
-  - Khi tạo/sửa sự kiện từ Lifune (hoặc qua Marten AI) có gắn Google Calendar đích, backend gọi trực tiếp `events.insert` / `events.patch` với `extendedProperties.private.lifuneEventId` để đảm bảo **idempotency** (chống trùng lặp khi pull ngược lại).
+  - Khi tạo/sửa sự kiện từ Lifune (hoặc qua Otti AI) có gắn Google Calendar đích, backend gọi trực tiếp `events.insert` / `events.patch` với `extendedProperties.private.lifuneEventId` để đảm bảo **idempotency** (chống trùng lặp khi pull ngược lại).
 - **v2 (Phase 4 — Full Two-way Webhook Sync):**
   - Đăng ký Google Calendar Push Notification (`events.watch`) + job `pg-boss` tự gia hạn channel trước khi hết hạn (tối đa 7 ngày).
   - **Conflict Resolution:** So sánh `etag` và `updated` timestamp theo nguyên tắc **Last-Write-Wins**, ghi log xung đột vào `audit_logs` nếu sự kiện bị sửa đồng thời từ cả 2 phía.

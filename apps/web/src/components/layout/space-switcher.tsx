@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import { motion } from 'motion/react';
 import {
   Briefcase,
   Check,
@@ -15,6 +16,7 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { MotionIcon, type IconMotionEffect } from '@/components/ui/motion-icon';
+import { BOUNCY_SPRING, SQUISH_TAP } from '@/components/ui/motion-tokens';
 import {
   SHARED_SPACE_ICON_KEYS,
   getSpaceDisplayName,
@@ -83,11 +85,14 @@ export function SpaceSwitcherPanel({ onSelect }: { onSelect?: () => void }) {
           <div className="px-1 text-[0.6875rem] font-semibold uppercase tracking-wider text-muted-foreground">
             {t.workspace.personalSpace}
           </div>
-          <button
+          <motion.button
             type="button"
+            whileHover={{ x: 2 }}
+            whileTap={SQUISH_TAP}
+            transition={BOUNCY_SPRING}
             onClick={() => handlePick(personalSpace.id)}
             className={cn(
-              'flex w-full items-center gap-2.5 rounded-md border px-2.5 py-2 text-left transition-colors cursor-pointer',
+              'flex w-full items-center gap-2.5 rounded-xl border px-2.5 py-2 text-left transition-colors cursor-pointer',
               activeSpaceId === personalSpace.id
                 ? 'border-primary/55 bg-primary/10 text-foreground'
                 : 'border-border bg-background hover:bg-muted/60',
@@ -95,7 +100,7 @@ export function SpaceSwitcherPanel({ onSelect }: { onSelect?: () => void }) {
           >
             <span
               className={cn(
-                'flex h-7 w-7 shrink-0 items-center justify-center rounded-md border',
+                'flex h-8 w-8 shrink-0 items-center justify-center rounded-full border',
                 activeSpaceId === personalSpace.id
                   ? 'border-primary/35 bg-primary text-primary-foreground'
                   : 'border-border bg-muted/60 text-primary',
@@ -114,7 +119,7 @@ export function SpaceSwitcherPanel({ onSelect }: { onSelect?: () => void }) {
             {activeSpaceId === personalSpace.id && (
               <MotionIcon icon={Check} effect="pop" className="text-sm text-primary" />
             )}
-          </button>
+          </motion.button>
         </div>
       )}
 
@@ -124,32 +129,35 @@ export function SpaceSwitcherPanel({ onSelect }: { onSelect?: () => void }) {
           <span className="text-[0.6875rem] font-semibold uppercase tracking-wider text-muted-foreground">
             {t.workspace.sharedSpaces}
           </span>
-          <span className="rounded-[4px] border border-border bg-muted/60 px-1.5 py-0.5 font-mono text-[0.6875rem] font-semibold text-muted-foreground">
+          <span className="rounded-full border border-border bg-muted/60 px-2 py-0.5 font-mono text-[0.6875rem] font-semibold text-muted-foreground">
             {sharedSpaces.length}
           </span>
         </div>
 
-        <div className="space-y-1">
+        <div className="space-y-1.5">
           {sharedSpaces.map((space) => {
             const active = activeSpaceId === space.id;
             return (
               <div
                 key={space.id}
                 className={cn(
-                  'flex items-center gap-1 rounded-md border transition-colors',
+                  'flex items-center gap-1 rounded-xl border transition-colors',
                   active
                     ? 'border-primary/55 bg-primary/10 text-foreground'
                     : 'border-border bg-background hover:bg-muted/60',
                 )}
               >
-                <button
+                <motion.button
                   type="button"
+                  whileHover={{ x: 2 }}
+                  whileTap={SQUISH_TAP}
+                  transition={BOUNCY_SPRING}
                   onClick={() => handlePick(space.id)}
                   className="flex min-w-0 flex-1 items-center gap-2.5 px-2.5 py-2 text-left cursor-pointer"
                 >
                   <span
                     className={cn(
-                      'flex h-7 w-7 shrink-0 items-center justify-center rounded-md border',
+                      'flex h-8 w-8 shrink-0 items-center justify-center rounded-full border',
                       active
                         ? 'border-primary/35 bg-primary text-primary-foreground'
                         : 'border-border bg-muted/60 text-primary',
@@ -166,18 +174,20 @@ export function SpaceSwitcherPanel({ onSelect }: { onSelect?: () => void }) {
                     </span>
                   </span>
                   {active && <MotionIcon icon={Check} effect="pop" className="text-sm text-primary" />}
-                </button>
+                </motion.button>
 
                 {!space.builtIn && (
-                  <button
+                  <motion.button
                     type="button"
+                    whileTap={SQUISH_TAP}
+                    transition={BOUNCY_SPRING}
                     onClick={() => deleteSharedSpace(space.id)}
                     aria-label={`${t.workspace.deleteSpace}: ${getSpaceDisplayName(space, locale)}`}
                     title={t.workspace.deleteSpace}
-                    className="mr-1.5 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-destructive/12 hover:text-destructive cursor-pointer"
+                    className="mr-1.5 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-destructive/12 hover:text-destructive cursor-pointer"
                   >
                     <MotionIcon icon={Trash2} effect="tilt" className="text-xs" />
-                  </button>
+                  </motion.button>
                 )}
               </div>
             );
@@ -185,7 +195,7 @@ export function SpaceSwitcherPanel({ onSelect }: { onSelect?: () => void }) {
         </div>
 
         {activeSpace.type === 'SHARED' && (
-          <p className="m-0 rounded-md border border-border bg-muted/45 px-2.5 py-1.5 text-[0.75rem] leading-relaxed text-muted-foreground">
+          <p className="m-0 rounded-xl border border-border bg-muted/45 px-3 py-2 text-[0.75rem] leading-relaxed text-muted-foreground">
             {t.workspace.nutritionNotice}
           </p>
         )}
@@ -194,16 +204,18 @@ export function SpaceSwitcherPanel({ onSelect }: { onSelect?: () => void }) {
       {/* Inline Create Shared Space Form */}
       <div className="border-t border-border pt-2.5">
         {!creating ? (
-          <button
+          <motion.button
             type="button"
+            whileTap={SQUISH_TAP}
+            transition={BOUNCY_SPRING}
             onClick={() => setCreating(true)}
-            className="flex h-9 w-full items-center justify-center gap-1.5 rounded-md border border-dashed border-border bg-muted/35 text-xs font-semibold text-foreground transition-colors hover:border-primary/50 hover:bg-primary/6 hover:text-primary cursor-pointer"
+            className="flex h-9 w-full items-center justify-center gap-1.5 rounded-full border border-dashed border-border bg-muted/35 text-xs font-semibold text-foreground transition-colors hover:border-primary/50 hover:bg-primary/8 hover:text-primary cursor-pointer"
           >
             <MotionIcon icon={Plus} effect="spin" className="text-sm" />
             <span>{t.workspace.createSpace}</span>
-          </button>
+          </motion.button>
         ) : (
-          <form onSubmit={handleSubmit} className="space-y-2.5 rounded-md border border-border bg-muted/35 p-2.5">
+          <form onSubmit={handleSubmit} className="space-y-2.5 rounded-xl border border-border bg-muted/35 p-2.5">
             <input
               type="text"
               value={name}
@@ -211,7 +223,7 @@ export function SpaceSwitcherPanel({ onSelect }: { onSelect?: () => void }) {
               maxLength={32}
               autoFocus
               placeholder={t.workspace.createPlaceholder}
-              className="h-9 w-full rounded-md border border-input bg-background px-2.5 text-base sm:text-xs text-foreground outline-none focus:border-ring"
+              className="h-9 w-full rounded-xl border border-input bg-background px-3 text-base sm:text-xs text-foreground outline-none focus:border-ring"
             />
             <div className="space-y-1">
               <div className="text-[0.6875rem] font-semibold uppercase tracking-wider text-muted-foreground">
@@ -221,43 +233,49 @@ export function SpaceSwitcherPanel({ onSelect }: { onSelect?: () => void }) {
                 {SHARED_SPACE_ICON_KEYS.map((key) => {
                   const selected = chosenIcon === key;
                   return (
-                    <button
+                    <motion.button
                       key={key}
                       type="button"
+                      whileTap={SQUISH_TAP}
+                      transition={BOUNCY_SPRING}
                       onClick={() => setChosenIcon(key)}
                       aria-label={key}
                       aria-pressed={selected}
                       className={cn(
-                        'flex h-8 items-center justify-center rounded-md border transition-colors cursor-pointer',
+                        'flex h-8 items-center justify-center rounded-full border transition-colors cursor-pointer',
                         selected
                           ? 'border-primary bg-primary text-primary-foreground'
                           : 'border-border bg-background text-muted-foreground hover:text-foreground',
                       )}
                     >
                       <SpaceIcon icon={key} active={selected} className="text-sm" />
-                    </button>
+                    </motion.button>
                   );
                 })}
               </div>
             </div>
             <div className="flex items-center justify-end gap-1.5">
-              <button
+              <motion.button
                 type="button"
+                whileTap={SQUISH_TAP}
+                transition={BOUNCY_SPRING}
                 onClick={() => {
                   setCreating(false);
                   setName('');
                 }}
-                className="inline-flex h-8 items-center rounded-md border border-border bg-background px-2.5 text-xs font-medium text-muted-foreground hover:text-foreground cursor-pointer"
+                className="inline-flex h-8 items-center rounded-full border border-border bg-background px-3 text-xs font-medium text-muted-foreground hover:text-foreground cursor-pointer"
               >
                 {t.workspace.cancel}
-              </button>
-              <button
+              </motion.button>
+              <motion.button
                 type="submit"
+                whileTap={SQUISH_TAP}
+                transition={BOUNCY_SPRING}
                 disabled={!name.trim()}
-                className="inline-flex h-8 items-center rounded-md bg-primary px-3 text-xs font-semibold text-primary-foreground hover:bg-primary-hover disabled:opacity-50 cursor-pointer"
+                className="inline-flex h-8 items-center rounded-full bg-primary px-3.5 text-xs font-semibold text-primary-foreground hover:bg-primary-hover disabled:opacity-50 cursor-pointer"
               >
                 {t.workspace.createSubmit}
-              </button>
+              </motion.button>
             </div>
           </form>
         )}

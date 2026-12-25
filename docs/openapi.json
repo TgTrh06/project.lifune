@@ -20,7 +20,7 @@
     { "name": "Habits", "description": "Daily/weekly habits, flexible streaks & shared habit tracking" },
     { "name": "Nutrition", "description": "Personal-only nutrition targets, foods library & snapshotted meal logs" },
     { "name": "Finance", "description": "VND accounts, INCOME/EXPENSE/TRANSFER transactions & calendar-month budgets" },
-    { "name": "AI Assistant", "description": "Marten Multi-Agent router, structured tools, tiered approvals & usage metering" },
+    { "name": "AI Assistant", "description": "Otti Multi-Agent router, structured tools, tiered approvals & usage metering" },
     { "name": "Body & Notes", "description": "Body tracking (R2), Markdown notes (pgvector RAG) & Google Sheets/Tasks" },
     { "name": "Analytics", "description": "Cross-module summaries, reports & weekly AI reviews" }
   ],
