@@ -27,15 +27,15 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import {
-  PixelCornerTicks,
-  PixelGrassCtaAccent,
-  PixelPineLogo,
-  SidebarPineHorizon,
-} from '@/components/botanical/pine-grass-accents';
-import { MartenMascot } from '@/components/marten/marten-mascot';
+  RippleDropLogo,
+  SidebarSeaweedHorizon,
+} from '@/components/aquatic/aquatic-accents';
+import { OttiMascot } from '@/components/otti/otti-mascot';
 import { AppearancePanel } from '@/components/ui/palette-controls';
 import { AnchoredPopover } from '@/components/ui/anchored-popover';
 import { MotionIcon, type IconMotionEffect } from '@/components/ui/motion-icon';
+import { SquishyPill } from '@/components/ui/squishy-pill';
+import { BOUNCY_SPRING, SQUISH_TAP } from '@/components/ui/motion-tokens';
 import { CommandPalette } from '@/components/layout/command-palette';
 import { QuickAiDrawer } from '@/components/layout/quick-ai-drawer';
 import { SpaceIcon, SpaceSwitcherPanel } from '@/components/layout/space-switcher';
@@ -188,78 +188,90 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const renderNavLink = (item: NavEntry, rail: boolean) => {
     const active = pathname === item.href;
     return (
-      <Link
+      <motion.div
         key={item.href}
-        href={item.href}
-        aria-current={active ? 'page' : undefined}
-        title={rail ? item.label : undefined}
-        className={cn(
-          'relative flex items-center rounded-md text-[0.8125rem] font-medium transition-colors',
-          rail ? 'h-9 w-9 justify-center mx-auto' : 'h-9 w-full gap-2.5 px-2.5',
-          active
-            ? 'bg-[var(--sidebar-active-bg)] text-[var(--sidebar-active-fg)] font-semibold'
-            : 'text-[var(--sidebar-muted)] hover:bg-[var(--sidebar-hover)] hover:text-[var(--sidebar-fg)]',
-        )}
+        whileHover={rail ? { scale: 1.07 } : { x: 2.5 }}
+        whileTap={SQUISH_TAP}
+        transition={BOUNCY_SPRING}
       >
-        {active && !rail && (
-          <motion.span
-            layoutId="sidebar-active-rail"
-            transition={{ type: 'spring', stiffness: 460, damping: 32 }}
-            aria-hidden="true"
-            className="absolute left-0.5 top-2 bottom-2 w-0.5 rounded-full bg-primary"
+        <Link
+          href={item.href}
+          aria-current={active ? 'page' : undefined}
+          title={rail ? item.label : undefined}
+          className={cn(
+            'relative z-10 flex items-center rounded-full text-[0.8125rem] font-medium transition-colors',
+            rail ? 'h-9 w-9 justify-center mx-auto' : 'h-9 w-full gap-2.5 px-3',
+            active
+              ? 'text-primary-foreground font-semibold'
+              : 'text-[var(--sidebar-muted)] hover:bg-[var(--sidebar-hover)] hover:text-[var(--sidebar-fg)]',
+          )}
+        >
+          {active && (
+            <motion.span
+              layoutId="sidebar-active-bubble"
+              transition={BOUNCY_SPRING}
+              aria-hidden="true"
+              className="absolute inset-0 -z-10 rounded-full bg-primary shadow-xs"
+            />
+          )}
+          <MotionIcon
+            icon={item.icon}
+            effect={item.effect}
+            active={active}
+            className="text-base text-current"
           />
-        )}
-        <MotionIcon
-          icon={item.icon}
-          effect={item.effect}
-          active={active}
-          className={cn('text-base', active ? 'text-primary' : 'text-current')}
-        />
-        {!rail && <span className="truncate">{item.label}</span>}
-      </Link>
+          {!rail && <span className="truncate">{item.label}</span>}
+        </Link>
+      </motion.div>
     );
   };
 
   return (
     <div className="flex min-h-dvh w-full flex-col bg-[var(--sidebar-bg)] text-foreground">
       {/* Mobile / iPhone 12+ Compact Top Bar */}
-      <header className="sticky top-0 z-40 flex min-h-12 items-center justify-between gap-2 border-b border-border bg-[var(--sidebar-bg)]/95 px-3 pt-[env(safe-area-inset-top)] backdrop-blur-xs lg:hidden">
+      <header className="sticky top-0 z-40 flex min-h-12 items-center justify-between gap-2 border-b border-border bg-[var(--sidebar-bg)]/95 px-3 pt-[env(safe-area-inset-top)] backdrop-blur-md lg:hidden">
         <Link href="/" className="inline-flex min-h-11 items-center gap-2 text-sm font-bold tracking-tight">
-          <PixelPineLogo className="h-[18px] w-[18px] text-primary" />
+          <RippleDropLogo className="h-5 w-5 text-primary" />
           <span>Lifune.</span>
         </Link>
 
         <div className="flex items-center gap-1">
-          <button
+          <motion.button
             type="button"
+            whileTap={SQUISH_TAP}
+            transition={BOUNCY_SPRING}
             onClick={() => setMobileSheetOpen(true)}
-            className="inline-flex h-8 max-w-[9.5rem] items-center gap-1.5 rounded-md border border-border bg-background px-2 text-[0.75rem] font-semibold text-foreground cursor-pointer"
+            className="inline-flex h-8 max-w-[9.5rem] items-center gap-1.5 rounded-full border border-border bg-background px-2.5 text-[0.75rem] font-semibold text-foreground cursor-pointer"
           >
             <SpaceIcon icon={activeSpace.icon} className="text-xs text-primary" />
             <span className="truncate">{getSpaceDisplayName(activeSpace, locale)}</span>
-          </button>
+          </motion.button>
 
-          <button
+          <motion.button
             type="button"
+            whileTap={SQUISH_TAP}
+            transition={BOUNCY_SPRING}
             onClick={() => setPaletteOpen(true)}
             aria-label={t.nav.searchShortcut}
-            className="inline-flex h-9 w-9 items-center justify-center rounded-md text-muted-foreground hover:bg-[var(--sidebar-hover)] hover:text-foreground cursor-pointer"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-full text-muted-foreground hover:bg-[var(--sidebar-hover)] hover:text-foreground cursor-pointer"
           >
             <MotionIcon icon={Search} effect="tilt" className="text-base" />
-          </button>
+          </motion.button>
 
-          <button
+          <motion.button
             ref={mobileThemeBtnRef}
             type="button"
+            whileTap={SQUISH_TAP}
+            transition={BOUNCY_SPRING}
             onClick={() => setMobileThemeOpen((v) => !v)}
             aria-label={t.appearance.title}
-            className="inline-flex h-9 w-9 items-center justify-center rounded-md text-muted-foreground hover:bg-[var(--sidebar-hover)] hover:text-foreground cursor-pointer"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-full text-muted-foreground hover:bg-[var(--sidebar-hover)] hover:text-foreground cursor-pointer"
           >
             <span
-              className="h-3.5 w-3.5 rounded-[4px] border border-black/15"
+              className="h-4 w-4 rounded-full border border-black/15"
               style={{ backgroundColor: currentSwatch }}
             />
-          </button>
+          </motion.button>
 
           <AnchoredPopover
             open={mobileThemeOpen}
@@ -289,42 +301,48 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               className="inline-flex items-center gap-2 text-sm font-bold tracking-tight text-[var(--sidebar-fg)] overflow-hidden"
               title="Lifune Portal"
             >
-              <PixelPineLogo className="h-[1.125rem] w-[1.125rem] text-primary" />
+              <RippleDropLogo className="h-[1.25rem] w-[1.25rem] text-primary" />
               {!collapsed && <span>Lifune.</span>}
             </Link>
             {!collapsed && (
-              <button
+              <motion.button
                 type="button"
+                whileTap={SQUISH_TAP}
+                transition={BOUNCY_SPRING}
                 onClick={toggleCollapsed}
                 title={`${t.nav.collapseSidebar} ([)`}
                 aria-label={t.nav.collapseSidebar}
-                className="inline-flex h-7 w-7 items-center justify-center rounded-md text-[var(--sidebar-muted)] hover:bg-[var(--sidebar-hover)] hover:text-[var(--sidebar-fg)] cursor-pointer"
+                className="inline-flex h-7 w-7 items-center justify-center rounded-full text-[var(--sidebar-muted)] hover:bg-[var(--sidebar-hover)] hover:text-[var(--sidebar-fg)] cursor-pointer"
               >
                 <MotionIcon icon={PanelLeftClose} effect="pop" className="text-sm" />
-              </button>
+              </motion.button>
             )}
           </div>
 
           {collapsed && (
-            <button
+            <motion.button
               type="button"
+              whileTap={SQUISH_TAP}
+              transition={BOUNCY_SPRING}
               onClick={toggleCollapsed}
               title={`${t.nav.expandSidebar} ([)`}
               aria-label={t.nav.expandSidebar}
-              className="mx-auto mb-2 inline-flex h-8 w-8 items-center justify-center rounded-md text-[var(--sidebar-muted)] hover:bg-[var(--sidebar-hover)] hover:text-[var(--sidebar-fg)] cursor-pointer"
+              className="mx-auto mb-2 inline-flex h-8 w-8 items-center justify-center rounded-full text-[var(--sidebar-muted)] hover:bg-[var(--sidebar-hover)] hover:text-[var(--sidebar-fg)] cursor-pointer"
             >
               <MotionIcon icon={PanelLeftOpen} effect="pop" className="text-base" />
-            </button>
+            </motion.button>
           )}
 
           {/* Quick Search Trigger */}
           <div className="px-2.5 pb-2">
-            <button
+            <motion.button
               type="button"
+              whileTap={SQUISH_TAP}
+              transition={BOUNCY_SPRING}
               onClick={() => setPaletteOpen(true)}
               className={cn(
-                'flex items-center rounded-md border border-[var(--sidebar-border)] bg-background/75 text-[var(--sidebar-muted)] transition-colors hover:bg-background hover:text-foreground cursor-pointer',
-                collapsed ? 'h-9 w-9 justify-center mx-auto' : 'h-8 w-full justify-between px-2.5 text-xs',
+                'flex items-center rounded-full border border-[var(--sidebar-border)] bg-background/80 text-[var(--sidebar-muted)] transition-colors hover:bg-background hover:text-foreground cursor-pointer',
+                collapsed ? 'h-9 w-9 justify-center mx-auto' : 'h-9 w-full justify-between px-3 text-xs',
               )}
               title="Ctrl/Cmd + K"
             >
@@ -333,18 +351,20 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 {!collapsed && <span className="truncate">{t.nav.searchShortcut}</span>}
               </span>
               {!collapsed && (
-                <kbd className="rounded-[4px] border border-border bg-muted px-1 text-[0.6875rem] font-mono">
+                <kbd className="rounded-full border border-border bg-muted px-1.5 text-[0.6875rem] font-mono">
                   ⌘K
                 </kbd>
               )}
-            </button>
+            </motion.button>
           </div>
 
-          {/* Multi-Space Switcher (opens to the right) */}
+          {/* Multi-Space Switcher (opens to the right as a bouncy bubble) */}
           <div className="px-2.5 pb-3">
-            <button
+            <motion.button
               ref={spaceBtnRef}
               type="button"
+              whileTap={SQUISH_TAP}
+              transition={BOUNCY_SPRING}
               onClick={() => {
                 setThemeOpen(false);
                 setSpaceOpen((v) => !v);
@@ -352,16 +372,16 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               aria-expanded={spaceOpen}
               title={getSpaceDisplayName(activeSpace, locale)}
               className={cn(
-                'flex items-center rounded-md border border-[var(--sidebar-border)] bg-background/80 text-left text-foreground transition-colors hover:bg-background cursor-pointer',
-                collapsed ? 'h-9 w-9 justify-center mx-auto' : 'h-10 w-full gap-2 px-2',
+                'flex items-center border border-[var(--sidebar-border)] bg-background/85 text-left text-foreground transition-colors hover:bg-background cursor-pointer',
+                collapsed ? 'h-9 w-9 justify-center mx-auto rounded-full' : 'h-11 w-full gap-2 px-2.5 rounded-2xl',
               )}
             >
               <span
                 className={cn(
-                  'flex shrink-0 items-center justify-center rounded-[5px] border',
+                  'flex shrink-0 items-center justify-center rounded-full border',
                   collapsed
                     ? 'h-full w-full border-transparent bg-primary text-primary-foreground'
-                    : 'h-6 w-6 border-primary/25 bg-primary/10 text-primary',
+                    : 'h-7 w-7 border-primary/25 bg-primary/10 text-primary',
                 )}
               >
                 <SpaceIcon
@@ -385,7 +405,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   <MotionIcon icon={ChevronsUpDown} effect="pop" className="text-xs text-muted-foreground" />
                 </>
               )}
-            </button>
+            </motion.button>
 
             <AnchoredPopover
               open={spaceOpen}
@@ -401,18 +421,18 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
           {/* Navigation Groups */}
           <nav className="flex-1 overflow-y-auto px-2.5 space-y-4">
-            <div className="space-y-0.5">
+            <div className="space-y-1">
               {!collapsed && (
-                <div className="px-2 pb-1 text-[0.6875rem] font-semibold uppercase tracking-wider text-[var(--sidebar-muted)]">
+                <div className="px-2.5 pb-1 text-[0.6875rem] font-semibold uppercase tracking-wider text-[var(--sidebar-muted)]">
                   {t.nav.groupLife}
                 </div>
               )}
               {lifeNav.map((item) => renderNavLink(item, collapsed))}
             </div>
 
-            <div className="space-y-0.5 border-t border-[var(--sidebar-border)] pt-3">
+            <div className="space-y-1 border-t border-[var(--sidebar-border)] pt-3">
               {!collapsed && (
-                <div className="px-2 pb-1 text-[0.6875rem] font-semibold uppercase tracking-wider text-[var(--sidebar-muted)]">
+                <div className="px-2.5 pb-1 text-[0.6875rem] font-semibold uppercase tracking-wider text-[var(--sidebar-muted)]">
                   {t.nav.groupSystem}
                 </div>
               )}
@@ -420,26 +440,28 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </div>
           </nav>
 
-          {/* Botanical Pixel Pine Horizon + Portalized Appearance Popover Footer */}
+          {/* Aquatic Seaweed Horizon + Right-Opening Appearance Popover Footer */}
           <div className="px-2.5 pb-2.5 pt-1">
-            {!collapsed && <SidebarPineHorizon className="-mx-2.5 -mb-0.5 w-auto" />}
+            {!collapsed && <SidebarSeaweedHorizon className="-mx-2.5 -mb-1 w-auto" />}
             <div className="border-t border-[var(--sidebar-border)] pt-2">
-              <button
+              <motion.button
                 ref={desktopThemeBtnRef}
                 type="button"
+                whileTap={SQUISH_TAP}
+                transition={BOUNCY_SPRING}
                 onClick={() => {
                   setSpaceOpen(false);
                   setThemeOpen((v) => !v);
                 }}
                 className={cn(
-                  'flex items-center rounded-md border border-[var(--sidebar-border)] bg-background/80 text-xs font-medium text-foreground transition-colors hover:bg-background cursor-pointer',
-                  collapsed ? 'h-9 w-9 justify-center mx-auto' : 'h-9 w-full justify-between px-2.5',
+                  'flex items-center rounded-full border border-[var(--sidebar-border)] bg-background/85 text-xs font-medium text-foreground transition-colors hover:bg-background cursor-pointer',
+                  collapsed ? 'h-9 w-9 justify-center mx-auto' : 'h-9 w-full justify-between px-3',
                 )}
                 title={`${currentPalette.name} (${resolvedMode}, ${zoom}%)`}
               >
                 <span className="flex items-center gap-2 min-w-0">
                   <span
-                    className="h-2.5 w-2.5 shrink-0 rounded-[3px]"
+                    className="h-3 w-3 shrink-0 rounded-full"
                     style={{ backgroundColor: currentSwatch }}
                   />
                   {!collapsed && <span className="truncate">{currentPalette.name}</span>}
@@ -454,7 +476,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                     />
                   </span>
                 )}
-              </button>
+              </motion.button>
 
               <AnchoredPopover
                 open={themeOpen}
@@ -470,56 +492,75 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </div>
         </aside>
 
-        {/* Square UI Mainline Soft-Pixel Inset Workspace Panel */}
-        <div className="flex min-w-0 flex-1 flex-col pb-[calc(4rem+env(safe-area-inset-bottom))] lg:pb-0 lg:py-2 lg:pr-2">
+        {/* Soft Aquatic Inset Workspace Panel (rounded-3xl) */}
+        <div className="flex min-w-0 flex-1 flex-col pb-[calc(4.25rem+env(safe-area-inset-bottom))] lg:pb-0 lg:py-2 lg:pr-2">
           <main id="main-content" tabIndex={-1} className="flex min-w-0 flex-1 flex-col">
-            <div className="workspace-canopy-aura flex min-w-0 flex-1 flex-col overflow-x-clip bg-background text-foreground lg:rounded-xl lg:border lg:border-border">
+            <div className="workspace-water-aura flex min-w-0 flex-1 flex-col overflow-x-clip bg-background text-foreground lg:rounded-3xl lg:border lg:border-border">
               {children}
             </div>
           </main>
         </div>
       </div>
 
-      {/* Fixed App-style Bottom Tab Bar (iPhone 12+) */}
+      {/* Fixed Bottom Tab Bar (iPhone 12+) with Sliding Bouncy Bubble */}
       <nav
         aria-label="Mobile Navigation"
-        className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-border bg-background/95 px-1 pt-1 pb-[calc(6px+env(safe-area-inset-bottom))] backdrop-blur-md lg:hidden"
+        className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-border bg-background/92 px-1.5 pt-1.5 pb-[calc(6px+env(safe-area-inset-bottom))] backdrop-blur-md lg:hidden"
       >
         {mobileTabs.map((tab) => {
           const active = pathname === tab.href;
           return (
-            <Link
-              key={tab.href}
-              href={tab.href}
-              aria-current={active ? 'page' : undefined}
-              className={cn(
-                'flex min-h-11 flex-col items-center justify-center gap-0.5 rounded-md px-1 text-[0.6875rem] font-medium transition-colors',
-                active ? 'bg-primary/10 text-primary font-semibold' : 'text-muted-foreground hover:text-foreground',
-              )}
-            >
-              <MotionIcon icon={tab.icon} effect={tab.effect} active={active} className="text-[1.15rem]" />
-              <span className="truncate max-w-full">{tab.label}</span>
-            </Link>
+            <motion.div key={tab.href} whileTap={SQUISH_TAP} transition={BOUNCY_SPRING}>
+              <Link
+                href={tab.href}
+                aria-current={active ? 'page' : undefined}
+                className={cn(
+                  'relative z-10 flex min-h-11 flex-col items-center justify-center gap-0.5 rounded-full px-1 text-[0.6875rem] font-medium transition-colors',
+                  active ? 'text-primary-foreground font-semibold' : 'text-muted-foreground hover:text-foreground',
+                )}
+              >
+                {active && (
+                  <motion.span
+                    layoutId="mobile-tab-bubble"
+                    transition={BOUNCY_SPRING}
+                    aria-hidden="true"
+                    className="absolute inset-0.5 -z-10 rounded-full bg-primary shadow-xs"
+                  />
+                )}
+                <MotionIcon icon={tab.icon} effect={tab.effect} active={active} className="text-[1.15rem]" />
+                <span className="truncate max-w-full">{tab.label}</span>
+              </Link>
+            </motion.div>
           );
         })}
 
-        <button
+        <motion.button
           type="button"
+          whileTap={SQUISH_TAP}
+          transition={BOUNCY_SPRING}
           onClick={() => setMobileSheetOpen(true)}
           aria-expanded={mobileSheetOpen}
           className={cn(
-            'flex min-h-11 flex-col items-center justify-center gap-0.5 rounded-md px-1 text-[0.6875rem] font-medium transition-colors cursor-pointer',
+            'relative z-10 flex min-h-11 flex-col items-center justify-center gap-0.5 rounded-full px-1 text-[0.6875rem] font-medium transition-colors cursor-pointer',
             isMoreRouteActive || mobileSheetOpen
-              ? 'bg-primary/10 text-primary font-semibold'
+              ? 'text-primary-foreground font-semibold'
               : 'text-muted-foreground hover:text-foreground',
           )}
         >
+          {(isMoreRouteActive || mobileSheetOpen) && (
+            <motion.span
+              layoutId="mobile-tab-bubble"
+              transition={BOUNCY_SPRING}
+              aria-hidden="true"
+              className="absolute inset-0.5 -z-10 rounded-full bg-primary shadow-xs"
+            />
+          )}
           <MotionIcon icon={MoreHorizontal} effect="pop" className="text-[1.15rem]" />
           <span>{t.nav.more}</span>
-        </button>
+        </motion.button>
       </nav>
 
-      {/* Mobile "More" Bottom Sheet (Portaled z-[80]) */}
+      {/* Mobile "More" Bottom Sheet (Portaled z-[80], rounded-t-3xl + grab handle) */}
       {mounted &&
         createPortal(
           <AnimatePresence>
@@ -529,33 +570,39 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
                 transition={{ duration: 0.16 }}
-                className="fixed inset-0 z-[80] flex items-end bg-black/45 backdrop-blur-[2px] lg:hidden"
+                className="fixed inset-0 z-[80] flex items-end bg-black/45 backdrop-blur-[3px] lg:hidden"
                 onClick={() => setMobileSheetOpen(false)}
                 role="dialog"
                 aria-modal="true"
                 aria-label={t.nav.more}
               >
                 <motion.div
-                  initial={{ y: 36, opacity: 0.9 }}
+                  initial={{ y: 44, opacity: 0.9 }}
                   animate={{ y: 0, opacity: 1 }}
-                  exit={{ y: 28, opacity: 0 }}
-                  transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-                  className="w-full max-h-[85dvh] overflow-y-auto rounded-t-xl border-t border-border bg-popover p-4 pb-[calc(18px+env(safe-area-inset-bottom))] shadow-2xl space-y-4"
+                  exit={{ y: 36, opacity: 0 }}
+                  transition={BOUNCY_SPRING}
+                  className="w-full max-h-[85dvh] overflow-y-auto rounded-t-3xl border-t border-border bg-popover p-4 pt-2.5 pb-[calc(18px+env(safe-area-inset-bottom))] shadow-2xl space-y-4"
                   onClick={(e) => e.stopPropagation()}
                 >
+                  <div className="flex justify-center pb-1" aria-hidden="true">
+                    <span className="h-1 w-10 rounded-full bg-border" />
+                  </div>
+
                   <div className="flex items-center justify-between border-b border-border pb-2.5">
                     <div className="flex items-center gap-2 font-bold text-sm">
-                      <PixelPineLogo className="h-4 w-4 text-primary" />
+                      <RippleDropLogo className="h-5 w-5 text-primary" />
                       <span>Lifune.</span>
                     </div>
-                    <button
+                    <motion.button
                       type="button"
+                      whileTap={SQUISH_TAP}
+                      transition={BOUNCY_SPRING}
                       onClick={() => setMobileSheetOpen(false)}
-                      className="inline-flex h-9 w-9 items-center justify-center rounded-md text-muted-foreground hover:bg-muted cursor-pointer"
+                      className="inline-flex h-9 w-9 items-center justify-center rounded-full text-muted-foreground hover:bg-muted cursor-pointer"
                       aria-label="Close"
                     >
                       <MotionIcon icon={X} effect="spin" className="text-base" />
-                    </button>
+                    </motion.button>
                   </div>
 
                   {/* Multi-Space Switcher */}
@@ -583,9 +630,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                           key={item.href}
                           href={item.href}
                           className={cn(
-                            'flex h-11 items-center gap-2.5 rounded-md border px-3 text-xs font-semibold',
+                            'flex h-11 items-center gap-2.5 rounded-full border px-3.5 text-xs font-semibold',
                             active
-                              ? 'border-primary/50 bg-primary/10 text-primary'
+                              ? 'border-primary/50 bg-primary/12 text-primary'
                               : 'border-border bg-background text-foreground',
                           )}
                         >
@@ -611,18 +658,20 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           document.body,
         )}
 
-      {/* Floating Bottom-Right "Ask Marten" Button */}
+      {/* Floating Bottom-Right Sticky Bubble "Ask Otti" Button */}
       {pathname !== '/ai' && !aiDrawerOpen && (
-        <button
-          type="button"
-          onClick={() => setAiDrawerOpen(true)}
-          className="fixed right-4 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] lg:bottom-5 z-20 inline-flex h-10 cursor-pointer items-center gap-1.5 overflow-visible rounded-lg border border-border bg-popover/95 pl-2 pr-3.5 text-xs font-semibold text-popover-foreground shadow-md backdrop-blur-sm transition-colors hover:border-primary/60 hover:text-primary"
-        >
-          <PixelCornerTicks />
-          <PixelGrassCtaAccent />
-          <MartenMascot size="xs" pose="idle" />
-          <span>{t.nav.askAi}</span>
-        </button>
+        <div className="fixed right-4 bottom-[calc(4.9rem+env(safe-area-inset-bottom))] lg:bottom-5 z-20">
+          <SquishyPill strength={4}>
+            <button
+              type="button"
+              onClick={() => setAiDrawerOpen(true)}
+              className="inline-flex h-11 cursor-pointer items-center gap-2 rounded-full border border-primary/25 bg-popover/95 pl-2 pr-4 text-xs font-semibold text-popover-foreground shadow-lg backdrop-blur-md transition-colors hover:border-primary/60 hover:text-primary"
+            >
+              <OttiMascot size="xs" pose="idle" interactive={false} />
+              <span>{t.nav.askAi}</span>
+            </button>
+          </SquishyPill>
+        </div>
       )}
 
       <QuickAiDrawer open={aiDrawerOpen} onClose={() => setAiDrawerOpen(false)} />

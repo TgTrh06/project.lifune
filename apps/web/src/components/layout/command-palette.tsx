@@ -29,6 +29,7 @@ import { useI18n } from '@/providers/i18n-provider';
 import { getSpaceDisplayName, useWorkspace } from '@/providers/workspace-provider';
 import { SpaceIcon } from '@/components/layout/space-switcher';
 import { MotionIcon } from '@/components/ui/motion-icon';
+import { BOUNCY_SPRING, POPOVER_SPRING, SQUISH_TAP } from '@/components/ui/motion-tokens';
 import { cn } from '@/lib/utils';
 
 interface PaletteAction {
@@ -81,7 +82,7 @@ export function CommandPalette({
       { id: 'go-habits', group: t.palette.groups.nav, label: t.nav.habits, keywords: 'habits streak thoi quen', icon: <MotionIcon icon={Flame} effect="tilt" />, run: nav('/habits') },
       { id: 'go-nut', group: t.palette.groups.nav, label: t.nav.nutrition, keywords: 'nutrition calories protein dinh duong', icon: <MotionIcon icon={Salad} effect="bounce" />, run: nav('/nutrition') },
       { id: 'go-fin', group: t.palette.groups.nav, label: t.nav.finance, keywords: 'finance vnd budget chi tieu', icon: <MotionIcon icon={Wallet} effect="pop" />, run: nav('/finance') },
-      { id: 'go-ai', group: t.palette.groups.nav, label: t.nav.ai, keywords: 'marten ai assistant multi-agent tro ly', icon: <MotionIcon icon={Sparkles} effect="tilt" />, run: nav('/ai') },
+      { id: 'go-ai', group: t.palette.groups.nav, label: t.nav.ai, keywords: 'otti otter ai assistant multi-agent tro ly rai ca', icon: <MotionIcon icon={Sparkles} effect="tilt" />, run: nav('/ai') },
       { id: 'go-road', group: t.palette.groups.nav, label: t.nav.roadmap, keywords: 'roadmap build progress tien do', icon: <MotionIcon icon={MapIcon} effect="bounce" />, run: nav('/roadmap') },
       { id: 'go-api', group: t.palette.groups.nav, label: t.nav.apiDocs, keywords: 'api openapi docs stripe', icon: <MotionIcon icon={Braces} effect="tilt" />, run: nav('/api-docs') },
       ...spaces.map((sp) => ({
@@ -108,10 +109,10 @@ export function CommandPalette({
         group: t.palette.groups.appearance,
         label: `Palette: ${p.name}`,
         keywords: `color palette ${p.id} ${p.name}`,
-        icon: <span className="h-3.5 w-3.5 rounded-[3px] border border-black/15" style={{ backgroundColor: p.accentLight }} />,
+        icon: <span className="h-3.5 w-3.5 rounded-full border border-black/15" style={{ backgroundColor: p.accentLight }} />,
         run: () => { setPalette(p.id); onClose(); },
       })),
-      { id: 'tool-skel', group: t.palette.groups.tools, label: t.palette.toggleSkeleton, keywords: 'skeleton shimmer pixel loading', icon: <MotionIcon icon={Layers} effect="pop" />, run: () => { toggleSkeletonPreview(); router.push('/dashboard'); onClose(); } },
+      { id: 'tool-skel', group: t.palette.groups.tools, label: t.palette.toggleSkeleton, keywords: 'skeleton shimmer organic loading', icon: <MotionIcon icon={Layers} effect="pop" />, run: () => { toggleSkeletonPreview(); router.push('/dashboard'); onClose(); } },
       { id: 'tool-lang', group: t.palette.groups.tools, label: t.palette.toggleLang, keywords: 'language vietnamese english vi en', icon: <MotionIcon icon={Languages} effect="tilt" />, run: () => { toggleLocale(); onClose(); } },
     ];
   }, [locale, onClose, router, setActiveSpaceId, setMode, setPalette, setZoom, spaces, t, toggleLocale, toggleSkeletonPreview]);
@@ -169,21 +170,21 @@ export function CommandPalette({
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.16 }}
-          className="fixed inset-0 z-[95] flex items-start justify-center bg-black/45 p-4 pt-[12vh] backdrop-blur-[2px]"
+          className="fixed inset-0 z-[95] flex items-start justify-center bg-black/45 p-4 pt-[12vh] backdrop-blur-[3px]"
           onClick={onClose}
           role="dialog"
           aria-modal="true"
           aria-label="Command Palette"
         >
           <motion.div
-            initial={{ opacity: 0, scale: 0.96, y: -8 }}
+            initial={{ opacity: 0, scale: 0.9, y: -12 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.97, y: -6 }}
-            transition={{ type: 'spring', stiffness: 460, damping: 32 }}
-            className="w-full max-w-lg rounded-lg border border-border bg-popover text-popover-foreground shadow-2xl overflow-hidden"
+            exit={{ opacity: 0, scale: 0.94, y: -8 }}
+            transition={POPOVER_SPRING}
+            className="w-full max-w-lg rounded-2xl border border-border bg-popover text-popover-foreground shadow-2xl overflow-hidden"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center gap-2.5 border-b border-border px-3.5 py-2.5">
+            <div className="flex items-center gap-2.5 border-b border-border px-4 py-3">
               <MotionIcon icon={Search} effect="tilt" className="text-sm text-muted-foreground" />
               <input
                 ref={inputRef}
@@ -193,7 +194,7 @@ export function CommandPalette({
                 placeholder={t.palette.placeholder}
                 className="w-full bg-transparent text-base sm:text-sm outline-none placeholder:text-muted-foreground"
               />
-              <kbd className="hidden sm:inline-flex items-center rounded-md border border-border bg-muted px-1.5 py-0.5 text-[0.6875rem] font-mono text-muted-foreground">
+              <kbd className="hidden sm:inline-flex items-center rounded-full border border-border bg-muted px-2 py-0.5 text-[0.6875rem] font-mono text-muted-foreground">
                 ESC
               </kbd>
             </div>
@@ -204,7 +205,7 @@ export function CommandPalette({
               ) : (
                 Object.entries(grouped).map(([group, items]) => (
                   <div key={group}>
-                    <div className="px-2 py-1 text-[0.6875rem] font-semibold uppercase tracking-wider text-muted-foreground">
+                    <div className="px-2.5 py-1 text-[0.6875rem] font-semibold uppercase tracking-wider text-muted-foreground">
                       {group}
                     </div>
                     <div className="space-y-0.5">
@@ -213,21 +214,23 @@ export function CommandPalette({
                         const idx = flatIdx;
                         const active = idx === selectedIndex;
                         return (
-                          <button
+                          <motion.button
                             key={item.id}
                             type="button"
+                            whileTap={SQUISH_TAP}
+                            transition={BOUNCY_SPRING}
                             onMouseEnter={() => setSelectedIndex(idx)}
                             onClick={item.run}
                             className={cn(
-                              'flex w-full items-center gap-2.5 rounded-md px-2.5 py-2 text-left text-xs font-medium cursor-pointer transition-colors',
-                              active ? 'bg-primary/12 text-foreground' : 'text-foreground/85 hover:bg-muted/60',
+                              'flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-xs font-medium cursor-pointer transition-colors',
+                              active ? 'bg-primary/14 text-foreground' : 'text-foreground/85 hover:bg-muted/60',
                             )}
                           >
                             <span className={cn('shrink-0 text-sm', active ? 'text-primary' : 'text-muted-foreground')}>
                               {item.icon}
                             </span>
                             <span className="truncate">{item.label}</span>
-                          </button>
+                          </motion.button>
                         );
                       })}
                     </div>
