@@ -23,7 +23,7 @@ export function AppearancePanel({ compact = false }: { compact?: boolean }) {
     <div ref={panelRef} className="grid grid-cols-1 gap-3 min-w-0">
       {/* 3-mode switch */}
       <div>
-        <p className="mb-1.5 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+        <p className="mb-1.5 text-[0.6875rem] font-semibold uppercase tracking-wider text-muted-foreground">
           {t.appearance.modeLabel}
         </p>
         <div
@@ -53,16 +53,16 @@ export function AppearancePanel({ compact = false }: { compact?: boolean }) {
         </div>
       </div>
 
-      {/* Synchronized Zoom 75% / 100% / 125% */}
+      {/* Synchronized Zoom 90% / 100% / 110% */}
       <div>
         <div className="mb-1.5 flex items-center justify-between">
-          <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+          <p className="text-[0.6875rem] font-semibold uppercase tracking-wider text-muted-foreground">
             {t.appearance.zoomLabel}
           </p>
-          <span className="inline-flex items-center gap-1 text-[10px] font-mono text-muted-foreground">
-            <MotionIcon icon={ZoomOut} effect="pop" className="text-[11px]" />
+          <span className="inline-flex items-center gap-1 text-[0.6875rem] font-mono text-muted-foreground">
+            <MotionIcon icon={ZoomOut} effect="pop" className="text-[0.75rem]" />
             <span>Ctrl ±/0</span>
-            <MotionIcon icon={ZoomIn} effect="pop" className="text-[11px]" />
+            <MotionIcon icon={ZoomIn} effect="pop" className="text-[0.75rem]" />
           </span>
         </div>
         <div
@@ -94,7 +94,7 @@ export function AppearancePanel({ compact = false }: { compact?: boolean }) {
 
       {/* 5 Palettes */}
       <div>
-        <p className="mb-1.5 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+        <p className="mb-1.5 text-[0.6875rem] font-semibold uppercase tracking-wider text-muted-foreground">
           {t.appearance.paletteLabel}
         </p>
         {compact ? (
@@ -150,7 +150,7 @@ export function AppearancePanel({ compact = false }: { compact?: boolean }) {
                   </span>
                   <span className="min-w-0 leading-tight">
                     <span className="block truncate text-xs font-semibold">{item.name}</span>
-                    <span className="block truncate text-[11px] text-muted-foreground">
+                    <span className="block truncate text-[0.75rem] text-muted-foreground">
                       {locale === 'en' ? item.taglineEn : item.taglineVi}
                     </span>
                   </span>
@@ -164,7 +164,7 @@ export function AppearancePanel({ compact = false }: { compact?: boolean }) {
 
       {/* VI / EN toggle */}
       <div className="flex items-center justify-between pt-2 border-t border-border">
-        <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-muted-foreground">
+        <span className="inline-flex items-center gap-1.5 text-[0.75rem] font-medium text-muted-foreground">
           <MotionIcon icon={Languages} effect="tilt" className="text-sm" />
           {t.appearance.languageLabel}
         </span>
@@ -178,7 +178,7 @@ export function AppearancePanel({ compact = false }: { compact?: boolean }) {
                 aria-pressed={active}
                 onClick={() => setLocale(lang)}
                 className={cn(
-                  'h-7 px-2.5 rounded-[5px] text-[11px] font-bold uppercase cursor-pointer transition-colors',
+                  'h-7 px-2.5 rounded-[5px] text-[0.75rem] font-bold uppercase cursor-pointer transition-colors',
                   active
                     ? 'border border-border bg-background text-primary'
                     : 'text-muted-foreground hover:text-foreground',

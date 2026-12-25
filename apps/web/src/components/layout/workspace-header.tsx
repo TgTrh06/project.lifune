@@ -81,7 +81,7 @@ export function WorkspaceHeader({
                   ))}
                 </ol>
                 {guide.tip && (
-                  <p className="m-0 rounded-md border border-border bg-muted/50 px-2.5 py-1.5 text-[11px] leading-relaxed text-muted-foreground">
+                  <p className="m-0 rounded-md border border-border bg-muted/50 px-2.5 py-1.5 text-[0.75rem] leading-relaxed text-muted-foreground">
                     {guide.tip}
                   </p>
                 )}

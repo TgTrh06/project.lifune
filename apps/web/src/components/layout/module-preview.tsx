@@ -38,7 +38,7 @@ export function ModulePreviewPage({
         icon={<ModuleIcon moduleKey={moduleKey} className="text-base text-primary" />}
         title={isEn ? titleEn : titleVi}
         badge={
-          <span className="inline-flex items-center gap-1 rounded-md border border-primary/30 bg-primary/10 px-2 py-0.5 font-mono text-[10px] font-semibold text-primary">
+          <span className="inline-flex items-center gap-1 rounded-md border border-primary/30 bg-primary/10 px-2 py-0.5 font-mono text-[0.6875rem] font-semibold text-primary">
             <MotionIcon icon={Sparkles} effect="tilt" className="text-xs" />
             {phase}
           </span>
@@ -49,7 +49,7 @@ export function ModulePreviewPage({
         <div className="relative max-w-2xl rounded-lg border border-border bg-card p-5 sm:p-6 space-y-5">
           <PixelCornerTicks />
           <div className="space-y-2">
-            <div className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+            <div className="text-[0.6875rem] font-semibold uppercase tracking-wider text-muted-foreground">
               {t.preview.badge} · {phase}
             </div>
             <p className="text-sm leading-relaxed text-muted-foreground">

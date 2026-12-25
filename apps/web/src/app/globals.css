@@ -43,19 +43,37 @@
     color: var(--foreground);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    font-size: 16px;
+    font-size: 16.5px;
   }
 
-  :root[data-zoom='75'] {
-    font-size: 12px;
+  :root[data-zoom='90'] {
+    font-size: 15px;
   }
 
   :root[data-zoom='100'] {
-    font-size: 16px;
+    font-size: 16.5px;
   }
 
-  :root[data-zoom='125'] {
-    font-size: 20px;
+  :root[data-zoom='110'] {
+    font-size: 18px;
+  }
+
+  @media (min-width: 640px) {
+    html {
+      font-size: 18px;
+    }
+
+    :root[data-zoom='90'] {
+      font-size: 16.2px;
+    }
+
+    :root[data-zoom='100'] {
+      font-size: 18px;
+    }
+
+    :root[data-zoom='110'] {
+      font-size: 19.8px;
+    }
   }
 
   body {

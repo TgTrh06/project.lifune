@@ -147,7 +147,7 @@ export function MartenNote({
         <MartenMeadowCluster className="-mt-2.5 w-14 scale-75" />
       </div>
       <div className="min-w-0 text-xs sm:text-sm leading-relaxed text-muted-foreground">
-        <span className="mb-0.5 block text-[11px] font-bold tracking-wide text-chestnut">
+        <span className="mb-0.5 block text-[0.75rem] font-bold tracking-wide text-chestnut">
           Marten
         </span>
         {children}

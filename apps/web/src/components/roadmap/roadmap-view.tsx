@@ -91,7 +91,7 @@ export function RoadmapView({ data }: { data: RoadmapData }) {
         title={t.roadmap.title}
         guide={t.roadmap.guide}
         actions={
-          <span className="inline-flex h-7 items-center gap-1.5 rounded-md border border-border bg-muted/60 px-2.5 text-[11px] font-mono text-muted-foreground">
+          <span className="inline-flex h-7 items-center gap-1.5 rounded-md border border-border bg-muted/60 px-2.5 text-[0.75rem] font-mono text-muted-foreground">
             <MotionIcon icon={Clock} effect="spin" className="text-xs" />
             {t.roadmap.updated}: {data.updatedAt}
           </span>
@@ -110,7 +110,7 @@ export function RoadmapView({ data }: { data: RoadmapData }) {
             { label: t.roadmap.kpi.criteria, value: `${stats.criteriaMet}/${data.criteria.length}` },
           ].map((kpi) => (
             <div key={kpi.label} className="rounded-lg border border-border bg-card px-3 py-3 text-center">
-              <div className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+              <div className="text-[0.6875rem] font-semibold uppercase tracking-wider text-muted-foreground">
                 {kpi.label}
               </div>
               <div className={cn('mt-1 font-mono text-xl font-bold', kpi.accent ? 'text-primary' : 'text-foreground')}>
@@ -155,10 +155,10 @@ export function RoadmapView({ data }: { data: RoadmapData }) {
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
                       <div className="flex items-center gap-1.5 mb-1">
-                        <span className="rounded-md border border-primary/30 bg-primary/10 px-2 py-0.5 text-[10px] font-mono font-bold text-primary">
+                        <span className="rounded-md border border-primary/30 bg-primary/10 px-2 py-0.5 text-[0.6875rem] font-mono font-bold text-primary">
                           {phase.code}
                         </span>
-                        <span className="rounded-md border border-border bg-muted/60 px-2 py-0.5 text-[10px] font-medium text-muted-foreground">
+                        <span className="rounded-md border border-border bg-muted/60 px-2 py-0.5 text-[0.6875rem] font-medium text-muted-foreground">
                           {phase.group}
                         </span>
                       </div>
@@ -166,7 +166,7 @@ export function RoadmapView({ data }: { data: RoadmapData }) {
                     </div>
                     <div className="text-right shrink-0 font-mono">
                       <div className="text-base font-bold text-primary">{phase.pct}%</div>
-                      <div className="text-[10px] text-muted-foreground">
+                      <div className="text-[0.6875rem] text-muted-foreground">
                         {phase.done}/{phase.total}
                       </div>
                     </div>
@@ -178,7 +178,7 @@ export function RoadmapView({ data }: { data: RoadmapData }) {
                     <div className="h-full rounded-full bg-primary transition-all duration-300" style={{ width: `${phase.pct}%` }} />
                   </div>
 
-                  <div className="flex items-start gap-1.5 text-[11px] text-muted-foreground pt-0.5">
+                  <div className="flex items-start gap-1.5 text-[0.75rem] text-muted-foreground pt-0.5">
                     <MotionIcon icon={Ban} effect="tilt" className="text-sm shrink-0 text-destructive mt-0.5" />
                     <span>
                       <strong className="text-foreground/80">{t.roadmap.notDoing}:</strong> {phase.notDoing}
@@ -195,11 +195,11 @@ export function RoadmapView({ data }: { data: RoadmapData }) {
                   <div key={mod.key} className="rounded-md border border-border bg-muted/35 p-3 space-y-2">
                     <div className="flex items-center justify-between gap-2">
                       <ModuleIcon moduleKey={mod.key} className="text-base text-primary" />
-                      <span className="font-mono text-[11px] font-bold text-primary">
+                      <span className="font-mono text-[0.75rem] font-bold text-primary">
                         {mod.done}/{mod.total}
                       </span>
                     </div>
-                    <div className="text-[11px] font-medium truncate">{mod.label}</div>
+                    <div className="text-[0.75rem] font-medium truncate">{mod.label}</div>
                     <div className="h-1 w-full rounded-full bg-muted overflow-hidden">
                       <div className="h-full rounded-full bg-primary" style={{ width: `${mod.pct}%` }} />
                     </div>
@@ -216,13 +216,13 @@ export function RoadmapView({ data }: { data: RoadmapData }) {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
                 {data.milestones.map((ms) => (
                   <div key={ms.id} className="rounded-md border border-border p-3 flex items-start gap-2.5">
-                    <span className="inline-flex items-center gap-1 rounded-md border border-primary/30 bg-primary/10 px-2 py-0.5 text-[10px] font-mono font-bold text-primary shrink-0">
+                    <span className="inline-flex items-center gap-1 rounded-md border border-primary/30 bg-primary/10 px-2 py-0.5 text-[0.6875rem] font-mono font-bold text-primary shrink-0">
                       <ModuleIcon moduleKey={ms.id} className="text-xs" />
                       {ms.id}
                     </span>
                     <div className="min-w-0">
                       <div className="text-xs font-semibold">{stripLeadingEmoji(ms.title)}</div>
-                      <div className="text-[11px] text-muted-foreground mt-0.5">
+                      <div className="text-[0.75rem] text-muted-foreground mt-0.5">
                         {ms.phase} · {ms.condition}
                         {ms.achievedAt ? ` · Done ${ms.achievedAt}` : ''}
                       </div>
@@ -290,12 +290,12 @@ export function RoadmapView({ data }: { data: RoadmapData }) {
                       <span className="font-mono text-xs font-bold text-primary">
                         {task.id} · {task.phase}
                       </span>
-                      <span className={cn('rounded-md border px-2 py-0.5 text-[10px] font-semibold', STATUS_BADGE[task.status])}>
+                      <span className={cn('rounded-md border px-2 py-0.5 text-[0.6875rem] font-semibold', STATUS_BADGE[task.status])}>
                         {task.status}
                       </span>
                     </div>
                     <div className="text-xs font-medium leading-snug">{task.title}</div>
-                    <div className="flex items-center justify-between text-[11px] text-muted-foreground">
+                    <div className="flex items-center justify-between text-[0.75rem] text-muted-foreground">
                       <span className="inline-flex items-center gap-1.5">
                         <ModuleIcon moduleKey={task.moduleKey} className="text-xs text-primary" />
                         <span>{mod?.label ?? task.moduleKey}</span>
@@ -311,7 +311,7 @@ export function RoadmapView({ data }: { data: RoadmapData }) {
             <div className="hidden md:block overflow-x-auto">
               <table className="w-full text-xs border-collapse">
                 <thead>
-                  <tr className="border-b border-border text-left text-[10px] uppercase tracking-wider text-muted-foreground">
+                  <tr className="border-b border-border text-left text-[0.6875rem] uppercase tracking-wider text-muted-foreground">
                     <th className="py-2 pr-3">ID</th>
                     <th className="py-2 pr-3">Phase</th>
                     <th className="py-2 pr-3">Module</th>
@@ -335,10 +335,10 @@ export function RoadmapView({ data }: { data: RoadmapData }) {
                         </td>
                         <td className="py-2.5 pr-3">
                           <div className="font-medium text-foreground">{task.title}</div>
-                          <div className="text-[11px] text-muted-foreground mt-0.5">DoD: {task.dod}</div>
+                          <div className="text-[0.75rem] text-muted-foreground mt-0.5">DoD: {task.dod}</div>
                         </td>
                         <td className="py-2.5 pr-3 whitespace-nowrap">
-                          <span className={cn('rounded-md border px-2 py-0.5 text-[10px] font-semibold', STATUS_BADGE[task.status])}>
+                          <span className={cn('rounded-md border px-2 py-0.5 text-[0.6875rem] font-semibold', STATUS_BADGE[task.status])}>
                             {task.status}
                           </span>
                         </td>
@@ -360,7 +360,7 @@ export function RoadmapView({ data }: { data: RoadmapData }) {
             {data.criteria.map((c) => (
               <div key={c.id} className="rounded-lg border border-border bg-card p-4 space-y-2">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="inline-flex items-center gap-1.5 text-[11px] font-mono font-semibold text-muted-foreground">
+                  <span className="inline-flex items-center gap-1.5 text-[0.75rem] font-mono font-semibold text-muted-foreground">
                     <MotionIcon
                       icon={CheckCircle2}
                       effect="pop"
@@ -374,11 +374,11 @@ export function RoadmapView({ data }: { data: RoadmapData }) {
                   <span className="font-mono text-xs font-bold text-primary">{Math.round(c.pct * 100)}%</span>
                 </div>
                 <h3 className="text-xs font-semibold leading-snug">{c.title}</h3>
-                <p className="text-[11px] text-muted-foreground">{c.measure}</p>
+                <p className="text-[0.75rem] text-muted-foreground">{c.measure}</p>
                 <div className="h-1.5 w-full rounded-full bg-muted overflow-hidden">
                   <div className="h-full rounded-full bg-primary" style={{ width: `${Math.round(c.pct * 100)}%` }} />
                 </div>
-                <div className="flex justify-between text-[10px] text-muted-foreground font-mono">
+                <div className="flex justify-between text-[0.6875rem] text-muted-foreground font-mono">
                   <span>{c.tasks}</span>
                   <span>{c.status}</span>
                 </div>
@@ -398,11 +398,11 @@ export function RoadmapView({ data }: { data: RoadmapData }) {
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5">
                 {data.adrs.map((adr) => (
                   <div key={adr.id} className="rounded-md border border-border bg-muted/35 p-3 space-y-1">
-                    <div className="font-mono text-[11px] font-bold text-primary">
+                    <div className="font-mono text-[0.75rem] font-bold text-primary">
                       {adr.id} · {adr.topic}
                     </div>
                     <div className="text-xs font-semibold">{adr.decision}</div>
-                    <div className="text-[11px] text-muted-foreground">{adr.reason}</div>
+                    <div className="text-[0.75rem] text-muted-foreground">{adr.reason}</div>
                   </div>
                 ))}
               </div>
@@ -418,12 +418,12 @@ export function RoadmapView({ data }: { data: RoadmapData }) {
                   <div key={risk.id} className="rounded-md border border-border p-3 space-y-1">
                     <div className="flex items-center justify-between">
                       <span className="font-mono text-xs font-bold">{risk.id}</span>
-                      <span className="rounded-md border border-border bg-muted/60 px-2 py-0.5 text-[10px] font-mono uppercase text-muted-foreground">
+                      <span className="rounded-md border border-border bg-muted/60 px-2 py-0.5 text-[0.6875rem] font-mono uppercase text-muted-foreground">
                         {risk.severity}
                       </span>
                     </div>
                     <div className="text-xs font-semibold">{risk.description}</div>
-                    <div className="text-[11px] text-muted-foreground">{risk.mitigation}</div>
+                    <div className="text-[0.75rem] text-muted-foreground">{risk.mitigation}</div>
                   </div>
                 ))}
               </div>

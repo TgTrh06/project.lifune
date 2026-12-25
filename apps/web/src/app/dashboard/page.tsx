@@ -43,7 +43,7 @@ export default function DashboardPage() {
         title={t.dashboard.title}
         showSprig
         badge={
-          <span className="hidden sm:inline-flex items-center gap-1.5 rounded-md border border-border bg-muted/60 px-2 py-0.5 text-[10px] font-semibold text-muted-foreground">
+          <span className="hidden sm:inline-flex items-center gap-1.5 rounded-md border border-border bg-muted/60 px-2 py-0.5 text-[0.6875rem] font-semibold text-muted-foreground">
             <SpaceIcon icon={activeSpace.icon} className="text-xs text-primary" />
             <span>{getSpaceDisplayName(activeSpace, locale)}</span>
             {activeSpace.type === 'SHARED' && (
@@ -81,7 +81,7 @@ export default function DashboardPage() {
             <section className="relative rounded-lg border border-border bg-card p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 overflow-hidden botanical-mist">
               <PixelCornerTicks />
               <div className="space-y-1.5 max-w-xl relative z-10">
-                <span className="inline-flex items-center gap-1.5 rounded-md border border-primary/25 bg-primary/8 px-2 py-0.5 text-[10px] font-semibold text-primary">
+                <span className="inline-flex items-center gap-1.5 rounded-md border border-primary/25 bg-primary/8 px-2 py-0.5 text-[0.6875rem] font-semibold text-primary">
                   <MotionIcon icon={Sparkles} effect="tilt" className="text-xs" />
                   {t.dashboard.heroBadge}
                 </span>
@@ -122,7 +122,7 @@ export default function DashboardPage() {
                   <span className="inline-flex h-8 w-8 items-center justify-center rounded-md bg-primary/10 text-primary">
                     <MotionIcon icon={CheckSquare} effect="pop" className="text-base" />
                   </span>
-                  <span className="rounded-md border border-border bg-muted/60 px-1.5 py-0.5 text-[10px] font-mono font-semibold text-muted-foreground">
+                  <span className="rounded-md border border-border bg-muted/60 px-1.5 py-0.5 text-[0.6875rem] font-mono font-semibold text-muted-foreground">
                     Phase 2
                   </span>
                 </div>
@@ -135,7 +135,7 @@ export default function DashboardPage() {
                   </p>
                 </div>
                 <div className="mt-auto pt-2 space-y-1.5">
-                  <div className="flex justify-between text-[11px] font-mono">
+                  <div className="flex justify-between text-[0.75rem] font-mono">
                     <span className="text-muted-foreground">Phase 0 Foundation</span>
                     <span className="font-bold text-primary">8/8</span>
                   </div>
@@ -154,7 +154,7 @@ export default function DashboardPage() {
                   <span className="inline-flex h-8 w-8 items-center justify-center rounded-md bg-primary/10 text-primary">
                     <MotionIcon icon={CalendarDays} effect="bounce" className="text-base" />
                   </span>
-                  <span className="rounded-md border border-border bg-muted/60 px-1.5 py-0.5 text-[10px] font-mono font-semibold text-muted-foreground">
+                  <span className="rounded-md border border-border bg-muted/60 px-1.5 py-0.5 text-[0.6875rem] font-mono font-semibold text-muted-foreground">
                     P2 · P3
                   </span>
                 </div>
@@ -166,7 +166,7 @@ export default function DashboardPage() {
                     {t.dashboard.cards.calendarMeta}
                   </p>
                 </div>
-                <div className="mt-auto grid grid-cols-3 gap-1.5 pt-2 text-center text-[11px] font-semibold">
+                <div className="mt-auto grid grid-cols-3 gap-1.5 pt-2 text-center text-[0.75rem] font-semibold">
                   <div className="rounded-md border border-border bg-muted/60 py-1.5">T2 Gym</div>
                   <div className="rounded-md border border-primary/30 bg-primary/10 py-1.5 text-primary">T3 Rảnh</div>
                   <div className="rounded-md border border-border bg-muted/60 py-1.5">T7 Hẹn</div>
@@ -182,7 +182,7 @@ export default function DashboardPage() {
                   <span className="inline-flex h-8 w-8 items-center justify-center rounded-md bg-primary/10 text-primary">
                     <MotionIcon icon={Flame} effect="tilt" className="text-base" />
                   </span>
-                  <span className="rounded-md border border-border bg-muted/60 px-1.5 py-0.5 text-[10px] font-mono font-semibold text-muted-foreground">
+                  <span className="rounded-md border border-border bg-muted/60 px-1.5 py-0.5 text-[0.6875rem] font-mono font-semibold text-muted-foreground">
                     Streak
                   </span>
                 </div>
@@ -199,7 +199,7 @@ export default function DashboardPage() {
                     <div
                       key={day}
                       className={cn(
-                        'py-1.5 rounded-[4px] text-[10px] font-mono font-bold text-center border',
+                        'py-1.5 rounded-[4px] text-[0.6875rem] font-mono font-bold text-center border',
                         idx < 5
                           ? 'border-primary/30 bg-primary/12 text-primary'
                           : 'border-border bg-muted/50 text-muted-foreground',
@@ -221,7 +221,7 @@ export default function DashboardPage() {
                     <span className="inline-flex h-8 w-8 items-center justify-center rounded-md bg-primary/10 text-primary">
                       <MotionIcon icon={Salad} effect="bounce" className="text-base" />
                     </span>
-                    <span className="rounded-md border border-border bg-muted/60 px-1.5 py-0.5 text-[10px] font-mono font-semibold text-muted-foreground">
+                    <span className="rounded-md border border-border bg-muted/60 px-1.5 py-0.5 text-[0.6875rem] font-mono font-semibold text-muted-foreground">
                       Personal only
                     </span>
                   </div>
@@ -235,11 +235,11 @@ export default function DashboardPage() {
                   </div>
                   <div className="mt-auto grid grid-cols-2 gap-2 pt-2">
                     <div className="rounded-md border border-border bg-muted/40 p-2">
-                      <div className="text-[10px] text-muted-foreground">Calories</div>
+                      <div className="text-[0.6875rem] text-muted-foreground">Calories</div>
                       <div className="font-mono text-sm font-bold text-primary">2,500</div>
                     </div>
                     <div className="rounded-md border border-border bg-muted/40 p-2">
-                      <div className="text-[10px] text-muted-foreground">Protein</div>
+                      <div className="text-[0.6875rem] text-muted-foreground">Protein</div>
                       <div className="font-mono text-sm font-bold text-primary">180 g</div>
                     </div>
                   </div>
@@ -255,7 +255,7 @@ export default function DashboardPage() {
                   <span className="inline-flex h-8 w-8 items-center justify-center rounded-md bg-primary/10 text-primary">
                     <MotionIcon icon={Wallet} effect="pop" className="text-base" />
                   </span>
-                  <span className="rounded-md border border-border bg-muted/60 px-1.5 py-0.5 text-[10px] font-mono font-semibold text-muted-foreground">
+                  <span className="rounded-md border border-border bg-muted/60 px-1.5 py-0.5 text-[0.6875rem] font-mono font-semibold text-muted-foreground">
                     BIGINT VND
                   </span>
                 </div>
@@ -268,7 +268,7 @@ export default function DashboardPage() {
                   </p>
                 </div>
                 <div className="mt-auto pt-2 space-y-1.5">
-                  <div className="flex justify-between text-[11px] font-mono">
+                  <div className="flex justify-between text-[0.75rem] font-mono">
                     <span className="text-muted-foreground">01 → 31</span>
                     <span className="font-bold text-primary">TRANSFER ≠ Chi</span>
                   </div>
@@ -285,7 +285,7 @@ export default function DashboardPage() {
               >
                 <div className="flex items-center justify-between">
                   <MartenMascot size="sm" pose="idle" />
-                  <span className="rounded-md border border-border bg-muted/60 px-1.5 py-0.5 text-[10px] font-mono font-semibold text-muted-foreground">
+                  <span className="rounded-md border border-border bg-muted/60 px-1.5 py-0.5 text-[0.6875rem] font-mono font-semibold text-muted-foreground">
                     Phase 3
                   </span>
                 </div>
@@ -297,7 +297,7 @@ export default function DashboardPage() {
                     {t.dashboard.cards.aiMeta}
                   </p>
                 </div>
-                <div className="mt-auto rounded-md border border-primary/25 bg-primary/6 p-2.5 text-[11px] italic text-foreground/90">
+                <div className="mt-auto rounded-md border border-primary/25 bg-primary/6 p-2.5 text-[0.75rem] italic text-foreground/90">
                   {t.dashboard.cards.aiPrompt}
                 </div>
               </Link>

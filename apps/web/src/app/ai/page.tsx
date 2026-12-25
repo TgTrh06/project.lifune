@@ -32,7 +32,7 @@ export default function AiAssistantPage() {
         icon={<MartenMascot size="xs" pose="idle" className="h-5 w-6" />}
         title="Marten"
         badge={
-          <span className="inline-flex items-center gap-1 rounded-md border border-primary/30 bg-primary/10 px-2 py-0.5 font-mono text-[10px] font-semibold text-primary">
+          <span className="inline-flex items-center gap-1 rounded-md border border-primary/30 bg-primary/10 px-2 py-0.5 font-mono text-[0.6875rem] font-semibold text-primary">
             Phase 3
           </span>
         }
@@ -49,7 +49,7 @@ export default function AiAssistantPage() {
             </div>
 
             <div className="space-y-2 text-center sm:text-left">
-              <div className="inline-flex items-center rounded-md border border-chestnut/30 bg-chestnut/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-chestnut">
+              <div className="inline-flex items-center rounded-md border border-chestnut/30 bg-chestnut/10 px-2 py-0.5 text-[0.6875rem] font-bold uppercase tracking-wider text-chestnut">
                 Lifune Assistant · Phase 3
               </div>
               <h2 className="text-xl font-bold tracking-tight">
