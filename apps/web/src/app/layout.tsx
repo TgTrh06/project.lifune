@@ -28,12 +28,13 @@ const antiFoucScript = `
     var pref = localStorage.getItem('lifune.theme') || 'system';
     var pal = localStorage.getItem('lifune.palette') || 'pine';
     var z = localStorage.getItem('lifune.zoom') || '100';
+    var normalizedZoom = (z === '90' || z === '75') ? '90' : (z === '110' || z === '125') ? '110' : '100';
     var sysDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
     var resolved = (pref === 'light' || pref === 'dark') ? pref : (sysDark ? 'dark' : 'light');
     var root = document.documentElement;
     root.dataset.theme = resolved;
     root.dataset.palette = pal;
-    root.dataset.zoom = (z === '75' || z === '125') ? z : '100';
+    root.dataset.zoom = normalizedZoom;
     if (resolved === 'dark') root.classList.add('dark');
     root.style.colorScheme = resolved;
   } catch (e) {}

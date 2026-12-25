@@ -233,7 +233,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <button
             type="button"
             onClick={() => setMobileSheetOpen(true)}
-            className="inline-flex h-8 max-w-[9.5rem] items-center gap-1.5 rounded-md border border-border bg-background px-2 text-[11px] font-semibold text-foreground cursor-pointer"
+            className="inline-flex h-8 max-w-[9.5rem] items-center gap-1.5 rounded-md border border-border bg-background px-2 text-[0.75rem] font-semibold text-foreground cursor-pointer"
           >
             <SpaceIcon icon={activeSpace.icon} className="text-xs text-primary" />
             <span className="truncate">{getSpaceDisplayName(activeSpace, locale)}</span>
@@ -333,7 +333,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 {!collapsed && <span className="truncate">{t.nav.searchShortcut}</span>}
               </span>
               {!collapsed && (
-                <kbd className="rounded-[4px] border border-border bg-muted px-1 text-[10px] font-mono">
+                <kbd className="rounded-[4px] border border-border bg-muted px-1 text-[0.6875rem] font-mono">
                   ⌘K
                 </kbd>
               )}
@@ -376,7 +376,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                     <span className="block truncate text-xs font-semibold">
                       {getSpaceDisplayName(activeSpace, locale)}
                     </span>
-                    <span className="block truncate text-[10px] text-muted-foreground">
+                    <span className="block truncate text-[0.6875rem] text-muted-foreground">
                       {activeSpace.type === 'PERSONAL'
                         ? t.workspace.personalDesc
                         : `${activeSpace.memberCount} ${t.workspace.membersUnit}`}
@@ -403,7 +403,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <nav className="flex-1 overflow-y-auto px-2.5 space-y-4">
             <div className="space-y-0.5">
               {!collapsed && (
-                <div className="px-2 pb-1 text-[10px] font-semibold uppercase tracking-wider text-[var(--sidebar-muted)]">
+                <div className="px-2 pb-1 text-[0.6875rem] font-semibold uppercase tracking-wider text-[var(--sidebar-muted)]">
                   {t.nav.groupLife}
                 </div>
               )}
@@ -412,7 +412,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
             <div className="space-y-0.5 border-t border-[var(--sidebar-border)] pt-3">
               {!collapsed && (
-                <div className="px-2 pb-1 text-[10px] font-semibold uppercase tracking-wider text-[var(--sidebar-muted)]">
+                <div className="px-2 pb-1 text-[0.6875rem] font-semibold uppercase tracking-wider text-[var(--sidebar-muted)]">
                   {t.nav.groupSystem}
                 </div>
               )}
@@ -446,7 +446,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 </span>
                 {!collapsed && (
                   <span className="flex items-center gap-1.5 text-muted-foreground">
-                    <span className="font-mono text-[10px]">{zoom}%</span>
+                    <span className="font-mono text-[0.6875rem]">{zoom}%</span>
                     <MotionIcon
                       icon={resolvedMode === 'dark' ? Moon : Sun}
                       effect={resolvedMode === 'dark' ? 'tilt' : 'spin'}
@@ -493,7 +493,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               href={tab.href}
               aria-current={active ? 'page' : undefined}
               className={cn(
-                'flex min-h-11 flex-col items-center justify-center gap-0.5 rounded-md px-1 text-[10px] font-medium transition-colors',
+                'flex min-h-11 flex-col items-center justify-center gap-0.5 rounded-md px-1 text-[0.6875rem] font-medium transition-colors',
                 active ? 'bg-primary/10 text-primary font-semibold' : 'text-muted-foreground hover:text-foreground',
               )}
             >
@@ -508,7 +508,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           onClick={() => setMobileSheetOpen(true)}
           aria-expanded={mobileSheetOpen}
           className={cn(
-            'flex min-h-11 flex-col items-center justify-center gap-0.5 rounded-md px-1 text-[10px] font-medium transition-colors cursor-pointer',
+            'flex min-h-11 flex-col items-center justify-center gap-0.5 rounded-md px-1 text-[0.6875rem] font-medium transition-colors cursor-pointer',
             isMoreRouteActive || mobileSheetOpen
               ? 'bg-primary/10 text-primary font-semibold'
               : 'text-muted-foreground hover:text-foreground',
@@ -560,7 +560,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
                   {/* Multi-Space Switcher */}
                   <div className="space-y-1.5">
-                    <div className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                    <div className="text-[0.6875rem] font-semibold uppercase tracking-wider text-muted-foreground">
                       {t.workspace.label}
                     </div>
                     <SpaceSwitcherPanel onSelect={() => setMobileSheetOpen(false)} />
@@ -598,7 +598,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
                   {/* Appearance controls */}
                   <div className="border-t border-border pt-3">
-                    <div className="mb-2 flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                    <div className="mb-2 flex items-center gap-1.5 text-[0.6875rem] font-semibold uppercase tracking-wider text-muted-foreground">
                       <MotionIcon icon={Palette} effect="tilt" className="text-xs" />
                       {t.appearance.title}
                     </div>

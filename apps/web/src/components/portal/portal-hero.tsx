@@ -58,7 +58,7 @@ export function PortalHero() {
               style={{ backgroundColor: currentSwatch }}
             />
             <span className="hidden sm:inline">{currentPalette.name}</span>
-            <span className="font-mono text-[10px] text-muted-foreground">{zoom}%</span>
+            <span className="font-mono text-[0.6875rem] text-muted-foreground">{zoom}%</span>
             <MotionIcon
               icon={resolvedMode === 'dark' ? Moon : Sun}
               effect={resolvedMode === 'dark' ? 'tilt' : 'spin'}
@@ -87,11 +87,11 @@ export function PortalHero() {
             <div className="ethereal-glass-pixel relative p-3.5 -rotate-3 transition-transform duration-300 hover:rotate-0">
               <PixelCornerTicks />
               <div className="flex items-center justify-between gap-2 mb-2">
-                <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold">
+                <span className="inline-flex items-center gap-1.5 text-[0.75rem] font-semibold">
                   <MotionIcon icon={Wallet} effect="pop" className="text-sm text-primary" />
                   {t.portal.cards.financeTitle}
                 </span>
-                <span className="rounded-md bg-primary/10 px-1.5 py-0.5 text-[9px] font-bold text-primary">
+                <span className="rounded-md bg-primary/10 px-1.5 py-0.5 text-[0.625rem] font-bold text-primary">
                   {t.portal.cards.financeBadge}
                 </span>
               </div>
@@ -99,7 +99,7 @@ export function PortalHero() {
               <div className="mt-2 h-1.5 w-full rounded-full bg-muted overflow-hidden">
                 <div className="h-full w-[56%] rounded-full bg-primary" />
               </div>
-              <div className="mt-1.5 text-[10px] text-muted-foreground">{t.portal.cards.financeMeta}</div>
+              <div className="mt-1.5 text-[0.6875rem] text-muted-foreground">{t.portal.cards.financeMeta}</div>
             </div>
           </div>
 
@@ -108,20 +108,20 @@ export function PortalHero() {
             <div className="ethereal-glass-pixel relative p-3.5 rotate-2 transition-transform duration-300 hover:rotate-0">
               <PixelCornerTicks />
               <div className="flex items-center justify-between gap-2 mb-1.5">
-                <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold">
+                <span className="inline-flex items-center gap-1.5 text-[0.75rem] font-semibold">
                   <MartenMascot size="xs" pose="happy" />
                   {t.portal.cards.aiTitle}
                 </span>
-                <span className="rounded-md bg-chestnut/15 px-1.5 py-0.5 text-[9px] font-bold text-chestnut">
+                <span className="rounded-md bg-chestnut/15 px-1.5 py-0.5 text-[0.625rem] font-bold text-chestnut">
                   {t.portal.cards.aiBadge}
                 </span>
               </div>
-              <p className="text-[11px] leading-relaxed text-muted-foreground">{t.portal.cards.aiBody}</p>
+              <p className="text-[0.75rem] leading-relaxed text-muted-foreground">{t.portal.cards.aiBody}</p>
               <div className="mt-2.5 flex gap-1.5">
-                <span className="flex-1 rounded-md bg-primary py-1 text-center text-[10px] font-semibold text-primary-foreground">
+                <span className="flex-1 rounded-md bg-primary py-1 text-center text-[0.6875rem] font-semibold text-primary-foreground">
                   Confirm
                 </span>
-                <span className="rounded-md border border-border bg-background px-2.5 py-1 text-[10px] font-medium text-muted-foreground">
+                <span className="rounded-md border border-border bg-background px-2.5 py-1 text-[0.6875rem] font-medium text-muted-foreground">
                   Skip
                 </span>
               </div>
@@ -133,16 +133,16 @@ export function PortalHero() {
             <div className="ethereal-glass-pixel relative p-3.5 rotate-2 transition-transform duration-300 hover:rotate-0">
               <PixelCornerTicks />
               <div className="flex items-center justify-between gap-2 mb-1.5">
-                <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold">
+                <span className="inline-flex items-center gap-1.5 text-[0.75rem] font-semibold">
                   <MotionIcon icon={Salad} effect="bounce" className="text-sm text-primary" />
                   {t.portal.cards.nutritionTitle}
                 </span>
-                <span className="rounded-md border border-border px-1.5 py-0.5 text-[9px] font-semibold text-muted-foreground">
+                <span className="rounded-md border border-border px-1.5 py-0.5 text-[0.625rem] font-semibold text-muted-foreground">
                   {t.portal.cards.nutritionBadge}
                 </span>
               </div>
               <div className="font-mono text-sm font-bold text-primary">{t.portal.cards.nutritionValue}</div>
-              <div className="mt-1 text-[10px] text-muted-foreground">{t.portal.cards.nutritionMeta}</div>
+              <div className="mt-1 text-[0.6875rem] text-muted-foreground">{t.portal.cards.nutritionMeta}</div>
             </div>
           </div>
 
@@ -151,18 +151,18 @@ export function PortalHero() {
             <div className="ethereal-glass-pixel relative p-3 -rotate-2 transition-transform duration-300 hover:rotate-0">
               <PixelCornerTicks />
               <div className="flex items-center justify-between gap-2 mb-1">
-                <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold">
+                <span className="inline-flex items-center gap-1.5 text-[0.75rem] font-semibold">
                   <MotionIcon icon={Flame} effect="tilt" className="text-sm text-primary" />
                   {t.portal.cards.habitsTitle}
                 </span>
-                <span className="text-[10px] font-mono text-muted-foreground">7/7</span>
+                <span className="text-[0.6875rem] font-mono text-muted-foreground">7/7</span>
               </div>
               <div className="flex items-center justify-between gap-2">
                 <div className="flex gap-1">
                   {['T2', 'T3', 'T4', 'T5', 'T6'].map((d) => (
                     <span
                       key={d}
-                      className="inline-flex h-5 w-5 items-center justify-center rounded-[4px] bg-primary/15 text-[9px] font-bold text-primary"
+                      className="inline-flex h-5 w-5 items-center justify-center rounded-[4px] bg-primary/15 text-[0.625rem] font-bold text-primary"
                     >
                       {d}
                     </span>
@@ -175,7 +175,7 @@ export function PortalHero() {
 
           {/* Central Hero Copy & CTAs */}
           <div className="relative z-20 mx-auto max-w-[35rem] text-center space-y-5 lg:py-16">
-            <div className="inline-flex items-center gap-2 rounded-md border border-border bg-card/85 px-3 py-1 text-[11px] font-semibold text-primary backdrop-blur-sm">
+            <div className="inline-flex items-center gap-2 rounded-md border border-border bg-card/85 px-3 py-1 text-[0.75rem] font-semibold text-primary backdrop-blur-sm">
               <span className="h-1.5 w-1.5 rounded-full bg-primary" />
               <span>{t.portal.badge}</span>
             </div>
@@ -224,7 +224,7 @@ export function PortalHero() {
           <div className="mt-8 grid grid-cols-2 gap-2.5 sm:gap-3.5 max-w-md mx-auto lg:hidden">
             <div className="ethereal-glass-pixel relative p-3 -rotate-2">
               <PixelCornerTicks />
-              <div className="flex items-center gap-1 text-[10px] font-semibold mb-1">
+              <div className="flex items-center gap-1 text-[0.6875rem] font-semibold mb-1">
                 <MotionIcon icon={Wallet} effect="pop" className="text-xs text-primary" />
                 <span className="truncate">VND Budget</span>
               </div>
@@ -236,34 +236,34 @@ export function PortalHero() {
 
             <div className="ethereal-glass-pixel relative p-3 rotate-2 translate-y-2">
               <PixelCornerTicks />
-              <div className="flex items-center gap-1 text-[10px] font-semibold mb-1">
+              <div className="flex items-center gap-1 text-[0.6875rem] font-semibold mb-1">
                 <MartenMascot size="xs" pose="happy" className="h-4 w-5" />
                 <span className="truncate">Marten Confirm</span>
               </div>
-              <div className="text-[10px] leading-snug text-muted-foreground">
+              <div className="text-[0.6875rem] leading-snug text-muted-foreground">
                 T7 19:00–21:00 · Free/Busy
               </div>
             </div>
 
             <div className="ethereal-glass-pixel relative p-3 rotate-1">
               <PixelCornerTicks />
-              <div className="flex items-center gap-1 text-[10px] font-semibold mb-1">
+              <div className="flex items-center gap-1 text-[0.6875rem] font-semibold mb-1">
                 <MotionIcon icon={Salad} effect="bounce" className="text-xs text-primary" />
                 <span className="truncate">Nutrition</span>
               </div>
               <div className="font-mono text-xs font-bold text-primary">2,500 kcal</div>
-              <div className="text-[9px] text-muted-foreground">180g Protein · Private</div>
+              <div className="text-[0.625rem] text-muted-foreground">180g Protein · Private</div>
             </div>
 
             <div className="ethereal-glass-pixel relative p-3 -rotate-1 translate-y-1">
               <PixelCornerTicks />
-              <div className="flex items-center gap-1 text-[10px] font-semibold mb-1">
+              <div className="flex items-center gap-1 text-[0.6875rem] font-semibold mb-1">
                 <MotionIcon icon={Flame} effect="tilt" className="text-xs text-primary" />
                 <span className="truncate">Habits</span>
               </div>
               <div className="flex gap-1 mt-1">
                 {['T2', 'T3', 'T4', 'T5'].map((d) => (
-                  <span key={d} className="inline-flex h-5 w-5 items-center justify-center rounded-[4px] bg-primary/15 text-[8px] font-bold text-primary">
+                  <span key={d} className="inline-flex h-5 w-5 items-center justify-center rounded-[4px] bg-primary/15 text-[0.5625rem] font-bold text-primary">
                     {d}
                   </span>
                 ))}

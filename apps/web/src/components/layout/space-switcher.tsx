@@ -80,7 +80,7 @@ export function SpaceSwitcherPanel({ onSelect }: { onSelect?: () => void }) {
       {/* Personal Space */}
       {personalSpace && (
         <div className="space-y-1.5">
-          <div className="px-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+          <div className="px-1 text-[0.6875rem] font-semibold uppercase tracking-wider text-muted-foreground">
             {t.workspace.personalSpace}
           </div>
           <button
@@ -107,7 +107,7 @@ export function SpaceSwitcherPanel({ onSelect }: { onSelect?: () => void }) {
               <span className="block truncate text-xs font-semibold">
                 {getSpaceDisplayName(personalSpace, locale)}
               </span>
-              <span className="block truncate text-[11px] text-muted-foreground">
+              <span className="block truncate text-[0.75rem] text-muted-foreground">
                 {t.workspace.personalDesc}
               </span>
             </span>
@@ -121,10 +121,10 @@ export function SpaceSwitcherPanel({ onSelect }: { onSelect?: () => void }) {
       {/* Shared Spaces */}
       <div className="space-y-1.5 border-t border-border pt-2.5">
         <div className="flex items-center justify-between px-1">
-          <span className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+          <span className="text-[0.6875rem] font-semibold uppercase tracking-wider text-muted-foreground">
             {t.workspace.sharedSpaces}
           </span>
-          <span className="rounded-[4px] border border-border bg-muted/60 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-muted-foreground">
+          <span className="rounded-[4px] border border-border bg-muted/60 px-1.5 py-0.5 font-mono text-[0.6875rem] font-semibold text-muted-foreground">
             {sharedSpaces.length}
           </span>
         </div>
@@ -161,7 +161,7 @@ export function SpaceSwitcherPanel({ onSelect }: { onSelect?: () => void }) {
                     <span className="block truncate text-xs font-semibold">
                       {getSpaceDisplayName(space, locale)}
                     </span>
-                    <span className="block truncate text-[11px] text-muted-foreground">
+                    <span className="block truncate text-[0.75rem] text-muted-foreground">
                       {space.memberCount} {t.workspace.membersUnit}
                     </span>
                   </span>
@@ -185,7 +185,7 @@ export function SpaceSwitcherPanel({ onSelect }: { onSelect?: () => void }) {
         </div>
 
         {activeSpace.type === 'SHARED' && (
-          <p className="m-0 rounded-md border border-border bg-muted/45 px-2.5 py-1.5 text-[11px] leading-relaxed text-muted-foreground">
+          <p className="m-0 rounded-md border border-border bg-muted/45 px-2.5 py-1.5 text-[0.75rem] leading-relaxed text-muted-foreground">
             {t.workspace.nutritionNotice}
           </p>
         )}
@@ -214,7 +214,7 @@ export function SpaceSwitcherPanel({ onSelect }: { onSelect?: () => void }) {
               className="h-9 w-full rounded-md border border-input bg-background px-2.5 text-base sm:text-xs text-foreground outline-none focus:border-ring"
             />
             <div className="space-y-1">
-              <div className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+              <div className="text-[0.6875rem] font-semibold uppercase tracking-wider text-muted-foreground">
                 {t.workspace.chooseIcon}
               </div>
               <div className="grid grid-cols-6 gap-1">

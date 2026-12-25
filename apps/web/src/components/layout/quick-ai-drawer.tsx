@@ -64,7 +64,7 @@ export function QuickAiDrawer({
                 <MartenMascot size="sm" pose="thinking" label="Marten" />
                 <div>
                   <div className="text-sm font-semibold leading-tight">{t.aiDrawer.title}</div>
-                  <div className="text-[11px] text-muted-foreground">{t.aiDrawer.subtitle}</div>
+                  <div className="text-[0.75rem] text-muted-foreground">{t.aiDrawer.subtitle}</div>
                 </div>
               </div>
               <button
@@ -81,11 +81,11 @@ export function QuickAiDrawer({
               <div className="relative rounded-lg border border-primary/30 bg-primary/5 p-3.5 space-y-2">
                 <PixelCornerTicks />
                 <div className="flex items-center justify-between gap-2">
-                  <span className="inline-flex items-center gap-1 rounded-md border border-primary/35 bg-background px-2 py-0.5 text-[10px] font-semibold text-primary">
+                  <span className="inline-flex items-center gap-1 rounded-md border border-primary/35 bg-background px-2 py-0.5 text-[0.6875rem] font-semibold text-primary">
                     <MotionIcon icon={ShieldCheck} effect="pop" className="text-xs" />
                     {t.aiDrawer.badge}
                   </span>
-                  <span className="text-[11px] font-mono text-muted-foreground truncate">
+                  <span className="text-[0.75rem] font-mono text-muted-foreground truncate">
                     {getSpaceDisplayName(activeSpace, locale)} · {workspaceType}
                   </span>
                 </div>
@@ -93,7 +93,7 @@ export function QuickAiDrawer({
               </div>
 
               <div className="space-y-2">
-                <div className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                <div className="text-[0.6875rem] font-semibold uppercase tracking-wider text-muted-foreground">
                   {t.aiDrawer.samplesLabel}
                 </div>
                 {t.aiDrawer.samples.map((sample) => (

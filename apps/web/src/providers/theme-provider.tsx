@@ -62,7 +62,7 @@ export const PALETTES: readonly PaletteOption[] = [
   },
 ];
 
-export const ZOOM_LEVELS: readonly UiZoom[] = [75, 100, 125];
+export const ZOOM_LEVELS: readonly UiZoom[] = [90, 100, 110];
 
 const THEME_KEY = 'lifune.theme';
 const PALETTE_KEY = 'lifune.palette';
@@ -76,7 +76,8 @@ const validPalette = (val: unknown): ThemePalette =>
 
 const validZoom = (val: unknown): UiZoom => {
   const num = Number(val);
-  if (num === 75 || num === 125) return num;
+  if (num === 90 || num === 75) return 90;
+  if (num === 110 || num === 125) return 110;
   return 100;
 };
 
@@ -199,7 +200,11 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     try {
       savedMode = validTheme(localStorage.getItem(THEME_KEY));
       savedPalette = validPalette(localStorage.getItem(PALETTE_KEY));
-      savedZoom = validZoom(localStorage.getItem(ZOOM_KEY));
+      const rawZoom = localStorage.getItem(ZOOM_KEY);
+      savedZoom = validZoom(rawZoom);
+      if (rawZoom && rawZoom !== String(savedZoom)) {
+        localStorage.setItem(ZOOM_KEY, String(savedZoom));
+      }
     } catch {
       // Storage optional
     }

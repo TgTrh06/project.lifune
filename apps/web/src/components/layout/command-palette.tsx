@@ -193,7 +193,7 @@ export function CommandPalette({
                 placeholder={t.palette.placeholder}
                 className="w-full bg-transparent text-base sm:text-sm outline-none placeholder:text-muted-foreground"
               />
-              <kbd className="hidden sm:inline-flex items-center rounded-md border border-border bg-muted px-1.5 py-0.5 text-[10px] font-mono text-muted-foreground">
+              <kbd className="hidden sm:inline-flex items-center rounded-md border border-border bg-muted px-1.5 py-0.5 text-[0.6875rem] font-mono text-muted-foreground">
                 ESC
               </kbd>
             </div>
@@ -204,7 +204,7 @@ export function CommandPalette({
               ) : (
                 Object.entries(grouped).map(([group, items]) => (
                   <div key={group}>
-                    <div className="px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                    <div className="px-2 py-1 text-[0.6875rem] font-semibold uppercase tracking-wider text-muted-foreground">
                       {group}
                     </div>
                     <div className="space-y-0.5">

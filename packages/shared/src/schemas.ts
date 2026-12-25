@@ -65,7 +65,7 @@ export type ThemeConcept = ThemePalette;
 export const ThemeModeSchema = z.enum(['system', 'light', 'dark']);
 export type ThemeMode = z.infer<typeof ThemeModeSchema>;
 
-export const UiZoomSchema = z.union([z.literal(75), z.literal(100), z.literal(125)]);
+export const UiZoomSchema = z.union([z.literal(90), z.literal(100), z.literal(110)]);
 export type UiZoom = z.infer<typeof UiZoomSchema>;
 
 export const LocaleSchema = z.enum(['vi', 'en']);

@@ -108,7 +108,7 @@ export function RoadmapSkeleton() {
 
 export function ApiDocsSkeleton() {
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-[16.25rem_minmax(0,1fr)_22.5rem] gap-4" aria-busy="true">
+    <div className="grid grid-cols-1 lg:grid-cols-[14.5rem_minmax(0,1fr)_19.5rem] xl:grid-cols-[16rem_minmax(0,1fr)_22rem] gap-4" aria-busy="true">
       <div className="rounded-lg border border-border bg-card p-3 space-y-2.5">
         <PixelSkeleton className="h-8 w-full" />
         <PixelSkeleton className="h-9 w-full" delayMs={65} />
