@@ -3,6 +3,7 @@
 import React, { useEffect, useLayoutEffect, useState, type RefObject } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'motion/react';
+import { POPOVER_SPRING } from '@/components/ui/motion-tokens';
 import { cn } from '@/lib/utils';
 
 export function AnchoredPopover({
@@ -49,7 +50,7 @@ export function AnchoredPopover({
       const rect = anchor.getBoundingClientRect();
       const popW = pop?.offsetWidth ?? 300;
       const popH = pop?.offsetHeight ?? 360;
-      const gap = 8;
+      const gap = 10;
       const margin = 12;
 
       let side: 'top' | 'bottom' | 'left' | 'right' = preferredSide;
@@ -131,32 +132,55 @@ export function AnchoredPopover({
 
   if (!mounted) return null;
 
+  const transformOrigin =
+    coords.side === 'right'
+      ? align === 'end'
+        ? 'left bottom'
+        : 'left top'
+      : coords.side === 'left'
+        ? align === 'end'
+          ? 'right bottom'
+          : 'right top'
+        : coords.side === 'bottom'
+          ? align === 'end'
+            ? 'top right'
+            : 'top left'
+          : align === 'end'
+            ? 'bottom right'
+            : 'bottom left';
+
   const initialOffset =
+    coords.side === 'right'
+      ? { x: -10, y: 0 }
+      : coords.side === 'left'
+        ? { x: 10, y: 0 }
+        : { x: 0, y: coords.side === 'bottom' ? -10 : 10 };
+
+  const exitOffset =
     coords.side === 'right'
       ? { x: -6, y: 0 }
       : coords.side === 'left'
         ? { x: 6, y: 0 }
         : { x: 0, y: coords.side === 'bottom' ? -6 : 6 };
 
-  const exitOffset =
-    coords.side === 'right'
-      ? { x: -4, y: 0 }
-      : coords.side === 'left'
-        ? { x: 4, y: 0 }
-        : { x: 0, y: coords.side === 'bottom' ? -4 : 4 };
-
   return createPortal(
     <AnimatePresence>
       {open && (
         <motion.div
           ref={popRef}
-          initial={{ opacity: 0, scale: 0.96, ...initialOffset }}
+          initial={{ opacity: 0, scale: 0.88, ...initialOffset }}
           animate={{ opacity: 1, scale: 1, x: 0, y: 0 }}
-          exit={{ opacity: 0, scale: 0.97, ...exitOffset }}
-          transition={{ type: 'spring', stiffness: 460, damping: 32 }}
-          style={{ position: 'fixed', top: coords.top, left: coords.left, zIndex: 90 }}
+          exit={{ opacity: 0, scale: 0.92, ...exitOffset }}
+          transition={POPOVER_SPRING}
+          style={{
+            position: 'fixed',
+            top: coords.top,
+            left: coords.left,
+            zIndex: 90,
+            transformOrigin,
+          }}
           className={cn(
-            'max-h-[calc(100dvh-24px)] overflow-y-auto rounded-lg border border-border bg-popover p-3.5 text-popover-foreground shadow-xl',
+            'max-h-[calc(100dvh-24px)] overflow-y-auto rounded-2xl border border-border bg-popover/98 p-3.5 text-popover-foreground shadow-2xl backdrop-blur-md',
             className,
           )}
           role="dialog"

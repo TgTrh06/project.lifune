@@ -6,9 +6,9 @@
     "techStack": "Next.js 15 · NestJS 11 (Fastify) · Drizzle ORM · Postgres 16 · pg-boss",
     "infrastructure": "Vercel Hobby · Railway (API + DB) · Cloudflare R2",
     "budget": "$15 – $40 / tháng",
-    "aiCore": "Marten Multi-Agent (Gemini / OpenAI / Anthropic)"
+    "aiCore": "Otti Multi-Agent (Gemini / OpenAI / Anthropic)"
   },
-  "updatedAt": "2026-12-24",
+  "updatedAt": "2026-12-25",
   "phases": [
     {
       "code": "Phase 0",
@@ -226,7 +226,7 @@
       "commit": "7438c88 (#3)",
       "note": "pg-boss v10.4.2 + @nestjs/schedule healthy; /health/ready xác nhận DB & queue up"
     },
-    { "id": "P0-07", "phase": "Phase 0", "group": "MVP v1", "moduleKey": "infra", "title": "Next.js 15 Lifune Design System (verune@3d545d99 + Square UI Mainline soft-pixel radii, 5 palettes × 3 modes, zoom 75%/100%/125%, Be Vietnam Pro local), Marten 16-bit Pixel SVG, 100% MotionIcon, Multi-Space Switcher, Mobile-first iPhone 12+, Portal Hero /, Skeleton sóng bậc thang 60fps & /api-docs 3 cột", "priority": "P0", "difficulty": "medium", "status": "Done", "pct": 1.0, "dod": "Sidebar popovers mở sang phải (Space Switcher & Appearance), đa khu vực chung kiểu nhóm chat (tạo/xóa localStorage), gỡ sạch tham chiếu cá nhân cũ, Skeleton sóng bậc thang 60fps node 12px bo mềm", "startDate": "2026-12-24", "endDate": "2026-12-24", "commit": "e23174d (#4), 2d4281b (#5), ba712b5 (#6)", "note": "Đã đổi dropdown Sidebar mở sang phải, nâng cấp Space Switcher đa khu vực chung (Gia đình, Nhóm bạn + tạo/xóa nhóm), dọn sạch 100% wording cũ và dựng lại Skeleton sóng bậc thang 60fps node 12px" },
+    { "id": "P0-07", "phase": "Phase 0", "group": "MVP v1", "moduleKey": "infra", "title": "Next.js 15 Lifune Aquatic Bouncy UI (5 bảng màu nước lagoon/kelp/coral/tide/reef × 3 modes, zoom 90%/100%/110% 100% rem, Be Vietnam Pro local), Rái cá Otti SVG vector tròn mềm, SVG Gooey Metaball Filter & Streak Chain, SquishyPill, RollingNumber, Organic Shimmer Skeleton, Multi-Space Switcher, Mobile iPhone 12+ & /api-docs 3 cột", "priority": "P0", "difficulty": "medium", "status": "Done", "pct": 1.0, "dod": "Cỡ gốc responsive 16.5/18px + zoom 90/100/110% (100% rem), đại tu 100% Soft Organic Aquatic Bouncy (rounded-3xl/2xl/xl/full), Rái cá Otti chạm nhún thả bong bóng, họa tiết rong biển/nước, SVG Gooey Filter Bar + Rolling Number + Gooey Streak Chain + Organic Liquid Shimmer", "startDate": "2026-12-24", "endDate": "2026-12-25", "commit": "e23174d (#4), 2d4281b (#5), ba712b5 (#6), 332858b (#8), 27a2036 (#9)", "note": "Đã nâng kích cỡ gốc & zoom 90/100/110% (#8) và đại tu sang phong cách Soft Organic Aquatic Bouncy + Trợ lý Rái cá Otti + SVG Gooey Metaball Filter (#9)" },
     {
       "id": "P0-08",
       "phase": "Phase 0",

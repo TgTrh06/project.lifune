@@ -18,6 +18,7 @@ import {
   ChevronDown,
   X,
   Clock,
+  Loader2,
 } from 'lucide-react';
 import type {
   EndpointStatus,
@@ -27,7 +28,11 @@ import type {
 } from '@lifune/shared';
 import { WorkspaceHeader } from '@/components/layout/workspace-header';
 import { MotionIcon } from '@/components/ui/motion-icon';
+import { GooeySegmented } from '@/components/ui/gooey-segmented';
+import { GooeyFilterBar } from '@/components/ui/gooey-filter-bar';
+import { SquishyPill } from '@/components/ui/squishy-pill';
 import { ApiResponseSkeleton, PixelSkeleton } from '@/components/ui/pixel-skeleton';
+import { BOUNCY_SPRING, SQUISH_TAP } from '@/components/ui/motion-tokens';
 import { useI18n } from '@/providers/i18n-provider';
 import { cn } from '@/lib/utils';
 
@@ -56,6 +61,8 @@ const METHOD_COLORS: Record<string, string> = {
   PATCH: 'border-violet-500/35 bg-violet-500/12 text-violet-700 dark:text-violet-300',
   DELETE: 'border-rose-500/35 bg-rose-500/12 text-rose-700 dark:text-rose-300',
 };
+
+const HTTP_METHODS = ['GET', 'POST', 'PATCH', 'DELETE'] as const;
 
 const API_BASE_URL = (process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4000').replace(
   /\/$/,
@@ -124,7 +131,7 @@ function buildSampleFromSchema(schema?: Record<string, unknown>): unknown {
 function JsonHighlighter({ text }: { text: string }) {
   const lines = text.split('\n');
   return (
-    <pre className="font-mono text-[11px] leading-relaxed overflow-x-auto text-zinc-100 m-0">
+    <pre className="font-mono text-[0.75rem] leading-relaxed overflow-x-auto text-zinc-100 m-0">
       {lines.map((line, i) => {
         const keyMatch = line.match(/^(\s*)("[^"]+"):\s*(.*)$/);
         if (!keyMatch) {
@@ -180,6 +187,7 @@ export function ApiExplorer({ spec }: { spec: OpenApiDocument }) {
   const plannedEndpoints = useMemo(() => endpoints.filter((e) => e.status !== 'live'), [endpoints]);
 
   const [listTab, setListTab] = useState<'live' | 'planned'>('live');
+  const [selectedMethods, setSelectedMethods] = useState<string[]>([]);
   const [search, setSearch] = useState('');
   const [selectedId, setSelectedId] = useState<string>(
     liveEndpoints[0]?.id ?? endpoints[0]?.id ?? '',
@@ -227,18 +235,26 @@ export function ApiExplorer({ spec }: { spec: OpenApiDocument }) {
     void checkHealth();
   }, [checkHealth]);
 
+  const toggleMethod = (method: string) => {
+    setSelectedMethods((prev) =>
+      prev.includes(method) ? prev.filter((m) => m !== method) : [...prev, method],
+    );
+  };
+
   const activeList = useMemo(() => {
     const base = listTab === 'live' ? liveEndpoints : plannedEndpoints;
     const q = search.trim().toLowerCase();
-    if (!q) return base;
-    return base.filter(
-      (ep) =>
+    return base.filter((ep) => {
+      if (selectedMethods.length > 0 && !selectedMethods.includes(ep.method)) return false;
+      if (!q) return true;
+      return (
         ep.path.toLowerCase().includes(q) ||
         ep.method.toLowerCase().includes(q) ||
         ep.tag.toLowerCase().includes(q) ||
-        (ep.operation.summary ?? '').toLowerCase().includes(q),
-    );
-  }, [listTab, liveEndpoints, plannedEndpoints, search]);
+        (ep.operation.summary ?? '').toLowerCase().includes(q)
+      );
+    });
+  }, [listTab, liveEndpoints, plannedEndpoints, search, selectedMethods]);
 
   const groupedEndpoints = useMemo(() => {
     return activeList.reduce<Record<string, FlattenedEndpoint[]>>((acc, ep) => {
@@ -315,58 +331,74 @@ export function ApiExplorer({ spec }: { spec: OpenApiDocument }) {
     ? `const res = await fetch("${fullUrl}", {\n  method: "${selectedEndpoint.method}",\n  headers: { Accept: "application/json" },\n});\nconst data = await res.json();`
     : '';
 
-  const renderNavigatorList = (onPick?: () => void) => (
+  const methodOptions = useMemo(
+    () => HTTP_METHODS.map((m) => ({ id: m, label: m })),
+    [],
+  );
+
+  const renderNavigatorList = (scope: 'desktop' | 'mobile', onPick?: () => void) => (
     <div className="flex flex-col h-full">
       {/* 2-Tab Split: Active (Live) vs Planned */}
-      <div className="grid grid-cols-2 gap-1 rounded-md border border-border bg-muted/60 p-0.5 mb-2.5">
-        <button
-          type="button"
-          onClick={() => {
-            setListTab('live');
-            if (liveEndpoints[0]) setSelectedId(liveEndpoints[0].id);
-          }}
-          className={cn(
-            'h-8 rounded-md text-[11px] font-semibold transition-colors cursor-pointer flex items-center justify-center gap-1',
-            listTab === 'live'
-              ? 'border border-border bg-background text-foreground'
-              : 'text-muted-foreground hover:text-foreground',
-          )}
-        >
-          <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-          <span>{t.apiDocs.tabLive}</span>
-          <span className="font-mono opacity-75">({liveEndpoints.length})</span>
-        </button>
-        <button
-          type="button"
-          onClick={() => {
-            setListTab('planned');
-            if (plannedEndpoints[0]) setSelectedId(plannedEndpoints[0].id);
-          }}
-          className={cn(
-            'h-8 rounded-md text-[11px] font-semibold transition-colors cursor-pointer flex items-center justify-center gap-1',
-            listTab === 'planned'
-              ? 'border border-border bg-background text-foreground'
-              : 'text-muted-foreground hover:text-foreground',
-          )}
-        >
-          <span>{t.apiDocs.tabPlanned}</span>
-          <span className="font-mono opacity-75">({plannedEndpoints.length})</span>
-        </button>
-      </div>
+      <GooeySegmented
+        options={[
+          {
+            id: 'live' as const,
+            label: (
+              <>
+                <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+                <span>{t.apiDocs.tabLive}</span>
+                <span className="font-mono opacity-80">({liveEndpoints.length})</span>
+              </>
+            ),
+          },
+          {
+            id: 'planned' as const,
+            label: (
+              <>
+                <span>{t.apiDocs.tabPlanned}</span>
+                <span className="font-mono opacity-80">({plannedEndpoints.length})</span>
+              </>
+            ),
+          },
+        ]}
+        value={listTab}
+        onChange={(next) => {
+          setListTab(next);
+          setSelectedMethods([]);
+          if (next === 'live' && liveEndpoints[0]) setSelectedId(liveEndpoints[0].id);
+          if (next === 'planned' && plannedEndpoints[0]) setSelectedId(plannedEndpoints[0].id);
+        }}
+        layoutId={`api-list-tab-${scope}`}
+        ariaLabel="Endpoint status"
+        size="sm"
+        className="w-full mb-2.5"
+      />
 
       {/* Search */}
-      <div className="relative mb-3">
+      <div className="relative mb-2.5">
         <MotionIcon
           icon={Search}
           effect="pulse"
-          className="text-sm absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none"
+          className="text-sm absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none"
         />
         <input
           type="text"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           placeholder={t.apiDocs.searchPlaceholder}
-          className="h-9 w-full rounded-md border border-input bg-background pl-8 pr-2.5 text-base sm:text-xs outline-none focus:border-ring"
+          className="h-9 w-full rounded-full border border-input bg-background pl-9 pr-3 text-base sm:text-xs outline-none focus:border-ring"
+        />
+      </div>
+
+      {/* Gooey HTTP Method Filter Bar */}
+      <div className="mb-3">
+        <GooeyFilterBar
+          count={activeList.length}
+          countLabel={t.apiDocs.endpointsUnit}
+          options={methodOptions}
+          selectedIds={selectedMethods}
+          onToggle={toggleMethod}
+          onClearAll={() => setSelectedMethods([])}
         />
       </div>
 
@@ -379,44 +411,47 @@ export function ApiExplorer({ spec }: { spec: OpenApiDocument }) {
         ) : (
           Object.entries(groupedEndpoints).map(([tag, items]) => (
             <div key={tag}>
-              <div className="px-2 pb-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+              <div className="px-2.5 pb-1 text-[0.6875rem] font-semibold uppercase tracking-wider text-muted-foreground">
                 {tag}
               </div>
-              <div className="space-y-0.5">
+              <div className="space-y-1">
                 {items.map((ep) => {
                   const active = selectedEndpoint?.id === ep.id;
                   return (
-                    <button
+                    <motion.button
                       key={ep.id}
                       type="button"
+                      whileHover={{ x: 2 }}
+                      whileTap={SQUISH_TAP}
+                      transition={BOUNCY_SPRING}
                       onClick={() => {
                         setSelectedId(ep.id);
                         onPick?.();
                       }}
                       className={cn(
-                        'w-full flex items-center gap-2 rounded-md px-2 py-2 text-left transition-colors cursor-pointer',
+                        'w-full flex items-center gap-2 rounded-xl px-2.5 py-2 text-left transition-colors cursor-pointer border',
                         active
-                          ? 'bg-primary/12 text-foreground border-l-2 border-primary'
-                          : 'hover:bg-muted/60 text-foreground/85 border-l-2 border-transparent',
+                          ? 'border-primary/35 bg-primary/12 text-foreground'
+                          : 'border-transparent hover:bg-muted/60 text-foreground/85',
                       )}
                     >
                       <span
                         className={cn(
-                          'shrink-0 rounded-md border px-1 py-0.5 font-mono text-[9px] font-bold w-11 text-center',
+                          'shrink-0 rounded-full border px-1.5 py-0.5 font-mono text-[0.625rem] font-bold w-12 text-center',
                           METHOD_COLORS[ep.method],
                         )}
                       >
                         {ep.method}
                       </span>
                       <span className="min-w-0 flex-1">
-                        <span className="block truncate font-mono text-[11px] font-medium">
+                        <span className="block truncate font-mono text-[0.75rem] font-medium">
                           {ep.path}
                         </span>
-                        <span className="block truncate text-[10px] text-muted-foreground">
+                        <span className="block truncate text-[0.6875rem] text-muted-foreground">
                           {ep.operation.summary}
                         </span>
                       </span>
-                    </button>
+                    </motion.button>
                   );
                 })}
               </div>
@@ -435,33 +470,22 @@ export function ApiExplorer({ spec }: { spec: OpenApiDocument }) {
           <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
             {title}
           </h3>
-          <div className="grid grid-cols-2 gap-0.5 rounded-md border border-border bg-muted/60 p-0.5">
-            <button
-              type="button"
-              onClick={() => setSchemaView('table')}
-              className={cn(
-                'px-2 py-0.5 rounded-md text-[10px] font-semibold cursor-pointer',
-                schemaView === 'table' ? 'bg-background text-foreground' : 'text-muted-foreground',
-              )}
-            >
-              {t.apiDocs.viewTable}
-            </button>
-            <button
-              type="button"
-              onClick={() => setSchemaView('json')}
-              className={cn(
-                'px-2 py-0.5 rounded-md text-[10px] font-semibold cursor-pointer',
-                schemaView === 'json' ? 'bg-background text-foreground' : 'text-muted-foreground',
-              )}
-            >
-              {t.apiDocs.viewJson}
-            </button>
-          </div>
+          <GooeySegmented
+            options={[
+              { id: 'table' as const, label: t.apiDocs.viewTable },
+              { id: 'json' as const, label: t.apiDocs.viewJson },
+            ]}
+            value={schemaView}
+            onChange={(next) => setSchemaView(next)}
+            layoutId={`schema-view-${title}`}
+            ariaLabel={title}
+            size="sm"
+          />
         </div>
 
         {schemaView === 'table' && rows.length > 0 ? (
-          <div className="rounded-lg border border-border overflow-hidden">
-            <div className="hidden sm:grid grid-cols-[1.2fr_0.9fr_0.55fr_1.4fr] gap-2 border-b border-border bg-muted/50 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+          <div className="rounded-2xl border border-border overflow-hidden">
+            <div className="hidden sm:grid grid-cols-[1.2fr_0.9fr_0.55fr_1.4fr] gap-2 border-b border-border bg-muted/50 px-3.5 py-2 text-[0.6875rem] font-semibold uppercase tracking-wider text-muted-foreground">
               <span>{t.apiDocs.colField}</span>
               <span>{t.apiDocs.colType}</span>
               <span>{t.apiDocs.colReq}</span>
@@ -471,20 +495,20 @@ export function ApiExplorer({ spec }: { spec: OpenApiDocument }) {
               {rows.map((row) => (
                 <div
                   key={row.name}
-                  className="grid grid-cols-1 sm:grid-cols-[1.2fr_0.9fr_0.55fr_1.4fr] gap-1 sm:gap-2 px-3 py-2 text-xs"
+                  className="grid grid-cols-1 sm:grid-cols-[1.2fr_0.9fr_0.55fr_1.4fr] gap-1 sm:gap-2 px-3.5 py-2.5 text-xs"
                 >
                   <span className="font-mono font-semibold text-foreground break-all">
                     {row.name}
                   </span>
-                  <span className="font-mono text-[11px] text-primary">{row.type}</span>
-                  <span className="text-[11px]">
+                  <span className="font-mono text-[0.75rem] text-primary">{row.type}</span>
+                  <span className="text-[0.75rem]">
                     {row.required ? (
                       <span className="text-rose-600 dark:text-rose-400 font-semibold">Yes</span>
                     ) : (
                       <span className="text-muted-foreground">Optional</span>
                     )}
                   </span>
-                  <span className="text-[11px] text-muted-foreground break-words">
+                  <span className="text-[0.75rem] text-muted-foreground break-words">
                     {row.detail}
                   </span>
                 </div>
@@ -492,7 +516,7 @@ export function ApiExplorer({ spec }: { spec: OpenApiDocument }) {
             </div>
           </div>
         ) : (
-          <div className="rounded-lg border border-border bg-zinc-950 p-3">
+          <div className="rounded-2xl border border-border bg-zinc-950 p-3.5">
             <JsonHighlighter text={JSON.stringify(sample ?? {}, null, 2)} />
           </div>
         )}
@@ -506,31 +530,33 @@ export function ApiExplorer({ spec }: { spec: OpenApiDocument }) {
         icon={<MotionIcon icon={Braces} effect="tilt" className="text-base" />}
         title={t.apiDocs.title}
         badge={
-          <span className="hidden sm:inline-flex items-center rounded-md border border-border bg-muted/60 px-2 py-0.5 font-mono text-[10px] font-semibold text-muted-foreground">
+          <span className="hidden sm:inline-flex items-center rounded-full border border-border bg-muted/60 px-2.5 py-0.5 font-mono text-[0.6875rem] font-semibold text-muted-foreground">
             OpenAPI {spec.openapi}
           </span>
         }
         guide={t.apiDocs.guide}
         actions={
           <div className="flex items-center gap-2">
-            {/* Compact Live Health Chip */}
+            {/* Compact Live Health Pill */}
             {health.loading ? (
               <PixelSkeleton className="h-8 w-28" />
             ) : (
-              <button
+              <motion.button
                 type="button"
+                whileTap={SQUISH_TAP}
+                transition={BOUNCY_SPRING}
                 onClick={() => void checkHealth()}
                 className={cn(
-                  'inline-flex h-8 items-center gap-1.5 rounded-md border px-2.5 text-[11px] font-semibold cursor-pointer transition-colors',
+                  'inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-[0.75rem] font-semibold cursor-pointer transition-colors',
                   health.online
-                    ? 'border-emerald-500/35 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
-                    : 'border-amber-500/35 bg-amber-500/10 text-amber-700 dark:text-amber-300',
+                    ? 'border-emerald-500/35 bg-emerald-500/12 text-emerald-700 dark:text-emerald-300'
+                    : 'border-amber-500/35 bg-amber-500/12 text-amber-700 dark:text-amber-300',
                 )}
                 title={t.apiDocs.refresh}
               >
                 <span
                   className={cn(
-                    'h-1.5 w-1.5 rounded-full',
+                    'h-2 w-2 rounded-full',
                     health.online ? 'bg-emerald-500' : 'bg-amber-500',
                   )}
                 />
@@ -539,33 +565,37 @@ export function ApiExplorer({ spec }: { spec: OpenApiDocument }) {
                   <span className="font-mono opacity-80">{health.latencyMs}ms</span>
                 )}
                 <MotionIcon icon={RefreshCw} effect="spin" className="text-xs opacity-70" />
-              </button>
+              </motion.button>
             )}
 
-            <button
+            <motion.button
               type="button"
+              whileTap={SQUISH_TAP}
+              transition={BOUNCY_SPRING}
               onClick={handleDownloadJson}
-              className="inline-flex h-8 items-center gap-1.5 rounded-md border border-border bg-background px-2.5 text-xs font-semibold text-foreground hover:bg-muted/70 cursor-pointer"
+              className="inline-flex h-8 items-center gap-1.5 rounded-full border border-border bg-background px-3 text-xs font-semibold text-foreground hover:bg-muted/70 cursor-pointer"
             >
               <MotionIcon icon={Download} effect="nudge-down" className="text-sm" />
               <span className="hidden sm:inline">{t.apiDocs.download}</span>
-            </button>
+            </motion.button>
           </div>
         }
       />
 
       {/* Mobile Endpoint Picker Bar + Doc/Try Switcher */}
       <div className="lg:hidden border-b border-border bg-card p-3 space-y-2.5">
-        <button
+        <motion.button
           type="button"
+          whileTap={SQUISH_TAP}
+          transition={BOUNCY_SPRING}
           onClick={() => setPickerOpen(true)}
-          className="flex h-11 w-full items-center justify-between gap-2 rounded-md border border-border bg-background px-3 text-left cursor-pointer"
+          className="flex h-11 w-full items-center justify-between gap-2 rounded-full border border-border bg-background px-3.5 text-left cursor-pointer"
         >
           <span className="flex items-center gap-2 min-w-0">
             {selectedEndpoint && (
               <span
                 className={cn(
-                  'shrink-0 rounded-md border px-1.5 py-0.5 font-mono text-[10px] font-bold',
+                  'shrink-0 rounded-full border px-2 py-0.5 font-mono text-[0.6875rem] font-bold',
                   METHOD_COLORS[selectedEndpoint.method],
                 )}
               >
@@ -577,37 +607,26 @@ export function ApiExplorer({ spec }: { spec: OpenApiDocument }) {
             </span>
           </span>
           <MotionIcon icon={ChevronDown} effect="nudge-down" className="text-base shrink-0 text-muted-foreground" />
-        </button>
+        </motion.button>
 
-        <div className="grid grid-cols-2 gap-1 rounded-md border border-border bg-muted/60 p-0.5">
-          <button
-            type="button"
-            onClick={() => setMobilePane('doc')}
-            className={cn(
-              'h-8 rounded-md text-xs font-semibold cursor-pointer',
-              mobilePane === 'doc' ? 'border border-border bg-background text-foreground' : 'text-muted-foreground',
-            )}
-          >
-            {t.apiDocs.mobileDocTab}
-          </button>
-          <button
-            type="button"
-            onClick={() => setMobilePane('try')}
-            className={cn(
-              'h-8 rounded-md text-xs font-semibold cursor-pointer',
-              mobilePane === 'try' ? 'border border-border bg-background text-foreground' : 'text-muted-foreground',
-            )}
-          >
-            {t.apiDocs.mobileTryTab}
-          </button>
-        </div>
+        <GooeySegmented
+          options={[
+            { id: 'doc' as const, label: t.apiDocs.mobileDocTab },
+            { id: 'try' as const, label: t.apiDocs.mobileTryTab },
+          ]}
+          value={mobilePane}
+          onChange={(next) => setMobilePane(next)}
+          layoutId="api-mobile-pane"
+          ariaLabel="API view mode"
+          className="w-full"
+        />
       </div>
 
       {/* Stripe / Scalar 3-Column Master-Detail Layout */}
-      <div className="flex-1 grid grid-cols-1 lg:grid-cols-[16.75rem_minmax(0,1fr)_23.125rem] min-h-0">
+      <div className="flex-1 grid grid-cols-1 lg:grid-cols-[14.5rem_minmax(0,1fr)_19.5rem] xl:grid-cols-[16rem_minmax(0,1fr)_22rem] min-h-0">
         {/* Column 1: Desktop Navigator */}
         <aside className="hidden lg:flex flex-col border-r border-border bg-card/50 p-3 min-h-0 max-h-[calc(100dvh-4.25rem)] sticky top-[3.25rem]">
-          {renderNavigatorList()}
+          {renderNavigatorList('desktop')}
         </aside>
 
         {/* Column 2: Readable Documentation */}
@@ -619,11 +638,11 @@ export function ApiExplorer({ spec }: { spec: OpenApiDocument }) {
         >
           {selectedEndpoint ? (
             <>
-              <div className="space-y-2.5 border-b border-border pb-4">
+              <div className="space-y-3 border-b border-border pb-4">
                 <div className="flex flex-wrap items-center gap-2">
                   <span
                     className={cn(
-                      'rounded-md border px-2 py-0.5 font-mono text-[11px] font-bold',
+                      'rounded-full border px-2.5 py-0.5 font-mono text-[0.75rem] font-bold',
                       METHOD_COLORS[selectedEndpoint.method],
                     )}
                   >
@@ -631,9 +650,9 @@ export function ApiExplorer({ spec }: { spec: OpenApiDocument }) {
                   </span>
                   <span
                     className={cn(
-                      'inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[10px] font-semibold',
+                      'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[0.6875rem] font-semibold',
                       selectedEndpoint.status === 'live'
-                        ? 'border-emerald-500/35 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
+                        ? 'border-emerald-500/35 bg-emerald-500/12 text-emerald-700 dark:text-emerald-300'
                         : 'border-border bg-muted/60 text-muted-foreground',
                     )}
                   >
@@ -646,10 +665,10 @@ export function ApiExplorer({ spec }: { spec: OpenApiDocument }) {
                         ? 'Building'
                         : 'Coming Soon'}
                   </span>
-                  <span className="rounded-md border border-primary/30 bg-primary/10 px-2 py-0.5 font-mono text-[10px] font-semibold text-primary">
+                  <span className="rounded-full border border-primary/30 bg-primary/10 px-2.5 py-0.5 font-mono text-[0.6875rem] font-semibold text-primary">
                     {selectedEndpoint.phase}
                   </span>
-                  <span className="inline-flex items-center gap-1 rounded-md border border-border bg-muted/50 px-2 py-0.5 text-[10px] font-medium text-muted-foreground">
+                  <span className="inline-flex items-center gap-1 rounded-full border border-border bg-muted/50 px-2.5 py-0.5 text-[0.6875rem] font-medium text-muted-foreground">
                     {selectedEndpoint.auth === 'public' ? (
                       <MotionIcon icon={Globe} effect="spin" className="text-xs text-emerald-500" />
                     ) : (
@@ -659,28 +678,52 @@ export function ApiExplorer({ spec }: { spec: OpenApiDocument }) {
                   </span>
                 </div>
 
-                {/* Endpoint URL Bar */}
-                <div className="flex items-center justify-between gap-2 rounded-md border border-border bg-muted/40 px-3 py-2">
+                {/* Endpoint URL Bar with Morphing Copy Pill */}
+                <div className="flex items-center justify-between gap-2 rounded-2xl border border-border bg-muted/40 px-3.5 py-2">
                   <code className="font-mono text-xs sm:text-sm font-semibold break-all text-foreground">
                     {selectedEndpoint.path}
                   </code>
-                  <button
+                  <motion.button
                     type="button"
+                    layout
+                    whileTap={SQUISH_TAP}
+                    transition={BOUNCY_SPRING}
                     onClick={() => copyText('url', fullUrl)}
-                    className="inline-flex h-7 shrink-0 items-center gap-1 rounded-md border border-border bg-background px-2 text-[11px] font-medium hover:bg-muted cursor-pointer"
-                  >
-                    {copiedKey === 'url' ? (
-                      <>
-                        <MotionIcon icon={Check} effect="pop" className="text-xs text-emerald-500" />
-                        <span>{t.apiDocs.copied}</span>
-                      </>
-                    ) : (
-                      <>
-                        <MotionIcon icon={Copy} effect="pop" className="text-xs" />
-                        <span className="hidden sm:inline">{t.apiDocs.copyUrl}</span>
-                      </>
+                    className={cn(
+                      'inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full border px-3 text-[0.75rem] font-semibold transition-colors cursor-pointer',
+                      copiedKey === 'url'
+                        ? 'border-emerald-500/40 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
+                        : 'border-border bg-background text-foreground hover:bg-muted',
                     )}
-                  </button>
+                  >
+                    <AnimatePresence mode="popLayout" initial={false}>
+                      {copiedKey === 'url' ? (
+                        <motion.span
+                          key="copied"
+                          initial={{ opacity: 0, scale: 0.7 }}
+                          animate={{ opacity: 1, scale: 1 }}
+                          exit={{ opacity: 0, scale: 0.7 }}
+                          transition={BOUNCY_SPRING}
+                          className="inline-flex items-center gap-1"
+                        >
+                          <MotionIcon icon={Check} effect="pop" className="text-xs text-emerald-500" />
+                          <span>{t.apiDocs.copied}</span>
+                        </motion.span>
+                      ) : (
+                        <motion.span
+                          key="copy"
+                          initial={{ opacity: 0, scale: 0.7 }}
+                          animate={{ opacity: 1, scale: 1 }}
+                          exit={{ opacity: 0, scale: 0.7 }}
+                          transition={BOUNCY_SPRING}
+                          className="inline-flex items-center gap-1"
+                        >
+                          <MotionIcon icon={Copy} effect="pop" className="text-xs" />
+                          <span className="hidden sm:inline">{t.apiDocs.copyUrl}</span>
+                        </motion.span>
+                      )}
+                    </AnimatePresence>
+                  </motion.button>
                 </div>
 
                 <div>
@@ -696,10 +739,10 @@ export function ApiExplorer({ spec }: { spec: OpenApiDocument }) {
               {/* Health Dependencies Snapshot when inspecting /health/ready */}
               {selectedEndpoint.path === '/health/ready' && health.data && (
                 <div className="grid grid-cols-2 gap-2.5">
-                  <div className="rounded-lg border border-border bg-card p-3 flex items-center gap-2.5">
+                  <div className="rounded-2xl border border-border bg-card p-3.5 flex items-center gap-2.5">
                     <MotionIcon icon={Database} effect="bounce" className="text-base text-primary shrink-0" />
                     <div className="min-w-0">
-                      <div className="text-[10px] uppercase tracking-wider text-muted-foreground">
+                      <div className="text-[0.6875rem] uppercase tracking-wider text-muted-foreground">
                         PostgreSQL 16
                       </div>
                       <div className="font-mono text-xs font-bold text-emerald-600 dark:text-emerald-400">
@@ -710,10 +753,10 @@ export function ApiExplorer({ spec }: { spec: OpenApiDocument }) {
                       </div>
                     </div>
                   </div>
-                  <div className="rounded-lg border border-border bg-card p-3 flex items-center gap-2.5">
+                  <div className="rounded-2xl border border-border bg-card p-3.5 flex items-center gap-2.5">
                     <MotionIcon icon={Layers} effect="tilt" className="text-base text-primary shrink-0" />
                     <div className="min-w-0">
-                      <div className="text-[10px] uppercase tracking-wider text-muted-foreground">
+                      <div className="text-[0.6875rem] uppercase tracking-wider text-muted-foreground">
                         Job Queue
                       </div>
                       <div className="font-mono text-xs font-bold text-emerald-600 dark:text-emerald-400">
@@ -728,7 +771,7 @@ export function ApiExplorer({ spec }: { spec: OpenApiDocument }) {
               {renderFieldTable(t.apiDocs.responseOk, resRows, resSample)}
 
               {!reqRows.length && !resRows.length && !reqSample && !resSample && (
-                <div className="rounded-lg border border-border bg-muted/35 p-4 text-xs text-muted-foreground">
+                <div className="rounded-2xl border border-border bg-muted/35 p-4 text-xs text-muted-foreground">
                   {t.apiDocs.plannedNotice}
                 </div>
               )}
@@ -736,7 +779,7 @@ export function ApiExplorer({ spec }: { spec: OpenApiDocument }) {
           ) : null}
         </section>
 
-        {/* Column 3: Interactive Console (cURL / fetch / Send Request) */}
+        {/* Column 3: Interactive Console (Morphing Send Request + cURL/fetch) */}
         <aside
           className={cn(
             'lg:border-l border-border bg-card/50 p-4 space-y-4 min-w-0',
@@ -745,24 +788,79 @@ export function ApiExplorer({ spec }: { spec: OpenApiDocument }) {
         >
           {selectedEndpoint && (
             <>
-              {/* Send Request Action */}
-              <div className="rounded-lg border border-border bg-card p-3.5 space-y-3">
+              {/* Morphing Send Request Action Card */}
+              <div className="rounded-2xl border border-border bg-card p-3.5 space-y-3">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="font-mono text-[11px] font-bold text-muted-foreground truncate">
+                  <span className="font-mono text-[0.75rem] font-bold text-muted-foreground truncate">
                     {selectedEndpoint.method} {selectedEndpoint.path}
                   </span>
                   {selectedEndpoint.status === 'live' ? (
-                    <button
-                      type="button"
-                      onClick={() => void handleSendRequest()}
-                      disabled={tryState.loading}
-                      className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-md bg-primary px-3 text-xs font-semibold text-primary-foreground transition-colors hover:bg-primary-hover cursor-pointer disabled:opacity-60"
-                    >
-                      <MotionIcon icon={Play} effect="nudge-right" className="text-xs" />
-                      <span>{tryState.loading ? t.apiDocs.sending : t.apiDocs.sendRequest}</span>
-                    </button>
+                    <SquishyPill strength={3}>
+                      <motion.button
+                        type="button"
+                        layout
+                        onClick={() => void handleSendRequest()}
+                        disabled={tryState.loading}
+                        transition={BOUNCY_SPRING}
+                        className={cn(
+                          'inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-xs font-semibold transition-colors cursor-pointer disabled:opacity-70',
+                          tryState.loading
+                            ? 'bg-primary/85 text-primary-foreground'
+                            : tryState.httpStatus !== undefined && tryState.httpStatus < 400
+                              ? 'bg-emerald-600 text-white hover:bg-emerald-700'
+                              : tryState.error || (tryState.httpStatus !== undefined && tryState.httpStatus >= 400)
+                                ? 'bg-rose-600 text-white hover:bg-rose-700'
+                                : 'bg-primary text-primary-foreground hover:bg-primary-hover',
+                        )}
+                      >
+                        <AnimatePresence mode="popLayout" initial={false}>
+                          {tryState.loading ? (
+                            <motion.span
+                              key="sending"
+                              initial={{ opacity: 0, scale: 0.75 }}
+                              animate={{ opacity: 1, scale: 1 }}
+                              exit={{ opacity: 0, scale: 0.75 }}
+                              transition={BOUNCY_SPRING}
+                              className="inline-flex items-center gap-1.5"
+                            >
+                              <span className="inline-flex animate-spin">
+                                <MotionIcon icon={Loader2} effect="pop" className="text-xs" />
+                              </span>
+                              <span>{t.apiDocs.sending}</span>
+                            </motion.span>
+                          ) : tryState.httpStatus !== undefined ? (
+                            <motion.span
+                              key={`status-${tryState.httpStatus}`}
+                              initial={{ opacity: 0, scale: 0.75 }}
+                              animate={{ opacity: 1, scale: 1 }}
+                              exit={{ opacity: 0, scale: 0.75 }}
+                              transition={BOUNCY_SPRING}
+                              className="inline-flex items-center gap-1.5"
+                            >
+                              <MotionIcon icon={Play} effect="nudge-right" className="text-xs" />
+                              <span className="font-mono">
+                                HTTP {tryState.httpStatus}
+                                {tryState.latencyMs !== undefined ? ` · ${tryState.latencyMs}ms` : ''}
+                              </span>
+                            </motion.span>
+                          ) : (
+                            <motion.span
+                              key="idle"
+                              initial={{ opacity: 0, scale: 0.75 }}
+                              animate={{ opacity: 1, scale: 1 }}
+                              exit={{ opacity: 0, scale: 0.75 }}
+                              transition={BOUNCY_SPRING}
+                              className="inline-flex items-center gap-1.5"
+                            >
+                              <MotionIcon icon={Play} effect="nudge-right" className="text-xs" />
+                              <span>{t.apiDocs.sendRequest}</span>
+                            </motion.span>
+                          )}
+                        </AnimatePresence>
+                      </motion.button>
+                    </SquishyPill>
                   ) : (
-                    <span className="inline-flex h-7 shrink-0 items-center gap-1 rounded-md border border-border bg-muted px-2 text-[10px] font-semibold text-muted-foreground">
+                    <span className="inline-flex h-8 shrink-0 items-center gap-1 rounded-full border border-border bg-muted px-2.5 text-[0.6875rem] font-semibold text-muted-foreground">
                       <MotionIcon icon={Clock} effect="spin" className="text-xs" />
                       {selectedEndpoint.phase}
                     </span>
@@ -770,7 +868,7 @@ export function ApiExplorer({ spec }: { spec: OpenApiDocument }) {
                 </div>
 
                 {selectedEndpoint.status !== 'live' && (
-                  <p className="text-[11px] leading-relaxed text-muted-foreground">
+                  <p className="text-[0.75rem] leading-relaxed text-muted-foreground">
                     {t.apiDocs.plannedNotice}
                   </p>
                 )}
@@ -778,12 +876,17 @@ export function ApiExplorer({ spec }: { spec: OpenApiDocument }) {
                 {tryState.loading && <ApiResponseSkeleton />}
 
                 {!tryState.loading && (tryState.body || tryState.error) && (
-                  <div className="space-y-2">
-                    <div className="flex items-center gap-2 text-[11px] font-mono">
+                  <motion.div
+                    initial={{ opacity: 0, y: 6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={BOUNCY_SPRING}
+                    className="space-y-2"
+                  >
+                    <div className="flex items-center gap-2 text-[0.75rem] font-mono">
                       {tryState.httpStatus !== undefined && (
                         <span
                           className={cn(
-                            'rounded-md border px-2 py-0.5 font-bold',
+                            'rounded-full border px-2.5 py-0.5 font-bold',
                             tryState.httpStatus < 400
                               ? 'border-emerald-500/35 bg-emerald-500/12 text-emerald-700 dark:text-emerald-300'
                               : 'border-rose-500/35 bg-rose-500/12 text-rose-700 dark:text-rose-300',
@@ -796,7 +899,7 @@ export function ApiExplorer({ spec }: { spec: OpenApiDocument }) {
                         <span className="text-muted-foreground">{tryState.latencyMs} ms</span>
                       )}
                     </div>
-                    <div className="rounded-lg border border-border bg-zinc-950 p-3 max-h-72 overflow-y-auto">
+                    <div className="rounded-2xl border border-border bg-zinc-950 p-3 max-h-72 overflow-y-auto">
                       {tryState.error ? (
                         <div className="font-mono text-xs text-rose-400">
                           Error: {tryState.error}
@@ -805,36 +908,46 @@ export function ApiExplorer({ spec }: { spec: OpenApiDocument }) {
                         <JsonHighlighter text={tryState.body ?? ''} />
                       )}
                     </div>
-                  </div>
+                  </motion.div>
                 )}
               </div>
 
-              {/* Code Snippets: cURL / fetch */}
-              <div className="rounded-lg border border-border bg-zinc-950 overflow-hidden">
-                <div className="flex items-center justify-between border-b border-zinc-800 px-2.5 py-1.5">
+              {/* Code Snippets: cURL / fetch with Morphing Copy Pill */}
+              <div className="rounded-2xl border border-border bg-zinc-950 overflow-hidden">
+                <div className="flex items-center justify-between border-b border-zinc-800 px-3 py-2">
                   <div className="flex gap-1">
                     {(['curl', 'fetch'] as const).map((lang) => (
-                      <button
+                      <motion.button
                         key={lang}
                         type="button"
+                        whileTap={SQUISH_TAP}
+                        transition={BOUNCY_SPRING}
                         onClick={() => setCodeLang(lang)}
                         className={cn(
-                          'rounded-md px-2 py-1 text-[10px] font-mono font-semibold uppercase cursor-pointer',
+                          'rounded-full px-2.5 py-1 text-[0.6875rem] font-mono font-semibold uppercase cursor-pointer transition-colors',
                           codeLang === lang
                             ? 'bg-zinc-800 text-zinc-100'
                             : 'text-zinc-400 hover:text-zinc-200',
                         )}
                       >
                         {lang}
-                      </button>
+                      </motion.button>
                     ))}
                   </div>
-                  <button
+                  <motion.button
                     type="button"
+                    layout
+                    whileTap={SQUISH_TAP}
+                    transition={BOUNCY_SPRING}
                     onClick={() =>
                       copyText('code', codeLang === 'curl' ? curlSnippet : fetchSnippet)
                     }
-                    className="inline-flex h-6 items-center gap-1 rounded-md px-2 text-[10px] font-medium text-zinc-300 hover:bg-zinc-800 cursor-pointer"
+                    className={cn(
+                      'inline-flex h-7 items-center gap-1 rounded-full px-2.5 text-[0.6875rem] font-medium cursor-pointer transition-colors',
+                      copiedKey === 'code'
+                        ? 'bg-emerald-500/20 text-emerald-300'
+                        : 'text-zinc-300 hover:bg-zinc-800',
+                    )}
                   >
                     {copiedKey === 'code' ? (
                       <>
@@ -847,9 +960,9 @@ export function ApiExplorer({ spec }: { spec: OpenApiDocument }) {
                         <span>Copy</span>
                       </>
                     )}
-                  </button>
+                  </motion.button>
                 </div>
-                <pre className="p-3 font-mono text-[11px] leading-relaxed text-zinc-100 overflow-x-auto m-0">
+                <pre className="p-3.5 font-mono text-[0.75rem] leading-relaxed text-zinc-100 overflow-x-auto m-0">
                   {codeLang === 'curl' ? curlSnippet : fetchSnippet}
                 </pre>
               </div>
@@ -868,7 +981,7 @@ export function ApiExplorer({ spec }: { spec: OpenApiDocument }) {
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
                 transition={{ duration: 0.16 }}
-                className="fixed inset-0 z-[80] flex items-end bg-black/45 backdrop-blur-[2px] lg:hidden"
+                className="fixed inset-0 z-[80] flex items-end bg-black/45 backdrop-blur-[3px] lg:hidden"
                 onClick={() => setPickerOpen(false)}
                 role="dialog"
                 aria-modal="true"
@@ -878,22 +991,27 @@ export function ApiExplorer({ spec }: { spec: OpenApiDocument }) {
                   initial={{ y: '100%' }}
                   animate={{ y: 0 }}
                   exit={{ y: '100%' }}
-                  transition={{ type: 'spring', stiffness: 360, damping: 32 }}
-                  className="flex h-[78dvh] w-full flex-col rounded-t-xl border-t border-border bg-popover p-4 pb-[calc(18px+env(safe-area-inset-bottom))] shadow-2xl"
+                  transition={BOUNCY_SPRING}
+                  className="flex h-[80dvh] w-full flex-col rounded-t-3xl border-t border-border bg-popover p-4 pt-2.5 pb-[calc(18px+env(safe-area-inset-bottom))] shadow-2xl"
                   onClick={(e) => e.stopPropagation()}
                 >
+                  <div className="flex justify-center pb-2" aria-hidden="true">
+                    <span className="h-1 w-10 rounded-full bg-border" />
+                  </div>
                   <div className="mb-3 flex items-center justify-between border-b border-border pb-2.5">
                     <span className="text-sm font-semibold">{t.apiDocs.chooseEndpoint}</span>
-                    <button
+                    <motion.button
                       type="button"
+                      whileTap={SQUISH_TAP}
+                      transition={BOUNCY_SPRING}
                       onClick={() => setPickerOpen(false)}
-                      className="inline-flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground hover:bg-muted cursor-pointer"
+                      className="inline-flex h-8 w-8 items-center justify-center rounded-full text-muted-foreground hover:bg-muted cursor-pointer"
                       aria-label="Close"
                     >
                       <MotionIcon icon={X} effect="tilt" className="text-base" />
-                    </button>
+                    </motion.button>
                   </div>
-                  <div className="flex-1 min-h-0">{renderNavigatorList(() => setPickerOpen(false))}</div>
+                  <div className="flex-1 min-h-0">{renderNavigatorList('mobile', () => setPickerOpen(false))}</div>
                 </motion.div>
               </motion.div>
             )}
