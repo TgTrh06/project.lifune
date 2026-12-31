@@ -3,25 +3,23 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import {
-  ArrowLeftRight,
   ArrowRight,
   Braces,
-  CalendarDays,
   Check,
   CheckSquare,
   CloudSun,
   Droplets,
   Flame,
+  Headphones,
   LayoutDashboard,
   Lock,
   Map as MapIcon,
+  Maximize2,
   Plus,
-  Salad,
   Send,
   Sparkles,
   Star,
-  Timer,
-  Utensils,
+  Users,
   Wallet,
 } from 'lucide-react';
 import { WorkspaceHeader } from '@/components/layout/workspace-header';
@@ -29,63 +27,66 @@ import { DreamySkyBackdrop, SKY_META } from '@/components/dreamy/sky-accents';
 import { MartenMascot } from '@/components/marten/marten-mascot';
 import { CharacterAvatar } from '@/components/character/character-avatar';
 import { StarJarSvg } from '@/components/character/star-jar-drawer';
+import { FOCUS_VENUE_META } from '@/components/character/focus-venue-scene';
+import { FolderTabsCard } from '@/components/ui/sliding-tabs';
 import { DashboardSkeleton } from '@/components/ui/pixel-skeleton';
 import { useTheme } from '@/providers/theme-provider';
 import { useI18n } from '@/providers/i18n-provider';
-import { getSpaceDisplayName, useWorkspace } from '@/providers/workspace-provider';
 import { useCompanion } from '@/providers/companion-provider';
 import { cn } from '@/lib/utils';
 
-const WEEK_DAYS_VI = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
-const WEEK_DAYS_EN = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
+type DashTab = 'today' | 'friends';
 
 export default function DashboardPage() {
   const { resolvedSky, cycleSkyPreview, skeletonPreview, toggleSkeletonPreview } = useTheme();
   const { locale, t } = useI18n();
-  const { activeSpace, workspaceType } = useWorkspace();
   const {
+    authUser,
     activeActor,
-    otherMember,
-    toggleDemoActor,
+    friends,
+    tasks,
+    toggleTask,
     livingMetrics,
     livingReaction,
     drinkWater,
     logMeal,
     adjustBudgetDemo,
-    completeDemoTask,
-    setHabitStreakDemo,
     starJar,
     lastDroppedStarId,
     readyCapsulesCount,
     openStudioFor,
-    setComposerOpen,
+    openComposerFor,
     openStarJarTab,
-    setFocusOpen,
+    toggleInviteFriend,
+    setFocusViewMode,
   } = useCompanion();
 
-  const [habitDays, setHabitDays] = useState<boolean[]>([true, true, true, true, true, true, true]);
-
-  const toggleHabit = (idx: number) => {
-    setHabitDays((prev) => {
-      const next = prev.map((v, i) => (i === idx ? !v : v));
-      const count = next.filter(Boolean).length;
-      setHabitStreakDemo(count);
-      return next;
-    });
-  };
-
+  const [dashTab, setDashTab] = useState<DashTab>('today');
   const skyInfo = SKY_META[resolvedSky];
-  const weekLabels = locale === 'en' ? WEEK_DAYS_EN : WEEK_DAYS_VI;
-  const activeSpaceName = getSpaceDisplayName(activeSpace, locale);
+
+  const folderItems = [
+    {
+      value: 'today' as const,
+      label: locale === 'en' ? "Today's rhythm" : 'Nhịp sống hôm nay',
+      count: tasks.filter((x) => !x.done).length,
+      icon: <CheckSquare className="h-3.5 w-3.5" />,
+    },
+    {
+      value: 'friends' as const,
+      label: locale === 'en' ? 'Active friends' : 'Bạn bè đang hoạt động',
+      count: friends.length,
+      icon: <Users className="h-3.5 w-3.5" />,
+    },
+  ];
 
   return (
-    <div className="flex min-h-full flex-col">
+    <div className="page-enter flex min-h-full flex-col">
       <WorkspaceHeader
         icon={<LayoutDashboard className="h-4 w-4" />}
         title={t.dashboard.title}
         badge={
-          <span className="rounded-full border border-border bg-card px-2.5 py-0.5 text-[0.65rem] font-medium text-muted-foreground">
-            {activeSpaceName}
+          <span className="rounded-full border border-border bg-card px-2.5 py-0.5 font-mono text-[0.65rem] font-medium text-muted-foreground">
+            @{authUser.username}
           </span>
         }
         guide={t.dashboard.guide}
@@ -108,429 +109,356 @@ export default function DashboardPage() {
         }
       />
 
-      <div className="mx-auto w-full max-w-6xl flex-1 space-y-4 px-4 py-4 sm:px-6 sm:py-5">
+      <div className="mx-auto w-full max-w-6xl flex-1 space-y-5 px-4 py-5 sm:px-6">
         {skeletonPreview ? (
           <DashboardSkeleton />
         ) : (
           <>
-            {/* Dreamy Sky Window & Living Character Hero */}
-            <section className="sky-window-surface relative overflow-hidden rounded-3xl border border-border/80 p-5 shadow-sm sm:p-6">
+            {/* Spacious Dreamy Sky Hero (Verune clean proportions) */}
+            <section className="sky-window-surface relative overflow-hidden rounded-2xl border border-border/80 p-5 shadow-xs sm:p-6">
               <DreamySkyBackdrop sky={resolvedSky} />
 
-              <div className="relative z-10 flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
-                <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-center">
+              <div className="relative z-10 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                <div className="flex items-center gap-4">
                   <button
                     type="button"
                     onClick={() => openStudioFor(activeActor.id)}
                     aria-label={locale === 'en' ? 'Customize avatar' : 'Tùy chỉnh nhân vật'}
-                    className="btn-soft char-bob shrink-0 cursor-pointer rounded-full border-2 border-white/70 bg-white/45 p-1 shadow-md hover:border-primary"
+                    className="btn-soft char-bob shrink-0 cursor-pointer rounded-full border-2 border-white/75 bg-white/45 p-1 shadow-sm hover:border-primary"
                   >
                     <CharacterAvatar
                       config={activeActor.avatar}
                       expression={livingReaction.expression}
                       prop={livingReaction.prop}
                       sky={resolvedSky}
-                      size={104}
+                      size={88}
                       showBackdrop
                     />
                   </button>
 
-                  <div className="space-y-1.5">
+                  <div className="min-w-0 space-y-1.5">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="inline-flex items-center gap-1 rounded-full bg-white/70 px-2.5 py-0.5 text-[0.65rem] font-semibold text-slate-800">
+                      <span className="inline-flex items-center gap-1 rounded-full bg-white/75 px-2.5 py-0.5 text-[0.65rem] font-semibold text-slate-800">
                         <CloudSun className="h-3 w-3 text-amber-600" />
-                        {locale === 'en' ? skyInfo.labelEn : skyInfo.labelVi} · {skyInfo.hours}
+                        {locale === 'en' ? skyInfo.labelEn : skyInfo.labelVi}
                       </span>
                       <button
                         type="button"
                         onClick={cycleSkyPreview}
                         className="btn-soft cursor-pointer rounded-full bg-white/65 px-2.5 py-0.5 text-[0.65rem] font-medium text-slate-700 hover:bg-white"
                       >
-                        {locale === 'en' ? 'Preview sky' : 'Xem thử trời khác'}
+                        {locale === 'en' ? 'Preview sky' : 'Đổi trời'}
                       </button>
                     </div>
-
                     <h2 className="m-0 text-xl font-bold tracking-tight sm:text-2xl">
                       {t.dashboard.greeting}, {activeActor.name}!
                     </h2>
-
-                    <p className="m-0 max-w-xl rounded-2xl border border-black/10 bg-white/78 px-3.5 py-2 text-xs leading-relaxed font-medium text-slate-800 shadow-sm">
+                    <p className="m-0 max-w-xl text-xs leading-relaxed font-medium opacity-90">
                       {locale === 'en' ? livingReaction.messageEn : livingReaction.messageVi}
                     </p>
                   </div>
                 </div>
 
-                {/* Quick Companion Controls */}
-                <div className="flex flex-wrap gap-2 sm:flex-col sm:items-end">
+                <div className="flex flex-wrap gap-2">
                   <button
                     type="button"
-                    onClick={() => openStudioFor(activeActor.id)}
-                    className="btn-soft inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full border border-black/10 bg-white/90 px-3.5 text-xs font-semibold text-slate-800 shadow-sm hover:bg-white"
+                    onClick={() => setFocusViewMode('fullscreen')}
+                    className="btn-soft inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full bg-slate-900 px-4 text-xs font-semibold text-white shadow-sm hover:bg-slate-800"
                   >
-                    <Sparkles className="h-3.5 w-3.5 text-emerald-700" />
-                    {locale === 'en' ? 'Avatar Studio' : 'Sửa nhân vật'}
+                    <Maximize2 className="h-3.5 w-3.5" />
+                    {locale === 'en' ? 'Focus Room' : 'Phòng Focus'}
                   </button>
                   <button
                     type="button"
-                    onClick={() => setComposerOpen(true)}
-                    className="btn-soft inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full border border-black/10 bg-slate-900 px-3.5 text-xs font-semibold text-white shadow-sm hover:bg-slate-800"
+                    onClick={() => openComposerFor()}
+                    className="btn-soft inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full border border-black/10 bg-white/92 px-3.5 text-xs font-semibold text-slate-800 shadow-sm hover:bg-white"
                   >
-                    <Send className="h-3.5 w-3.5" />
-                    {locale === 'en' ? `Peek ${otherMember.name}` : `Gõ kính ${otherMember.name}`}
+                    <Send className="h-3.5 w-3.5 text-emerald-700" />
+                    {locale === 'en' ? 'Peek friend' : 'Gõ kính bạn'}
                   </button>
-                  <div className="flex gap-2">
-                    <button
-                      type="button"
-                      onClick={() => setFocusOpen(true)}
-                      className="btn-soft inline-flex h-8 cursor-pointer items-center gap-1 rounded-full border border-black/10 bg-white/85 px-3 text-[0.7rem] font-medium text-slate-800 hover:bg-white"
-                    >
-                      <Timer className="h-3.5 w-3.5 text-indigo-600" />
-                      Focus
-                    </button>
-                    <button
-                      type="button"
-                      onClick={toggleDemoActor}
-                      className="btn-soft inline-flex h-8 cursor-pointer items-center gap-1 rounded-full border border-black/10 bg-white/85 px-3 text-[0.7rem] font-medium text-slate-800 hover:bg-white"
-                    >
-                      <ArrowLeftRight className="h-3 w-3 text-slate-600" />
-                      {locale === 'en' ? `Role: ${activeActor.name}` : `Vai: ${activeActor.name}`}
-                    </button>
-                  </div>
                 </div>
               </div>
             </section>
 
-            {/* Main Grid: Daily Pulse + Interactive Glass Star Jar */}
-            <div className="grid grid-cols-1 gap-3.5 lg:grid-cols-3">
-              {/* Tasks Today */}
-              <div className="dreamy-card flex flex-col justify-between gap-3 p-4">
-                <div className="flex items-start justify-between gap-2">
-                  <div className="flex items-center gap-2.5">
-                    <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-accent text-primary">
-                      <CheckSquare className="h-4 w-4" />
-                    </span>
-                    <div>
-                      <h3 className="m-0 text-sm font-semibold text-foreground">
-                        {t.dashboard.cards.tasksTitle}
-                      </h3>
-                      <p className="m-0 text-[0.7rem] text-muted-foreground">
-                        {t.dashboard.cards.tasksMeta}
-                      </p>
-                    </div>
-                  </div>
-                  <span className="rounded-full bg-accent px-2.5 py-0.5 text-xs font-bold text-primary">
-                    {livingMetrics.tasksDoneToday}/5
-                  </span>
-                </div>
-
-                <div className="h-2 w-full overflow-hidden rounded-full bg-muted">
-                  <div
-                    className="h-full rounded-full bg-primary transition-[width] duration-300"
-                    style={{ width: `${Math.min(100, (livingMetrics.tasksDoneToday / 5) * 100)}%` }}
-                  />
-                </div>
-
-                <div className="flex items-center justify-between gap-2">
-                  <button
-                    type="button"
-                    onClick={completeDemoTask}
-                    className="btn-soft inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full bg-primary px-3 text-xs font-semibold text-primary-foreground hover:bg-primary-hover"
-                  >
-                    <Check className="h-3.5 w-3.5" />
-                    {locale === 'en' ? '+1 task (+Star)' : '+1 việc xong (+Sao)'}
-                  </button>
-                  <Link href="/tasks" className="text-xs font-medium text-primary hover:underline">
-                    {locale === 'en' ? 'Open' : 'Mở'}
-                  </Link>
-                </div>
-              </div>
-
-              {/* Habits & 7-Day Streak */}
-              <div className="dreamy-card flex flex-col justify-between gap-3 p-4">
-                <div className="flex items-start justify-between gap-2">
-                  <div className="flex items-center gap-2.5">
-                    <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-amber-100/80 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300">
-                      <Flame className="h-4 w-4" />
-                    </span>
-                    <div>
-                      <h3 className="m-0 text-sm font-semibold text-foreground">
-                        {t.dashboard.cards.habitsTitle}
-                      </h3>
-                      <p className="m-0 text-[0.7rem] text-muted-foreground">
-                        {t.dashboard.cards.habitsMeta}
-                      </p>
-                    </div>
-                  </div>
-                  <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-bold text-amber-800 dark:bg-amber-900/40 dark:text-amber-200">
-                    {livingMetrics.habitStreakDays}d
-                  </span>
-                </div>
-
-                <div className="grid grid-cols-7 gap-1.5">
-                  {weekLabels.map((lbl, idx) => {
-                    const done = habitDays[idx];
-                    return (
-                      <button
-                        key={`${lbl}-${idx}`}
-                        type="button"
-                        onClick={() => toggleHabit(idx)}
-                        className={cn(
-                          'btn-soft flex h-9 cursor-pointer items-center justify-center rounded-xl border text-[0.7rem] font-semibold',
-                          done
-                            ? 'border-primary bg-primary text-primary-foreground'
-                            : 'border-border bg-background text-muted-foreground hover:border-primary/40',
-                        )}
-                      >
-                        {lbl}
-                      </button>
-                    );
-                  })}
-                </div>
-
-                <div className="flex items-center justify-between text-[0.7rem] text-muted-foreground">
-                  <span>
-                    {livingMetrics.habitStreakDays >= 7
-                      ? locale === 'en'
-                        ? 'Crown unlocked on avatar!'
-                        : 'Đang đội vương miện streak!'
-                      : locale === 'en'
-                        ? 'Reach 7 days for crown'
-                        : 'Đủ 7 ngày để đội vương miện'}
-                  </span>
-                  <Link href="/habits" className="font-medium text-primary hover:underline">
-                    {locale === 'en' ? 'Open' : 'Mở'}
-                  </Link>
-                </div>
-              </div>
-
-              {/* Interactive Glass Star Jar Card */}
-              <button
-                type="button"
-                onClick={() => openStarJarTab('jar')}
-                className="dreamy-card sky-window-surface group flex cursor-pointer items-center justify-between gap-3 p-4 text-left lg:row-span-2"
+            {/* Clean 4-Card KPI Strip (Verune calm hierarchy) */}
+            <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+              <Link
+                href="/tasks"
+                className="dreamy-card flex items-center justify-between gap-2 p-3.5"
               >
-                <div className="flex min-w-0 flex-1 flex-col justify-between gap-3">
-                  <div>
-                    <div className="inline-flex items-center gap-1 rounded-full bg-white/75 px-2.5 py-0.5 text-[0.65rem] font-semibold text-amber-800">
-                      <Star className="h-3 w-3 text-amber-500" />
-                      {locale === 'en' ? 'Star Jar & Memories' : 'Hũ sao & Ký ức'}
-                    </div>
-                    <h3 className="m-0 mt-2 text-lg font-bold">
-                      {starJar.length}{' '}
-                      <span className="text-sm font-medium opacity-80">
-                        {locale === 'en' ? 'stars collected' : 'ngôi sao'}
-                      </span>
-                    </h3>
-                    <p className="m-0 mt-1 text-xs leading-relaxed opacity-85">
-                      {locale === 'en'
-                        ? 'Every task, habit, and focus session drops a glowing paper star inside.'
-                        : 'Mỗi việc xong, ly nước, hoặc phiên Focus tự thả 1 ngôi sao phát sáng vào hũ.'}
-                    </p>
+                <div>
+                  <div className="text-[0.65rem] font-semibold uppercase tracking-wider text-muted-foreground">
+                    {locale === 'en' ? 'Tasks Done' : 'Việc đã xong'}
                   </div>
-
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="inline-flex items-center gap-1 rounded-full bg-white/85 px-3 py-1 text-[0.7rem] font-semibold text-slate-800 shadow-sm">
-                      <Plus className="h-3 w-3 text-primary" />
-                      {locale === 'en' ? 'Open Star Jar' : 'Mở hũ sao'}
-                    </span>
-                    {readyCapsulesCount > 0 && (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-amber-300/90 px-2.5 py-1 text-[0.65rem] font-bold text-amber-950">
-                        <Lock className="h-3 w-3" />
-                        {readyCapsulesCount}{' '}
-                        {locale === 'en' ? 'capsule ready' : 'thư chờ mở'}
-                      </span>
-                    )}
+                  <div className="mt-0.5 font-mono text-xl font-bold text-foreground">
+                    {livingMetrics.tasksDoneToday}/{tasks.length}
                   </div>
                 </div>
+                <CheckSquare className="h-5 w-5 text-primary" />
+              </Link>
 
-                <StarJarSvg
-                  stars={starJar}
-                  lastDroppedId={lastDroppedStarId}
-                  className="h-40 w-32 shrink-0 transition-transform duration-200 group-hover:scale-105"
-                />
-              </button>
-
-              {/* Nutrition & Hydration (Personal Workspace Only - Rule 6) */}
-              <div className="dreamy-card flex flex-col justify-between gap-3 p-4">
-                <div className="flex items-start justify-between gap-2">
-                  <div className="flex items-center gap-2.5">
-                    <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-sky-100/80 text-sky-700 dark:bg-sky-900/30 dark:text-sky-300">
-                      <Salad className="h-4 w-4" />
-                    </span>
-                    <div>
-                      <h3 className="m-0 text-sm font-semibold text-foreground">
-                        {t.dashboard.cards.nutritionTitle}
-                      </h3>
-                      <p className="m-0 text-[0.7rem] text-muted-foreground">
-                        {t.dashboard.cards.nutritionMeta}
-                      </p>
-                    </div>
+              <Link
+                href="/habits"
+                className="dreamy-card flex items-center justify-between gap-2 p-3.5"
+              >
+                <div>
+                  <div className="text-[0.65rem] font-semibold uppercase tracking-wider text-muted-foreground">
+                    Streak
+                  </div>
+                  <div className="mt-0.5 font-mono text-xl font-bold text-foreground">
+                    {livingMetrics.habitStreakDays}d
                   </div>
                 </div>
+                <Flame className="h-5 w-5 text-amber-500" />
+              </Link>
 
-                {workspaceType === 'PERSONAL' ? (
-                  <>
-                    <div className="flex items-center gap-4 text-xs text-foreground">
-                      <span className="inline-flex items-center gap-1.5 font-semibold">
-                        <Droplets className="h-4 w-4 text-sky-500" />
-                        {livingMetrics.waterCups}/8 {locale === 'en' ? 'cups' : 'ly'}
-                      </span>
-                      <span className="inline-flex items-center gap-1.5 font-semibold">
-                        <Utensils className="h-4 w-4 text-orange-500" />
-                        {livingMetrics.mealsLogged} {locale === 'en' ? 'meals' : 'bữa'}
-                      </span>
-                    </div>
-                    <div className="flex flex-wrap items-center gap-2">
-                      <button
-                        type="button"
-                        onClick={drinkWater}
-                        className="btn-soft inline-flex h-8 cursor-pointer items-center gap-1 rounded-full border border-border bg-background px-3 text-xs font-medium text-foreground hover:border-primary"
-                      >
-                        <Droplets className="h-3.5 w-3.5 text-sky-500" />
-                        +1 {locale === 'en' ? 'water' : 'nước'}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={logMeal}
-                        className="btn-soft inline-flex h-8 cursor-pointer items-center gap-1 rounded-full border border-border bg-background px-3 text-xs font-medium text-foreground hover:border-primary"
-                      >
-                        <Utensils className="h-3.5 w-3.5 text-orange-500" />
-                        +1 {locale === 'en' ? 'meal' : 'bữa'}
-                      </button>
-                    </div>
-                  </>
-                ) : (
-                  <p className="m-0 rounded-xl border border-border bg-muted/50 px-3 py-2 text-xs text-muted-foreground">
-                    {t.workspace.nutritionNotice}
-                  </p>
-                )}
-              </div>
-
-              {/* Monthly Finance Budget VND */}
-              <div className="dreamy-card flex flex-col justify-between gap-3 p-4">
-                <div className="flex items-start justify-between gap-2">
-                  <div className="flex items-center gap-2.5">
-                    <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-rose-100/80 text-rose-700 dark:bg-rose-900/30 dark:text-rose-300">
-                      <Wallet className="h-4 w-4" />
-                    </span>
-                    <div>
-                      <h3 className="m-0 text-sm font-semibold text-foreground">
-                        {t.dashboard.cards.financeTitle}
-                      </h3>
-                      <p className="m-0 text-[0.7rem] text-muted-foreground">
-                        {t.dashboard.cards.financeMeta}
-                      </p>
-                    </div>
+              <Link
+                href="/nutrition"
+                className="dreamy-card flex items-center justify-between gap-2 p-3.5"
+              >
+                <div>
+                  <div className="text-[0.65rem] font-semibold uppercase tracking-wider text-muted-foreground">
+                    {locale === 'en' ? 'Hydration' : 'Nước & Bữa'}
                   </div>
-                  <span
+                  <div className="mt-0.5 font-mono text-xl font-bold text-foreground">
+                    {livingMetrics.waterCups}/8 · {livingMetrics.mealsLogged}
+                  </div>
+                </div>
+                <Droplets className="h-5 w-5 text-sky-500" />
+              </Link>
+
+              <Link
+                href="/finance"
+                className="dreamy-card flex items-center justify-between gap-2 p-3.5"
+              >
+                <div>
+                  <div className="text-[0.65rem] font-semibold uppercase tracking-wider text-muted-foreground">
+                    {locale === 'en' ? 'Month Budget' : 'Ngân sách tháng'}
+                  </div>
+                  <div
                     className={cn(
-                      'rounded-full px-2.5 py-0.5 text-xs font-bold',
-                      livingMetrics.budgetPercent >= 85
-                        ? 'bg-rose-100 text-rose-700 dark:bg-rose-900/40 dark:text-rose-300'
-                        : 'bg-accent text-primary',
+                      'mt-0.5 font-mono text-xl font-bold',
+                      livingMetrics.budgetPercent >= 85 ? 'text-rose-600' : 'text-foreground',
                     )}
                   >
                     {livingMetrics.budgetPercent}%
-                  </span>
-                </div>
-
-                <label className="space-y-1">
-                  <input
-                    type="range"
-                    min={0}
-                    max={100}
-                    value={livingMetrics.budgetPercent}
-                    onChange={(e) => adjustBudgetDemo(Number(e.target.value))}
-                    aria-label="Budget usage percentage demo"
-                    className="w-full accent-[var(--primary)]"
-                  />
-                  <div className="flex justify-between text-[0.65rem] text-muted-foreground">
-                    <span>
-                      {locale === 'en'
-                        ? 'Drag ≥ 85% to see wallet panic!'
-                        : 'Kéo ≥ 85% để xem ví rỗng toát mồ hôi!'}
-                    </span>
-                    <Link href="/finance" className="font-medium text-primary hover:underline">
-                      {locale === 'en' ? 'Open' : 'Mở'}
-                    </Link>
                   </div>
-                </label>
-              </div>
+                </div>
+                <Wallet className={cn('h-5 w-5', livingMetrics.budgetPercent >= 85 ? 'text-rose-500' : 'text-primary')} />
+              </Link>
             </div>
 
-            {/* Bottom Strip: Marten AI Postcard + Calendar */}
-            <div className="grid grid-cols-1 gap-3.5 lg:grid-cols-3">
-              <div className="dreamy-card flex items-start gap-3.5 p-4 lg:col-span-2">
-                <MartenMascot size="md" pose="waving" />
-                <div className="min-w-0 flex-1 space-y-2">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div>
-                      <h3 className="m-0 text-sm font-semibold text-foreground">
-                        {t.dashboard.cards.aiTitle}
-                      </h3>
-                      <p className="m-0 text-[0.7rem] text-muted-foreground">
-                        {t.dashboard.cards.aiMeta}
-                      </p>
+            {/* Clean 2-Column Main Workspace */}
+            <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_20rem]">
+              {/* Left: Verune Connected FolderTabsCard */}
+              <FolderTabsCard
+                items={folderItems}
+                value={dashTab}
+                onChange={setDashTab}
+                ariaLabel="Dashboard view"
+                cardClassName="p-4 sm:p-5"
+              >
+                {dashTab === 'today' ? (
+                  <div className="space-y-4">
+                    {/* Quick checklist */}
+                    <div className="space-y-2">
+                      <div className="flex items-center justify-between">
+                        <h3 className="m-0 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                          {locale === 'en' ? 'Quick Tasks' : 'Việc cần làm nhanh'}
+                        </h3>
+                        <Link href="/tasks" className="text-xs font-medium text-primary hover:underline">
+                          {locale === 'en' ? 'See all →' : 'Xem hết →'}
+                        </Link>
+                      </div>
+                      <div className="divide-y divide-border rounded-xl border border-border bg-background/50">
+                        {tasks.slice(0, 4).map((task) => (
+                          <button
+                            key={task.id}
+                            type="button"
+                            onClick={() => toggleTask(task.id)}
+                            className="flex w-full cursor-pointer items-center gap-3 px-3.5 py-2.5 text-left text-xs transition-colors hover:bg-muted/40"
+                          >
+                            <span
+                              className={cn(
+                                'inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-md border',
+                                task.done
+                                  ? 'border-primary bg-primary text-primary-foreground'
+                                  : 'border-input text-transparent',
+                              )}
+                            >
+                              <Check className="h-3 w-3" />
+                            </span>
+                            <span className={cn('min-w-0 flex-1 truncate font-medium', task.done && 'line-through text-muted-foreground')}>
+                              {task.title}
+                            </span>
+                            <span className="shrink-0 rounded-full bg-muted px-2 py-0.5 text-[0.62rem] text-muted-foreground">
+                              {task.dueLabel}
+                            </span>
+                          </button>
+                        ))}
+                      </div>
                     </div>
-                    <button
-                      type="button"
-                      onClick={() => openStarJarTab('postcard')}
-                      className="btn-soft cursor-pointer rounded-full border border-border bg-background px-3 py-1 text-[0.7rem] font-medium text-foreground hover:border-primary"
+
+                    {/* Quick living-reaction triggers */}
+                    <div className="grid grid-cols-1 gap-3 border-t border-border pt-4 sm:grid-cols-2">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={drinkWater}
+                          className="btn-soft inline-flex h-8 cursor-pointer items-center gap-1 rounded-full border border-border bg-background px-3 text-xs font-medium text-foreground hover:border-primary"
+                        >
+                          <Droplets className="h-3.5 w-3.5 text-sky-500" />
+                          +1 {locale === 'en' ? 'water' : 'nước'}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={logMeal}
+                          className="btn-soft inline-flex h-8 cursor-pointer items-center gap-1 rounded-full border border-border bg-background px-3 text-xs font-medium text-foreground hover:border-primary"
+                        >
+                          <Plus className="h-3.5 w-3.5 text-primary" />
+                          {locale === 'en' ? '+1 meal' : '+1 bữa ăn'}
+                        </button>
+                      </div>
+
+                      <label className="flex items-center gap-2 text-[0.68rem] text-muted-foreground">
+                        <span className="shrink-0">{locale === 'en' ? 'Budget:' : 'Ngân sách:'}</span>
+                        <input
+                          type="range"
+                          min={0}
+                          max={100}
+                          value={livingMetrics.budgetPercent}
+                          onChange={(e) => adjustBudgetDemo(Number(e.target.value))}
+                          className="w-full accent-[var(--primary)]"
+                        />
+                        <span className="font-mono font-semibold text-foreground">
+                          {livingMetrics.budgetPercent}%
+                        </span>
+                      </label>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="space-y-2.5">
+                    {friends.map((f) => (
+                      <div
+                        key={f.id}
+                        className="flex flex-wrap items-center justify-between gap-2.5 rounded-xl border border-border bg-background/60 p-3"
+                      >
+                        <div className="flex min-w-0 items-center gap-2.5">
+                          <CharacterAvatar config={f.avatar} size={38} showBackdrop />
+                          <div className="min-w-0">
+                            <div className="truncate text-xs font-semibold text-foreground">
+                              {f.name}{' '}
+                              <span className="font-mono text-[0.62rem] font-normal text-muted-foreground">
+                                @{f.username}
+                              </span>
+                            </div>
+                            <div className="truncate text-[0.68rem] text-muted-foreground">
+                              {f.status === 'focusing' && f.focusVenue
+                                ? `${locale === 'en' ? FOCUS_VENUE_META[f.focusVenue].labelEn : FOCUS_VENUE_META[f.focusVenue].labelVi} · ${f.focusTask ?? ''}`
+                                : f.tagline}
+                            </div>
+                          </div>
+                        </div>
+                        <div className="flex items-center gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => openComposerFor(f.id)}
+                            className="btn-soft inline-flex h-8 cursor-pointer items-center gap-1 rounded-full bg-primary px-3 text-[0.68rem] font-semibold text-primary-foreground"
+                          >
+                            <Send className="h-3 w-3" />
+                            {locale === 'en' ? 'Peek' : 'Gõ kính'}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              toggleInviteFriend(f.id);
+                              setFocusViewMode('fullscreen');
+                            }}
+                            className="btn-soft inline-flex h-8 cursor-pointer items-center gap-1 rounded-full border border-border bg-card px-2.5 text-[0.68rem] font-medium"
+                          >
+                            <Headphones className="h-3 w-3 text-primary" />
+                            Focus
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                    <Link
+                      href="/friends"
+                      className="block pt-1 text-right text-xs font-medium text-primary hover:underline"
                     >
-                      {locale === 'en' ? 'Weekly postcard' : 'Xem bưu thiếp tuần'}
-                    </button>
+                      {locale === 'en' ? 'Manage friends & privacy →' : 'Quản lý bạn bè & riêng tư →'}
+                    </Link>
+                  </div>
+                )}
+              </FolderTabsCard>
+
+              {/* Right Column: Star Jar + Compact Marten Strip */}
+              <div className="space-y-4">
+                <button
+                  type="button"
+                  onClick={() => openStarJarTab('jar')}
+                  className="dreamy-card sky-window-surface group flex w-full cursor-pointer items-center justify-between gap-2 p-4 text-left"
+                >
+                  <div className="space-y-1.5">
+                    <span className="inline-flex items-center gap-1 rounded-full bg-white/80 px-2 py-0.5 text-[0.62rem] font-semibold text-amber-800">
+                      <Star className="h-3 w-3 text-amber-500" />
+                      {locale === 'en' ? 'Star Jar' : 'Hũ sao'}
+                    </span>
+                    <div className="text-xl font-bold">{starJar.length}</div>
+                    <div className="text-[0.68rem] leading-snug opacity-85">
+                      {locale === 'en' ? 'Tap for Jar & Capsules' : 'Mở Hũ sao & Hộp thư'}
+                    </div>
+                    {readyCapsulesCount > 0 && (
+                      <span className="inline-flex items-center gap-1 rounded-full bg-amber-300/90 px-2 py-0.5 text-[0.6rem] font-bold text-amber-950">
+                        <Lock className="h-2.5 w-2.5" />
+                        {readyCapsulesCount} {locale === 'en' ? 'ready' : 'chờ mở'}
+                      </span>
+                    )}
+                  </div>
+                  <StarJarSvg
+                    stars={starJar}
+                    lastDroppedId={lastDroppedStarId}
+                    className="h-28 w-24 shrink-0 transition-transform duration-200 group-hover:scale-105"
+                  />
+                </button>
+
+                <div className="dreamy-card space-y-3 p-4">
+                  <div className="flex items-center gap-2.5">
+                    <MartenMascot size="sm" pose="waving" />
+                    <div>
+                      <div className="text-xs font-semibold text-foreground">Marten AI</div>
+                      <div className="text-[0.65rem] text-muted-foreground">
+                        {locale === 'en' ? 'Personal Assistant' : 'Trợ lý cá nhân'}
+                      </div>
+                    </div>
                   </div>
                   <p className="m-0 text-xs leading-relaxed text-muted-foreground">
                     {t.dashboard.cards.martenNote}
                   </p>
-                  <div className="flex flex-wrap gap-2 pt-1">
+                  <div className="flex flex-wrap gap-1.5">
                     <Link
                       href="/ai"
-                      className="btn-soft inline-flex h-8 items-center gap-1.5 rounded-full bg-primary px-3.5 text-xs font-semibold text-primary-foreground hover:bg-primary-hover"
+                      className="btn-soft inline-flex h-8 items-center gap-1 rounded-full bg-primary px-3 text-[0.7rem] font-semibold text-primary-foreground"
                     >
                       {t.nav.askAi}
-                      <ArrowRight className="h-3.5 w-3.5" />
+                      <ArrowRight className="h-3 w-3" />
                     </Link>
                     <Link
                       href="/roadmap"
-                      className="btn-soft inline-flex h-8 items-center gap-1.5 rounded-full border border-border bg-background px-3 text-xs font-medium text-foreground hover:border-primary/40"
+                      className="btn-soft inline-flex h-8 items-center gap-1 rounded-full border border-border bg-background px-2.5 text-[0.7rem] font-medium text-foreground"
                     >
-                      <MapIcon className="h-3.5 w-3.5 text-primary" />
-                      {t.dashboard.ctaRoadmap}
+                      <MapIcon className="h-3 w-3 text-primary" />
+                      Roadmap
                     </Link>
                     <Link
                       href="/api-docs"
-                      className="btn-soft inline-flex h-8 items-center gap-1.5 rounded-full border border-border bg-background px-3 text-xs font-medium text-foreground hover:border-primary/40"
+                      className="btn-soft inline-flex h-8 items-center gap-1 rounded-full border border-border bg-background px-2.5 text-[0.7rem] font-medium text-foreground"
                     >
-                      <Braces className="h-3.5 w-3.5 text-primary" />
-                      {t.dashboard.ctaApi}
+                      <Braces className="h-3 w-3 text-primary" />
+                      API
                     </Link>
                   </div>
                 </div>
-              </div>
-
-              <div className="dreamy-card flex flex-col justify-between gap-2.5 p-4">
-                <div className="flex items-center gap-2.5">
-                  <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-accent text-primary">
-                    <CalendarDays className="h-4 w-4" />
-                  </span>
-                  <div>
-                    <h3 className="m-0 text-sm font-semibold text-foreground">
-                      {t.dashboard.cards.calendarTitle}
-                    </h3>
-                    <p className="m-0 text-[0.7rem] text-muted-foreground">
-                      {t.dashboard.cards.calendarMeta}
-                    </p>
-                  </div>
-                </div>
-                <div className="rounded-xl border border-border bg-background/70 px-3 py-2 text-xs text-muted-foreground">
-                  {locale === 'en'
-                    ? 'Free/Busy opt-in strips personal event titles automatically.'
-                    : 'Chế độ Rảnh/Bận ẩn 100% tiêu đề riêng khi chia sẻ nhóm chung.'}
-                </div>
-                <Link href="/calendar" className="text-xs font-medium text-primary hover:underline">
-                  {locale === 'en' ? 'Open Calendar →' : 'Mở Lịch trình →'}
-                </Link>
               </div>
             </div>
           </>

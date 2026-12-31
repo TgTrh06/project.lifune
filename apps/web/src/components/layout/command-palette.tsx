@@ -11,21 +11,22 @@ import {
   Flame,
   Languages,
   LayoutDashboard,
+  LogIn,
   Map as MapIcon,
+  Maximize2,
   Palette,
   Salad,
   Search,
   Sparkles,
   Star,
-  Timer,
+  UserPlus,
+  Users,
   Wallet,
   X,
 } from 'lucide-react';
 import { PALETTES, useTheme } from '@/providers/theme-provider';
 import { useI18n } from '@/providers/i18n-provider';
-import { getSpaceDisplayName, useWorkspace } from '@/providers/workspace-provider';
 import { useCompanion } from '@/providers/companion-provider';
-import { SpaceIcon } from '@/components/layout/space-switcher';
 import { cn } from '@/lib/utils';
 
 interface CommandItem {
@@ -41,8 +42,7 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
   const router = useRouter();
   const { setPalette, toggleSkeletonPreview, cycleSkyPreview } = useTheme();
   const { locale, toggleLocale, t } = useI18n();
-  const { spaces, setActiveSpaceId, workspaceType } = useWorkspace();
-  const { activeActor, openStudioFor, setComposerOpen, openStarJarTab, setFocusOpen } =
+  const { activeActor, openStudioFor, setComposerOpen, openStarJarTab, setFocusViewMode } =
     useCompanion();
   const [query, setQuery] = useState('');
   const [activeIdx, setActiveIdx] = useState(0);
@@ -67,76 +67,24 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
       { id: 'nav-tasks', group: t.palette.groups.nav, label: t.nav.tasks, icon: CheckSquare, action: () => router.push('/tasks') },
       { id: 'nav-cal', group: t.palette.groups.nav, label: t.nav.calendar, icon: CalendarDays, action: () => router.push('/calendar') },
       { id: 'nav-habits', group: t.palette.groups.nav, label: t.nav.habits, icon: Flame, action: () => router.push('/habits') },
-      ...(workspaceType === 'PERSONAL'
-        ? [{ id: 'nav-nut', group: t.palette.groups.nav, label: t.nav.nutrition, icon: Salad, action: () => router.push('/nutrition') }]
-        : []),
+      { id: 'nav-nut', group: t.palette.groups.nav, label: t.nav.nutrition, icon: Salad, action: () => router.push('/nutrition') },
       { id: 'nav-fin', group: t.palette.groups.nav, label: t.nav.finance, icon: Wallet, action: () => router.push('/finance') },
+      { id: 'nav-friends', group: t.palette.groups.nav, label: locale === 'en' ? 'Friends' : 'Bạn bè', icon: Users, action: () => router.push('/friends') },
       { id: 'nav-ai', group: t.palette.groups.nav, label: t.nav.ai, icon: Sparkles, action: () => router.push('/ai') },
       { id: 'nav-road', group: t.palette.groups.nav, label: t.nav.roadmap, icon: MapIcon, action: () => router.push('/roadmap') },
       { id: 'nav-api', group: t.palette.groups.nav, label: t.nav.apiDocs, icon: Braces, action: () => router.push('/api-docs') },
+      { id: 'nav-login', group: t.palette.groups.nav, label: locale === 'en' ? 'Sign in' : 'Đăng nhập', icon: LogIn, action: () => router.push('/login') },
+      { id: 'nav-reg', group: t.palette.groups.nav, label: locale === 'en' ? 'Create account' : 'Tạo tài khoản', icon: UserPlus, action: () => router.push('/register') },
     ];
 
-    const spaceItems: CommandItem[] = spaces.map((sp) => {
-      const name = getSpaceDisplayName(sp, locale);
-      return {
-        id: `sp-${sp.id}`,
-        group: t.palette.groups.workspace,
-        label: `${t.palette.switchTo}: ${name}`,
-        icon: () => <SpaceIcon icon={sp.icon} className="h-4 w-4 text-primary" />,
-        action: () => setActiveSpaceId(sp.id),
-      };
-    });
-
     const toolItems: CommandItem[] = [
-      {
-        id: 'tool-studio',
-        group: t.palette.groups.tools,
-        label: locale === 'en' ? 'Open Avatar Studio' : 'Mở Xưởng Nhân Vật (9 lớp SVG)',
-        icon: Sparkles,
-        action: () => openStudioFor(activeActor.id),
-      },
-      {
-        id: 'tool-peek',
-        group: t.palette.groups.tools,
-        label: locale === 'en' ? 'Send Peeking Reminder / Nudge' : 'Gửi lời nhắc ngó màn hình',
-        icon: Sparkles,
-        action: () => setComposerOpen(true),
-      },
-      {
-        id: 'tool-jar',
-        group: t.palette.groups.tools,
-        label: locale === 'en' ? 'Open Star Jar & Time Capsule' : 'Mở Hũ sao & Hộp thư tương lai',
-        icon: Star,
-        action: () => openStarJarTab('jar'),
-      },
-      {
-        id: 'tool-focus',
-        group: t.palette.groups.tools,
-        label: locale === 'en' ? 'Toggle Focus Buddy' : 'Bật / Tắt Focus Buddy',
-        icon: Timer,
-        action: () => setFocusOpen(true),
-      },
-      {
-        id: 'tool-sky',
-        group: t.palette.groups.appearance,
-        label: locale === 'en' ? 'Cycle Sky Mood preview' : 'Chuyển khung giờ Bầu trời',
-        icon: CloudSun,
-        action: cycleSkyPreview,
-      },
-      {
-        id: 'tool-skel',
-        group: t.palette.groups.tools,
-        label: t.palette.toggleSkeleton,
-        icon: LayoutDashboard,
-        action: toggleSkeletonPreview,
-      },
-      {
-        id: 'tool-lang',
-        group: t.palette.groups.tools,
-        label: t.palette.toggleLang,
-        icon: Languages,
-        action: toggleLocale,
-      },
+      { id: 'tool-focus-fs', group: t.palette.groups.tools, label: locale === 'en' ? 'Open Fullscreen Focus Room' : 'Mở Phòng Focus toàn màn hình', icon: Maximize2, action: () => setFocusViewMode('fullscreen') },
+      { id: 'tool-studio', group: t.palette.groups.tools, label: locale === 'en' ? 'Open Avatar Studio' : 'Mở Xưởng Nhân Vật (9 lớp SVG)', icon: Sparkles, action: () => openStudioFor(activeActor.id) },
+      { id: 'tool-peek', group: t.palette.groups.tools, label: locale === 'en' ? 'Send Peeking Reminder' : 'Gửi lời nhắc ngó màn hình', icon: Sparkles, action: () => setComposerOpen(true) },
+      { id: 'tool-jar', group: t.palette.groups.tools, label: locale === 'en' ? 'Open Star Jar & Time Capsule' : 'Mở Hũ sao & Hộp thư tương lai', icon: Star, action: () => openStarJarTab('jar') },
+      { id: 'tool-sky', group: t.palette.groups.appearance, label: locale === 'en' ? 'Cycle Sky Mood preview' : 'Chuyển khung giờ Bầu trời', icon: CloudSun, action: cycleSkyPreview },
+      { id: 'tool-skel', group: t.palette.groups.tools, label: t.palette.toggleSkeleton, icon: LayoutDashboard, action: toggleSkeletonPreview },
+      { id: 'tool-lang', group: t.palette.groups.tools, label: t.palette.toggleLang, icon: Languages, action: toggleLocale },
     ];
 
     const paletteItems: CommandItem[] = PALETTES.map((p) => ({
@@ -148,7 +96,7 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
       action: () => setPalette(p.id),
     }));
 
-    return [...navItems, ...toolItems, ...spaceItems, ...paletteItems];
+    return [...navItems, ...toolItems, ...paletteItems];
   }, [
     activeActor.id,
     cycleSkyPreview,
@@ -156,15 +104,12 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
     openStarJarTab,
     openStudioFor,
     router,
-    setActiveSpaceId,
     setComposerOpen,
-    setFocusOpen,
+    setFocusViewMode,
     setPalette,
-    spaces,
     t,
     toggleLocale,
     toggleSkeletonPreview,
-    workspaceType,
   ]);
 
   const filtered = useMemo(() => {

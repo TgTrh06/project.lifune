@@ -6,11 +6,11 @@ import { ArrowLeft, MessageSquare, ShieldCheck, Sparkles, Zap } from 'lucide-rea
 import { WorkspaceHeader } from '@/components/layout/workspace-header';
 import { MartenMascot } from '@/components/marten/marten-mascot';
 import { useI18n } from '@/providers/i18n-provider';
-import { getSpaceDisplayName, useWorkspace } from '@/providers/workspace-provider';
+import { useCompanion } from '@/providers/companion-provider';
 
 export default function AiPage() {
   const { locale, t } = useI18n();
-  const { activeSpace } = useWorkspace();
+  const { authUser } = useCompanion();
 
   return (
     <div className="flex min-h-full flex-col">
@@ -33,7 +33,7 @@ export default function AiPage() {
             <div className="space-y-2">
               <div className="inline-flex items-center gap-1.5 rounded-full bg-white/80 px-2.5 py-0.5 text-[0.68rem] font-semibold text-slate-800">
                 <Sparkles className="h-3 w-3 text-emerald-700" />
-                {getSpaceDisplayName(activeSpace, locale)}
+                @{authUser.username}
               </div>
               <h2 className="m-0 text-xl font-bold tracking-tight">
                 {locale === 'en' ? 'Meet Marten, your calm AI companion' : 'Gặp Marten — trợ lý AI gọn gàng của Lifune'}

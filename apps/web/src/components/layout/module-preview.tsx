@@ -15,7 +15,6 @@ import {
 } from 'lucide-react';
 import { WorkspaceHeader } from '@/components/layout/workspace-header';
 import { useI18n } from '@/providers/i18n-provider';
-import { useWorkspace } from '@/providers/workspace-provider';
 
 export type PreviewModuleKey = 'tasks' | 'calendar' | 'habits' | 'nutrition' | 'finance';
 
@@ -47,13 +46,11 @@ export function ModulePreviewPage({
   highlightsEn: readonly string[];
 }) {
   const { locale, t } = useI18n();
-  const { workspaceType } = useWorkspace();
 
   const Icon = ICON_MAP[moduleKey];
   const title = locale === 'en' ? titleEn : titleVi;
   const description = locale === 'en' ? descriptionEn : descriptionVi;
   const highlights = locale === 'en' ? highlightsEn : highlightsVi;
-  const blockedInShared = moduleKey === 'nutrition' && workspaceType === 'SHARED';
 
   return (
     <div className="flex min-h-full flex-col">
@@ -84,12 +81,6 @@ export function ModulePreviewPage({
           <p className="m-0 max-w-2xl text-sm leading-relaxed text-muted-foreground">
             {description}
           </p>
-
-          {blockedInShared && (
-            <div className="rounded-xl border border-amber-400/40 bg-amber-50/70 px-3.5 py-2.5 text-xs text-amber-900 dark:bg-amber-950/30 dark:text-amber-200">
-              {t.workspace.nutritionNotice}
-            </div>
-          )}
 
           <ul className="m-0 grid list-none gap-2 p-0 sm:grid-cols-2">
             {highlights.map((h) => (

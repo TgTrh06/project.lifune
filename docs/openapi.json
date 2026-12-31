@@ -21,7 +21,8 @@
     { "name": "Nutrition", "description": "Personal-only nutrition targets, foods library & snapshotted meal logs" },
     { "name": "Finance", "description": "VND accounts, INCOME/EXPENSE/TRANSFER transactions & calendar-month budgets" },
     { "name": "AI Assistant", "description": "Marten Multi-Agent router, structured tools, tiered approvals & usage metering" },
-    { "name": "Companion", "description": "Duolingo-style SVG characters, peeking reminders/nudges, Star Jar & Time Capsules" },
+    { "name": "Friends", "description": "Friend connections (@username / 6-char code), requests, privacy & opt-in Free/Busy" },
+    { "name": "Companion", "description": "Duolingo-style SVG characters, peeking reminders/nudges, Star Jar, Time Capsules & Focus Rooms" },
     { "name": "Body & Notes", "description": "Body tracking (R2), Markdown notes (pgvector RAG) & Google Sheets/Tasks" },
     { "name": "Analytics", "description": "Cross-module summaries, reports & weekly AI reviews" }
   ],
@@ -464,6 +465,50 @@
         "x-phase": "Phase 6",
         "x-auth": "jwt+workspace",
         "responses": { "200": { "description": "Analytics dataset" } }
+      }
+    },
+    "/api/v1/friends": {
+      "get": {
+        "tags": ["Friends"],
+        "summary": "List accepted friends and presence status",
+        "description": "Returns friend avatars, online/focusing status, active Focus venue, and opt-in Free/Busy flag.",
+        "x-status": "coming_soon",
+        "x-phase": "Phase 1",
+        "x-auth": "jwt",
+        "responses": { "200": { "description": "Array of FriendProfile items" } }
+      }
+    },
+    "/api/v1/friends/requests": {
+      "post": {
+        "tags": ["Friends"],
+        "summary": "Send friend request by @username or 6-char friend code",
+        "description": "Creates a pending FriendRequest respecting the target user's privacy settings.",
+        "x-status": "coming_soon",
+        "x-phase": "Phase 1",
+        "x-auth": "jwt",
+        "responses": { "201": { "description": "Created FriendRequest" } }
+      }
+    },
+    "/api/v1/users/me/privacy": {
+      "patch": {
+        "tags": ["Friends"],
+        "summary": "Update Open Auth privacy settings",
+        "description": "Controls who can send friend requests, trigger peeking reminders, and view opt-in Free/Busy slots.",
+        "x-status": "coming_soon",
+        "x-phase": "Phase 1",
+        "x-auth": "jwt",
+        "responses": { "200": { "description": "Updated UserPrivacySettings" } }
+      }
+    },
+    "/api/v1/focus/sessions": {
+      "post": {
+        "tags": ["Companion"],
+        "summary": "Start or complete an immersive Focus Room session",
+        "description": "Logs Focus venue (coffee-shop | sunset-library | starry-window | pine-cabin), mode (solo | friends), and awards a Star Jar entry.",
+        "x-status": "coming_soon",
+        "x-phase": "Phase 2",
+        "x-auth": "jwt",
+        "responses": { "201": { "description": "Focus session recorded" } }
       }
     },
     "/api/v1/avatars/me": {

@@ -337,12 +337,110 @@ export const TimeCapsuleSchema = z.object({
 });
 export type TimeCapsule = z.infer<typeof TimeCapsuleSchema>;
 
-// --- Focus Buddy ---
+// --- Focus Venues & Buddy ---
+export const FocusVenueSchema = z.enum([
+  'coffee-shop',
+  'sunset-library',
+  'starry-window',
+  'pine-cabin',
+]);
+export type FocusVenue = z.infer<typeof FocusVenueSchema>;
+
 export const FocusActivitySchema = z.enum(['typing', 'reading', 'lofi', 'sketching']);
 export type FocusActivity = z.infer<typeof FocusActivitySchema>;
 
-export const FocusAmbienceSchema = z.enum(['off', 'rain', 'brown-noise']);
+export const FocusAmbienceSchema = z.enum([
+  'off',
+  'rain',
+  'cafe',
+  'library',
+  'brown-noise',
+  'forest',
+]);
 export type FocusAmbience = z.infer<typeof FocusAmbienceSchema>;
+
+export const FocusViewModeSchema = z.enum(['closed', 'pill', 'card', 'fullscreen']);
+export type FocusViewMode = z.infer<typeof FocusViewModeSchema>;
+
+export const FocusTaskItemSchema = z.object({
+  id: z.string().min(1),
+  title: z.string().min(1).max(120),
+  done: z.boolean(),
+});
+export type FocusTaskItem = z.infer<typeof FocusTaskItemSchema>;
+
+// --- Open Auth & Friends System ---
+export const DEFAULT_AVATAR_THIRD: AvatarConfig = {
+  faceShape: 'oval',
+  skinTone: 'warm-beige',
+  hairStyle: 'wavy-long',
+  hairColor: 'lavender',
+  eyeStyle: 'smiling',
+  mouthStyle: 'shy-curve',
+  cheekStyle: 'star-sticker',
+  glasses: 'cat-rose',
+  hat: 'star-hairpin',
+  outfit: 'hoodie',
+  outfitColor: 'sky',
+  shoulderPet: 'star-sprite',
+  backdropColor: 'lavender',
+};
+
+export const DEFAULT_AVATAR_FOURTH: AvatarConfig = {
+  faceShape: 'soft-square',
+  skinTone: 'honey',
+  hairStyle: 'side-part',
+  hairColor: 'midnight',
+  eyeStyle: 'round',
+  mouthStyle: 'grin',
+  cheekStyle: 'freckles',
+  glasses: 'square-ink',
+  hat: 'headphones',
+  outfit: 'striped-tee',
+  outfitColor: 'butter',
+  shoulderPet: 'sprout-frog',
+  backdropColor: 'sky',
+};
+
+export const FriendPresenceStatusSchema = z.enum(['online', 'focusing', 'idle', 'offline']);
+export type FriendPresenceStatus = z.infer<typeof FriendPresenceStatusSchema>;
+
+export const FriendRequestStatusSchema = z.enum(['PENDING', 'ACCEPTED', 'DECLINED']);
+export type FriendRequestStatus = z.infer<typeof FriendRequestStatusSchema>;
+
+export const UserPrivacySettingsSchema = z.object({
+  friendRequests: z.enum(['EVERYONE', 'CODE_ONLY', 'NOBODY']),
+  peekingReminders: z.enum(['FRIENDS_ONLY', 'FAVORITES_ONLY', 'NOBODY']),
+  shareFreeBusy: z.boolean(),
+});
+export type UserPrivacySettings = z.infer<typeof UserPrivacySettingsSchema>;
+
+export const FriendProfileSchema = z.object({
+  id: z.string().min(1),
+  username: z.string().min(2).max(24),
+  friendCode: z.string().min(4).max(12),
+  name: z.string().min(1).max(24),
+  tagline: z.string().max(60),
+  status: FriendPresenceStatusSchema,
+  focusVenue: FocusVenueSchema.optional(),
+  focusTask: z.string().max(60).optional(),
+  shareFreeBusy: z.boolean(),
+  favorite: z.boolean(),
+  avatar: AvatarConfigSchema,
+});
+export type FriendProfile = z.infer<typeof FriendProfileSchema>;
+
+export const FriendRequestSchema = z.object({
+  id: z.string().min(1),
+  direction: z.enum(['incoming', 'outgoing']),
+  username: z.string().min(2).max(24),
+  name: z.string().min(1).max(24),
+  note: z.string().max(120).optional(),
+  avatar: AvatarConfigSchema,
+  status: FriendRequestStatusSchema,
+  createdAt: z.string(),
+});
+export type FriendRequest = z.infer<typeof FriendRequestSchema>;
 
 // --- Constants ---
 export const DEFAULT_TIMEZONE = 'Asia/Ho_Chi_Minh';

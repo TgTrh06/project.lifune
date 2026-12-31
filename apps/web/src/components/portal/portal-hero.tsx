@@ -4,12 +4,12 @@ import React, { useRef, useState } from 'react';
 import Link from 'next/link';
 import {
   ArrowRight,
-  Braces,
   Flame,
-  Map as MapIcon,
+  LogIn,
   Palette,
   Salad,
   Sparkles,
+  UserPlus,
   Wallet,
 } from 'lucide-react';
 import { DEFAULT_AVATAR_COMPANION, DEFAULT_AVATAR_PRIMARY } from '@lifune/shared';
@@ -23,7 +23,7 @@ import { useI18n } from '@/providers/i18n-provider';
 
 export function PortalHero() {
   const { resolvedSky } = useTheme();
-  const { t } = useI18n();
+  const { locale, t } = useI18n();
   const [themeOpen, setThemeOpen] = useState(false);
   const themeBtnRef = useRef<HTMLButtonElement>(null);
 
@@ -37,6 +37,13 @@ export function PortalHero() {
         </Link>
 
         <div className="flex items-center gap-2">
+          <Link
+            href="/login"
+            className="btn-soft hidden h-9 items-center gap-1.5 rounded-full border border-border bg-card/90 px-3.5 text-xs font-medium text-foreground hover:border-primary/40 sm:inline-flex"
+          >
+            <LogIn className="h-3.5 w-3.5 text-primary" />
+            {locale === 'en' ? 'Sign in' : 'Đăng nhập'}
+          </Link>
           <button
             ref={themeBtnRef}
             type="button"
@@ -60,7 +67,7 @@ export function PortalHero() {
       </header>
 
       {/* Main Hero */}
-      <main className="relative z-10 mx-auto flex w-full max-w-6xl flex-1 flex-col items-center justify-center px-4 py-10 text-center sm:px-6 lg:py-16">
+      <main className="page-enter relative z-10 mx-auto flex w-full max-w-6xl flex-1 flex-col items-center justify-center px-4 py-10 text-center sm:px-6 lg:py-14">
         <div className="inline-flex items-center gap-2 rounded-full border border-primary/25 bg-accent/80 px-3.5 py-1 text-xs font-semibold text-primary">
           <Sparkles className="h-3.5 w-3.5" />
           <span>{t.portal.badge}</span>
@@ -74,38 +81,38 @@ export function PortalHero() {
           {t.portal.subtitle}
         </p>
 
+        {/* 3 Clear Open-Auth CTAs */}
         <div className="mt-7 flex flex-wrap items-center justify-center gap-2.5">
           <Link
-            href="/dashboard"
+            href="/register"
             className="btn-soft inline-flex h-11 items-center gap-2 rounded-full bg-primary px-6 text-sm font-semibold text-primary-foreground shadow-sm hover:bg-primary-hover"
           >
-            {t.portal.ctaPrimary}
+            <UserPlus className="h-4 w-4" />
+            {locale === 'en' ? 'Create account' : 'Tạo tài khoản'}
+          </Link>
+          <Link
+            href="/login"
+            className="btn-soft inline-flex h-11 items-center gap-2 rounded-full border border-border bg-card px-5 text-sm font-medium text-foreground hover:border-primary/40"
+          >
+            <LogIn className="h-4 w-4 text-primary" />
+            {locale === 'en' ? 'Sign in' : 'Đăng nhập'}
+          </Link>
+          <Link
+            href="/dashboard"
+            className="btn-soft inline-flex h-11 items-center gap-2 rounded-full border border-primary/30 bg-accent/80 px-5 text-sm font-semibold text-primary hover:bg-accent"
+          >
+            {locale === 'en' ? 'Try demo now' : 'Vào dùng thử ngay'}
             <ArrowRight className="h-4 w-4" />
-          </Link>
-          <Link
-            href="/roadmap"
-            className="btn-soft inline-flex h-11 items-center gap-2 rounded-full border border-border bg-card px-5 text-sm font-medium text-foreground hover:border-primary/40"
-          >
-            <MapIcon className="h-4 w-4 text-primary" />
-            {t.portal.ctaRoadmap}
-          </Link>
-          <Link
-            href="/api-docs"
-            className="btn-soft inline-flex h-11 items-center gap-2 rounded-full border border-border bg-card px-5 text-sm font-medium text-foreground hover:border-primary/40"
-          >
-            <Braces className="h-4 w-4 text-primary" />
-            {t.portal.ctaApi}
           </Link>
         </div>
 
-        {/* Floating Product Preview Stage with Sky Mood & Peeking Character */}
-        <section className="relative mt-12 w-full max-w-5xl">
+        {/* Floating Product Preview Stage with Sky Mood & Peeking Characters */}
+        <section className="relative mt-11 w-full max-w-5xl">
           <div className="sky-window-surface relative overflow-hidden rounded-3xl border border-border p-5 text-left shadow-xl sm:p-7">
             <DreamySkyBackdrop sky={resolvedSky} />
 
             <div className="relative z-10 grid grid-cols-1 gap-3.5 md:grid-cols-2 lg:grid-cols-4">
-              {/* Finance */}
-              <div className="rounded-2xl border border-black/10 bg-white/88 p-4 text-slate-900 shadow-sm">
+              <div className="rounded-2xl border border-black/10 bg-white/90 p-4 text-slate-900 shadow-sm">
                 <div className="flex items-center justify-between">
                   <Wallet className="h-4 w-4 text-rose-600" />
                   <span className="rounded-full bg-rose-100 px-2 py-0.5 text-[0.6rem] font-semibold text-rose-700">
@@ -121,8 +128,7 @@ export function PortalHero() {
                 </div>
               </div>
 
-              {/* Nutrition */}
-              <div className="rounded-2xl border border-black/10 bg-white/88 p-4 text-slate-900 shadow-sm">
+              <div className="rounded-2xl border border-black/10 bg-white/90 p-4 text-slate-900 shadow-sm">
                 <div className="flex items-center justify-between">
                   <Salad className="h-4 w-4 text-emerald-700" />
                   <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[0.6rem] font-semibold text-emerald-800">
@@ -138,8 +144,7 @@ export function PortalHero() {
                 </div>
               </div>
 
-              {/* Habits */}
-              <div className="rounded-2xl border border-black/10 bg-white/88 p-4 text-slate-900 shadow-sm">
+              <div className="rounded-2xl border border-black/10 bg-white/90 p-4 text-slate-900 shadow-sm">
                 <div className="flex items-center justify-between">
                   <Flame className="h-4 w-4 text-amber-600" />
                   <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[0.6rem] font-semibold text-amber-800">
@@ -164,7 +169,6 @@ export function PortalHero() {
                 </div>
               </div>
 
-              {/* Marten Confirm Card */}
               <div className="rounded-2xl border border-black/10 bg-white/92 p-4 text-slate-900 shadow-sm">
                 <div className="flex items-center justify-between gap-2">
                   <MartenMascot size="xs" pose="waving" />
@@ -179,25 +183,14 @@ export function PortalHero() {
               </div>
             </div>
 
-            {/* Playful peeking avatar pair inside hero showcase */}
-            <div className="relative z-10 mt-5 flex items-center justify-center gap-4">
-              <div className="char-bob flex items-center gap-2 rounded-full border border-black/10 bg-white/85 px-3 py-1.5 text-xs font-medium text-slate-800 shadow-sm">
-                <CharacterAvatar
-                  config={DEFAULT_AVATAR_PRIMARY}
-                  expression="happy"
-                  size={34}
-                  showBackdrop
-                />
-                <span>Duolingo-style 9-layer SVG Avatars</span>
+            <div className="relative z-10 mt-5 flex flex-wrap items-center justify-center gap-3">
+              <div className="char-bob flex items-center gap-2 rounded-full border border-black/10 bg-white/88 px-3 py-1.5 text-xs font-medium text-slate-800 shadow-sm">
+                <CharacterAvatar config={DEFAULT_AVATAR_PRIMARY} expression="happy" size={32} showBackdrop />
+                <span>{locale === 'en' ? '9-layer SVG Characters' : 'Nhân vật 9 lớp SVG'}</span>
               </div>
-              <div className="hidden items-center gap-2 rounded-full border border-black/10 bg-white/85 px-3 py-1.5 text-xs font-medium text-slate-800 shadow-sm sm:flex">
-                <CharacterAvatar
-                  config={DEFAULT_AVATAR_COMPANION}
-                  expression="mischievous"
-                  size={34}
-                  showBackdrop
-                />
-                <span>Peeking Reminders · Star Jar · Focus Buddy</span>
+              <div className="flex items-center gap-2 rounded-full border border-black/10 bg-white/88 px-3 py-1.5 text-xs font-medium text-slate-800 shadow-sm">
+                <CharacterAvatar config={DEFAULT_AVATAR_COMPANION} expression="mischievous" size={32} showBackdrop />
+                <span>{locale === 'en' ? 'Friends · Focus Venues · Star Jar' : 'Bạn bè · 4 Phòng Focus · Hũ sao'}</span>
               </div>
             </div>
           </div>

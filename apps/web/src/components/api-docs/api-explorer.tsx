@@ -28,7 +28,8 @@ import type {
 } from '@lifune/shared';
 import { WorkspaceHeader } from '@/components/layout/workspace-header';
 import { MotionIcon } from '@/components/ui/motion-icon';
-import { SimpleFilterBar, SimpleSegmented } from '@/components/ui/simple-controls';
+import { SimpleFilterBar } from '@/components/ui/simple-controls';
+import { SlidingTabs } from '@/components/ui/sliding-tabs';
 import { ApiResponseSkeleton, PixelSkeleton } from '@/components/ui/pixel-skeleton';
 import { BOUNCY_SPRING, SQUISH_TAP } from '@/components/ui/motion-tokens';
 import { useI18n } from '@/providers/i18n-provider';
@@ -358,27 +359,10 @@ export function ApiExplorer({ spec }: { spec: OpenApiDocument }) {
   const renderNavigatorList = (scope: 'desktop' | 'mobile', onPick?: () => void) => (
     <div className="flex flex-col h-full">
       {/* 2-Tab Split: Active (Live) vs Planned */}
-      <SimpleSegmented
-        options={[
-          {
-            id: 'live' as const,
-            label: (
-              <>
-                <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
-                <span>{t.apiDocs.tabLive}</span>
-                <span className="font-mono opacity-80">({liveEndpoints.length})</span>
-              </>
-            ),
-          },
-          {
-            id: 'planned' as const,
-            label: (
-              <>
-                <span>{t.apiDocs.tabPlanned}</span>
-                <span className="font-mono opacity-80">({plannedEndpoints.length})</span>
-              </>
-            ),
-          },
+      <SlidingTabs
+        items={[
+          { value: 'live' as const, label: t.apiDocs.tabLive, count: liveEndpoints.length },
+          { value: 'planned' as const, label: t.apiDocs.tabPlanned, count: plannedEndpoints.length },
         ]}
         value={listTab}
         onChange={(next) => {
@@ -488,10 +472,10 @@ export function ApiExplorer({ spec }: { spec: OpenApiDocument }) {
           <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
             {title}
           </h3>
-          <SimpleSegmented
-            options={[
-              { id: 'table' as const, label: t.apiDocs.viewTable },
-              { id: 'json' as const, label: t.apiDocs.viewJson },
+          <SlidingTabs
+            items={[
+              { value: 'table' as const, label: t.apiDocs.viewTable },
+              { value: 'json' as const, label: t.apiDocs.viewJson },
             ]}
             value={schemaView}
             onChange={(next) => setSchemaView(next)}
@@ -626,10 +610,10 @@ export function ApiExplorer({ spec }: { spec: OpenApiDocument }) {
           <MotionIcon icon={ChevronDown} effect="nudge-down" className="text-base shrink-0 text-muted-foreground" />
         </motion.button>
 
-        <SimpleSegmented
-          options={[
-            { id: 'doc' as const, label: t.apiDocs.mobileDocTab },
-            { id: 'try' as const, label: t.apiDocs.mobileTryTab },
+        <SlidingTabs
+          items={[
+            { value: 'doc' as const, label: t.apiDocs.mobileDocTab },
+            { value: 'try' as const, label: t.apiDocs.mobileTryTab },
           ]}
           value={mobilePane}
           onChange={(next) => setMobilePane(next)}
