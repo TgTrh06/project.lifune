@@ -226,7 +226,22 @@
       "commit": "7438c88 (#3)",
       "note": "pg-boss v10.4.2 + @nestjs/schedule healthy; /health/ready xác nhận DB & queue up"
     },
-    { "id": "P0-07", "phase": "Phase 0", "group": "MVP v1", "moduleKey": "infra", "title": "Next.js 15 Lifune Aquatic Bouncy UI (5 bảng màu nước lagoon/kelp/coral/tide/reef × 3 modes, zoom 90%/100%/110% 100% rem, Be Vietnam Pro local), Rái cá Otti SVG vector tròn mềm, SVG Gooey Metaball Filter & Streak Chain, SquishyPill, RollingNumber, Organic Shimmer Skeleton, Multi-Space Switcher, Mobile iPhone 12+ & /api-docs 3 cột", "priority": "P0", "difficulty": "medium", "status": "Done", "pct": 1.0, "dod": "Cỡ gốc responsive 16.5/18px + zoom 90/100/110% (100% rem), đại tu 100% Soft Organic Aquatic Bouncy (rounded-3xl/2xl/xl/full), Rái cá Otti chạm nhún thả bong bóng, họa tiết rong biển/nước, SVG Gooey Filter Bar + Rolling Number + Gooey Streak Chain + Organic Liquid Shimmer", "startDate": "2026-12-24", "endDate": "2026-12-25", "commit": "e23174d (#4), 2d4281b (#5), ba712b5 (#6), 332858b (#8), 27a2036 (#9)", "note": "Đã nâng kích cỡ gốc & zoom 90/100/110% (#8), đại tu Soft Organic Aquatic Bouncy + Trợ lý Rái cá Otti + SVG Gooey Metaball Filter (#9), và tối ưu hiệu năng API dual-stack IPv6 + Turbopack + UI 60fps (fix/api-and-ui-latency)" },
+    {
+      "id": "P0-07",
+      "phase": "Phase 0",
+      "group": "MVP v1",
+      "moduleKey": "infra",
+      "title": "Next.js 15 Lifune Dreamy Minimalist UI (5 bảng màu pastel pine/coastal/cedar/slate/berry × 3 modes, 4 Sky Moods, zoom 90%/100%/110% rem, Be Vietnam Pro local), Xưởng Nhân Vật 9 lớp SVG kiểu Duolingo, Peeking Reminder & Playful Nudge thay chuông thông báo, Living Reactions, Hũ sao & Time Capsule, Focus Buddy (Web Audio), Marten AI vector, Staircase Skeleton, Mobile iPhone 12+ & /api-docs 3 cột",
+      "priority": "P0",
+      "difficulty": "medium",
+      "status": "Done",
+      "pct": 1.0,
+      "dod": "Đổi màu tức thì không khựng (bỏ startViewTransition), 4 khung bầu trời theo giờ, nhân vật 9 lớp SVG + 6 biểu cảm động, nhân vật ngó mép màn hình (Desktop mép phải / Mobile trên Bottom Tab Bar) kèm âm thanh Web Audio nhẹ, Hũ sao + Bưu thiếp tuần + Time Capsule, Focus Buddy nổi (15/25/45p), Marten AI vector & 100% icon lucide-react",
+      "startDate": "2026-12-24",
+      "endDate": "2026-12-31",
+      "commit": "e23174d (#4), 2d4281b (#5), ba712b5 (#6), 332858b (#8), aa6cec3",
+      "note": "Đã quay về dạng app Dreamy Minimalist sạch đẹp (xóa nhánh 2D/3D và Blender), tích hợp Xưởng Nhân Vật 9 lớp SVG kiểu Duolingo, Peeking Reminder/Nudge thay chuông thông báo, Living Reactions, Hũ sao & Time Capsule, Focus Buddy và Marten AI; tối ưu tốc độ API dual-stack IPv6 + Turbopack."
+    },
     {
       "id": "P0-08",
       "phase": "Phase 0",
