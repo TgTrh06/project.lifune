@@ -3,11 +3,12 @@ import './globals.css';
 import { ThemeProvider } from '@/providers/theme-provider';
 import { I18nProvider } from '@/providers/i18n-provider';
 import { WorkspaceProvider } from '@/providers/workspace-provider';
+import { RoomProvider } from '@/providers/room-provider';
 import { ShellGate } from '@/components/layout/shell-gate';
 
 export const metadata: Metadata = {
-  title: 'Lifune — Chỉnh nhịp sống mỗi ngày',
-  description: 'Life + Tune: personal & shared life management with Otti Multi-Agent AI.',
+  title: 'Lifune — Phòng 3D Quản Lý Cuộc Sống',
+  description: 'Life + Tune: Stylized 3D Cozy Clay Room Diorama with Chibi avatars & Tuni AI.',
   appleWebApp: {
     capable: true,
     statusBarStyle: 'default',
@@ -19,17 +20,24 @@ export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
   viewportFit: 'cover',
-  themeColor: '#f7fbfc',
+  themeColor: '#171f33',
 };
 
 const antiFoucScript = `
 (function(){
   try {
-    var pref = localStorage.getItem('lifune.theme') || 'system';
-    var rawPal = localStorage.getItem('lifune.palette') || 'lagoon';
-    var palMap = { coastal: 'lagoon', pine: 'kelp', cedar: 'coral', slate: 'tide', berry: 'reef' };
+    var pref = localStorage.getItem('lifune.theme') || 'dark';
+    var rawPal = localStorage.getItem('lifune.palette') || 'cozy-gaming';
+    var palMap = {
+      lagoon: 'cozy-gaming', coastal: 'cozy-gaming',
+      kelp: 'matcha-study', pine: 'matcha-study',
+      coral: 'peach-loft', cedar: 'peach-loft',
+      tide: 'midnight-neon', slate: 'midnight-neon',
+      reef: 'pastel-studio', berry: 'pastel-studio'
+    };
     var pal = palMap[rawPal] || rawPal;
-    if (pal !== 'lagoon' && pal !== 'kelp' && pal !== 'coral' && pal !== 'tide' && pal !== 'reef') pal = 'lagoon';
+    var valid = { 'cozy-gaming': 1, 'matcha-study': 1, 'peach-loft': 1, 'midnight-neon': 1, 'pastel-studio': 1 };
+    if (!valid[pal]) pal = 'cozy-gaming';
     var z = localStorage.getItem('lifune.zoom') || '100';
     var normalizedZoom = (z === '90' || z === '75') ? '90' : (z === '110' || z === '125') ? '110' : '100';
     var sysDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
@@ -46,7 +54,7 @@ const antiFoucScript = `
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="vi" data-theme="light" data-palette="lagoon" data-zoom="100" suppressHydrationWarning>
+    <html lang="vi" data-theme="dark" data-palette="cozy-gaming" data-zoom="100" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: antiFoucScript }} />
       </head>
@@ -54,7 +62,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <ThemeProvider>
           <I18nProvider>
             <WorkspaceProvider>
-              <ShellGate>{children}</ShellGate>
+              <RoomProvider>
+                <ShellGate>{children}</ShellGate>
+              </RoomProvider>
             </WorkspaceProvider>
           </I18nProvider>
         </ThemeProvider>

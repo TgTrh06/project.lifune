@@ -389,7 +389,6 @@ export function ApiExplorer({ spec }: { spec: OpenApiDocument }) {
           if (next === 'live' && liveEndpoints[0]) setSelectedId(liveEndpoints[0].id);
           if (next === 'planned' && plannedEndpoints[0]) setSelectedId(plannedEndpoints[0].id);
         }}
-        layoutId={`api-list-tab-${scope}`}
         ariaLabel="Endpoint status"
         size="sm"
         className="w-full mb-2.5"
@@ -498,7 +497,6 @@ export function ApiExplorer({ spec }: { spec: OpenApiDocument }) {
             ]}
             value={schemaView}
             onChange={(next) => setSchemaView(next)}
-            layoutId={`schema-view-${title}`}
             ariaLabel={title}
             size="sm"
           />
@@ -637,7 +635,6 @@ export function ApiExplorer({ spec }: { spec: OpenApiDocument }) {
           ]}
           value={mobilePane}
           onChange={(next) => setMobilePane(next)}
-          layoutId="api-mobile-pane"
           ariaLabel="API view mode"
           className="w-full"
         />

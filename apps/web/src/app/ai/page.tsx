@@ -1,14 +1,10 @@
 'use client';
 
 import Link from 'next/link';
-import { motion } from 'motion/react';
-import { ArrowRight, ShieldCheck, Sparkles, Cpu, Layers } from 'lucide-react';
+import { ArrowRight, ShieldCheck, Sparkles, Cpu, Layers, Box } from 'lucide-react';
 import { WorkspaceHeader } from '@/components/layout/workspace-header';
-import { OttiLagoonCluster } from '@/components/aquatic/aquatic-accents';
-import { OttiMascot } from '@/components/otti/otti-mascot';
+import { TuniAvatarBadge } from '@/components/brand/tuni-badge';
 import { MotionIcon } from '@/components/ui/motion-icon';
-import { SquishyPill } from '@/components/ui/squishy-pill';
-import { BOUNCY_SPRING } from '@/components/ui/motion-tokens';
 import { useI18n } from '@/providers/i18n-provider';
 
 export default function AiAssistantPage() {
@@ -32,82 +28,68 @@ export default function AiAssistantPage() {
   return (
     <div className="flex flex-1 flex-col">
       <WorkspaceHeader
-        icon={<OttiMascot size="xs" pose="idle" interactive={false} />}
-        title="Otti"
+        icon={<TuniAvatarBadge size="xs" />}
+        title="Tuni AI"
         badge={
           <span className="inline-flex items-center gap-1 rounded-full border border-primary/30 bg-primary/10 px-2.5 py-0.5 font-mono text-[0.6875rem] font-semibold text-primary">
-            Phase 3
+            v0.3 · Phase 3
           </span>
         }
       />
 
       <div className="flex-1 p-4 sm:p-6">
         <div className="max-w-3xl space-y-4">
-          {/* Otti Lagoon Sanctuary Intro Card */}
-          <div className="aquatic-mist relative rounded-2xl border border-border bg-card p-6 flex flex-col sm:flex-row items-center gap-6">
-            <div className="flex flex-col items-center shrink-0">
-              <OttiMascot size="lg" pose="happy" label="Otti AI Assistant" />
-              <OttiLagoonCluster className="-mt-2" />
-            </div>
-
+          <div className="clay-card p-6 flex flex-col sm:flex-row items-center gap-6">
+            <TuniAvatarBadge size="md" className="h-20 w-20" />
             <div className="space-y-2 text-center sm:text-left">
               <div className="inline-flex items-center rounded-full border border-chestnut/30 bg-chestnut/10 px-2.5 py-0.5 text-[0.6875rem] font-bold uppercase tracking-wider text-chestnut">
-                Lifune Assistant · Phase 3
+                Mini Retro Robot · Lifune AI
               </div>
               <h2 className="text-xl font-bold tracking-tight">
-                {isEn ? 'Meet Otti — your calm aquatic companion' : 'Xin chào, mình là Otti'}
+                {isEn ? 'Meet Tuni — your 3D room AI buddy' : 'Xin chào, mình là Tuni'}
               </h2>
               <p className="text-sm leading-relaxed text-muted-foreground">
                 {isEn
-                  ? 'Otti connects safely to Tasks, Calendar, Habits, Nutrition, and VND Finance through Zod-validated domain services — never touching the database directly. Tap Otti to say hi!'
-                  : 'Otti kết nối an toàn với Công việc, Lịch trình, Thói quen, Dinh dưỡng và Tài chính VND qua các NestJS Domain Services có kiểm tra quyền — tuyệt đối không truy cập DB trực tiếp. Thử chạm vào Otti nhé!'}
+                  ? 'Tuni lives right on the desk inside your 3D Cozy Clay room and connects safely to Tasks, Calendar, Habits, Nutrition, and VND Finance through Zod-validated domain services.'
+                  : 'Tuni sống ngay trên bàn góc phòng 3D của bạn, kết nối an toàn với Công việc, Lịch trình, Thói quen, Dinh dưỡng và Tài chính VND qua các NestJS Domain Services có kiểm tra quyền.'}
               </p>
             </div>
           </div>
 
-          {/* 4 Bouncy Capability Cards */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             {features.map((feat) => (
-              <motion.div
-                key={feat.title}
-                whileHover={{ y: -3 }}
-                transition={BOUNCY_SPRING}
-                className="rounded-2xl border border-border bg-card p-4 space-y-1.5 transition-colors hover:border-primary/40"
-              >
+              <div key={feat.title} className="clay-card p-4 space-y-1.5">
                 <div className="flex items-center gap-2 text-sm font-semibold">
-                  <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-primary/10 text-primary shrink-0">
+                  <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-primary/12 text-primary shrink-0">
                     <MotionIcon icon={feat.icon} effect={feat.effect} className="text-base" />
                   </span>
                   <span>{feat.title}</span>
                 </div>
                 <p className="text-xs leading-relaxed text-muted-foreground">{feat.desc}</p>
-              </motion.div>
+              </div>
             ))}
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5 pt-1">
-            <SquishyPill strength={3.5}>
-              <Link
-                href="/roadmap"
-                className="inline-flex h-10 items-center gap-1.5 rounded-full bg-primary px-5 text-xs font-semibold text-primary-foreground hover:bg-primary-hover transition-colors"
-              >
-                <span>{t.preview.viewRoadmap}</span>
-                <MotionIcon icon={ArrowRight} effect="nudge-right" className="text-sm" />
-              </Link>
-            </SquishyPill>
-            <SquishyPill strength={3}>
-              <Link
-                href="/api-docs"
-                className="inline-flex h-10 items-center gap-1.5 rounded-full border border-border bg-background px-5 text-xs font-semibold text-foreground hover:bg-muted/70 transition-colors"
-              >
-                {t.preview.viewApi}
-              </Link>
-            </SquishyPill>
             <Link
-              href="/dashboard"
+              href="/dashboard?panel=ai"
+              className="inline-flex h-10 items-center gap-1.5 rounded-full bg-primary px-5 text-xs font-semibold text-primary-foreground hover:bg-primary-hover transition-colors"
+            >
+              <Box className="h-4 w-4" />
+              <span>{t.preview.openInRoom}</span>
+              <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+            <Link
+              href="/roadmap"
+              className="inline-flex h-10 items-center gap-1.5 rounded-full border border-border bg-background px-5 text-xs font-semibold text-foreground hover:bg-muted/70 transition-colors"
+            >
+              {t.preview.viewRoadmap}
+            </Link>
+            <Link
+              href="/api-docs"
               className="inline-flex h-10 items-center rounded-full px-3 text-xs font-medium text-muted-foreground hover:text-foreground"
             >
-              {t.preview.backDashboard}
+              {t.preview.viewApi}
             </Link>
           </div>
         </div>

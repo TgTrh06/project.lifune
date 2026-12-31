@@ -156,7 +156,7 @@ export function RoadmapView({ data }: { data: RoadmapData }) {
       />
 
       <div className="flex-1 p-4 sm:p-6 space-y-4">
-        {/* Soft Aquatic KPI Strip with Rolling Numbers */}
+        {/* Soft Cozy Clay KPI Strip with Rolling Numbers */}
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
           {[
             { label: t.roadmap.kpi.total, num: stats.total },
@@ -188,7 +188,6 @@ export function RoadmapView({ data }: { data: RoadmapData }) {
             options={tabOptions}
             value={tab}
             onChange={(next) => setTab(next)}
-            layoutId="roadmap-main-tabs"
             ariaLabel={t.roadmap.title}
           />
         </div>

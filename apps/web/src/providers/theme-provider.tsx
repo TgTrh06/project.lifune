@@ -1,7 +1,6 @@
 'use client';
 
 import React, { createContext, useContext, useEffect, useState } from 'react';
-import { MotionConfig } from 'motion/react';
 import type { ThemeMode, ThemePalette, UiZoom } from '@lifune/shared';
 
 export interface PaletteOption {
@@ -16,49 +15,49 @@ export interface PaletteOption {
 
 export const PALETTES: readonly PaletteOption[] = [
   {
-    id: 'lagoon',
-    name: 'Coastal Lagoon',
-    taglineVi: 'Xanh ngọc hồ biển trong lành',
-    taglineEn: 'Clear turquoise lagoon water',
-    outerSwatch: '#113c47',
-    accentLight: '#0d6a7e',
-    accentDark: '#38bdf8',
-  },
-  {
-    id: 'kelp',
-    name: 'Kelp Cove',
-    taglineVi: 'Xanh rong biển dịu mắt',
-    taglineEn: 'Calm sea-kelp green',
-    outerSwatch: '#173c2c',
-    accentLight: '#1a6b48',
-    accentDark: '#34d399',
-  },
-  {
-    id: 'coral',
-    name: 'Warm Coral',
-    taglineVi: 'San hô nắng ấm áp',
-    taglineEn: 'Sunlit warm reef coral',
-    outerSwatch: '#472719',
-    accentLight: '#b94a17',
-    accentDark: '#fb923c',
-  },
-  {
-    id: 'tide',
-    name: 'Deep Tide',
-    taglineVi: 'Xanh biển sâu chính xác',
-    taglineEn: 'Crisp deep ocean indigo',
+    id: 'cozy-gaming',
+    name: 'Cozy Gaming',
+    taglineVi: 'Phòng gỗ ấm & viền xanh studio',
+    taglineEn: 'Warm wood & studio navy cornice',
     outerSwatch: '#1f2b48',
-    accentLight: '#3252d6',
-    accentDark: '#818cf8',
+    accentLight: '#3b5998',
+    accentDark: '#7ca7f5',
   },
   {
-    id: 'reef',
-    name: 'Dusk Reef',
-    taglineVi: 'Tím hải quỳ chiều tĩnh lặng',
-    taglineEn: 'Quiet dusk anemone plum',
-    outerSwatch: '#3d1f36',
-    accentLight: '#9c2969',
-    accentDark: '#f472b6',
+    id: 'matcha-study',
+    name: 'Matcha Study',
+    taglineVi: 'Góc học tập xanh trà dịu mắt',
+    taglineEn: 'Calm sage & warm cream study',
+    outerSwatch: '#274231',
+    accentLight: '#3f7650',
+    accentDark: '#78c88c',
+  },
+  {
+    id: 'peach-loft',
+    name: 'Peach Loft',
+    taglineVi: 'Gác mái cam đào nắng ấm',
+    taglineEn: 'Sunlit apricot & terracotta loft',
+    outerSwatch: '#4c2c24',
+    accentLight: '#c0583b',
+    accentDark: '#f49b76',
+  },
+  {
+    id: 'midnight-neon',
+    name: 'Midnight Neon',
+    taglineVi: 'Studio tím đêm ánh đèn LED',
+    taglineEn: 'Deep indigo LED creator room',
+    outerSwatch: '#1d2045',
+    accentLight: '#4c4fd6',
+    accentDark: '#8e96ff',
+  },
+  {
+    id: 'pastel-studio',
+    name: 'Pastel Studio',
+    taglineVi: 'Xưởng đất sét tím phấn & bạc hà',
+    taglineEn: 'Soft lilac & mint clay studio',
+    outerSwatch: '#3b284d',
+    accentLight: '#86499e',
+    accentDark: '#cf96eb',
   },
 ];
 
@@ -69,24 +68,31 @@ const PALETTE_KEY = 'lifune.palette';
 const ZOOM_KEY = 'lifune.zoom';
 
 const LEGACY_PALETTE_MAP: Record<string, ThemePalette> = {
-  coastal: 'lagoon',
-  pine: 'kelp',
-  cedar: 'coral',
-  slate: 'tide',
-  berry: 'reef',
+  lagoon: 'cozy-gaming',
+  coastal: 'cozy-gaming',
+  kelp: 'matcha-study',
+  pine: 'matcha-study',
+  coral: 'peach-loft',
+  cedar: 'peach-loft',
+  tide: 'midnight-neon',
+  slate: 'midnight-neon',
+  reef: 'pastel-studio',
+  berry: 'pastel-studio',
 };
+
+const VALID_PALETTES = new Set<string>(PALETTES.map((p) => p.id));
 
 const validTheme = (val: unknown): ThemeMode =>
   val === 'light' || val === 'dark' ? val : 'system';
 
 const validPalette = (val: unknown): ThemePalette => {
-  if (val === 'lagoon' || val === 'kelp' || val === 'coral' || val === 'tide' || val === 'reef') {
-    return val;
+  if (typeof val === 'string' && VALID_PALETTES.has(val)) {
+    return val as ThemePalette;
   }
   if (typeof val === 'string' && val in LEGACY_PALETTE_MAP) {
     return LEGACY_PALETTE_MAP[val];
   }
-  return 'lagoon';
+  return 'cozy-gaming';
 };
 
 const validZoom = (val: unknown): UiZoom => {
@@ -103,68 +109,6 @@ const getSystemDark = (): boolean => {
     return false;
   }
 };
-
-export function runThemeTransition(
-  originEl: HTMLElement | null | undefined,
-  mutate: () => void,
-): void {
-  if (typeof document === 'undefined' || typeof window === 'undefined') {
-    mutate();
-    return;
-  }
-
-  const reducedMotion =
-    typeof window.matchMedia === 'function' &&
-    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const doc = document as Document & {
-    startViewTransition?: (cb: () => void) => { ready: Promise<void> };
-  };
-
-  if (reducedMotion || typeof doc.startViewTransition !== 'function') {
-    mutate();
-    return;
-  }
-
-  const rect = originEl?.getBoundingClientRect();
-  const hasRect = Boolean(rect && rect.width > 0 && rect.height > 0);
-  const x = hasRect ? rect!.left + rect!.width / 2 : window.innerWidth - 40;
-  const y = hasRect ? rect!.top + rect!.height / 2 : 36;
-  const endRadius = Math.hypot(
-    Math.max(x, window.innerWidth - x),
-    Math.max(y, window.innerHeight - y),
-  );
-
-  let mutated = false;
-  const runMutate = () => {
-    if (!mutated) {
-      mutated = true;
-      mutate();
-    }
-  };
-
-  try {
-    const transition = doc.startViewTransition(runMutate);
-    transition.ready
-      .then(() => {
-        document.documentElement.animate(
-          {
-            clipPath: [
-              `circle(0px at ${x}px ${y}px)`,
-              `circle(${endRadius}px at ${x}px ${y}px)`,
-            ],
-          },
-          {
-            duration: 220,
-            easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
-            pseudoElement: '::view-transition-new(root)',
-          },
-        );
-      })
-      .catch(() => {});
-  } catch {
-    runMutate();
-  }
-}
 
 interface ThemeContextValue {
   mode: ThemeMode;
@@ -185,9 +129,9 @@ interface ThemeContextValue {
 const ThemeContext = createContext<ThemeContextValue | null>(null);
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  const [mode, setModeState] = useState<ThemeMode>('system');
-  const [resolvedMode, setResolvedMode] = useState<'light' | 'dark'>('light');
-  const [palette, setPaletteState] = useState<ThemePalette>('lagoon');
+  const [mode, setModeState] = useState<ThemeMode>('dark');
+  const [resolvedMode, setResolvedMode] = useState<'light' | 'dark'>('dark');
+  const [palette, setPaletteState] = useState<ThemePalette>('cozy-gaming');
   const [zoom, setZoomState] = useState<UiZoom>(100);
   const [skeletonPreview, setSkeletonPreview] = useState(false);
 
@@ -203,17 +147,18 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
       root.style.colorScheme = resolved;
       const meta = document.querySelector('meta[name="theme-color"]');
       if (meta) {
-        meta.setAttribute('content', resolved === 'dark' ? '#0a1216' : '#f7fbfc');
+        meta.setAttribute('content', resolved === 'dark' ? '#171f33' : '#f9f5f0');
       }
     }
   };
 
   useEffect(() => {
-    let savedMode: ThemeMode = 'system';
-    let savedPalette: ThemePalette = 'lagoon';
+    let savedMode: ThemeMode = 'dark';
+    let savedPalette: ThemePalette = 'cozy-gaming';
     let savedZoom: UiZoom = 100;
     try {
-      savedMode = validTheme(localStorage.getItem(THEME_KEY));
+      const rawTheme = localStorage.getItem(THEME_KEY);
+      savedMode = rawTheme ? validTheme(rawTheme) : 'dark';
       const rawPalette = localStorage.getItem(PALETTE_KEY);
       savedPalette = validPalette(rawPalette);
       if (rawPalette && rawPalette !== savedPalette) {
@@ -235,7 +180,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     const mq = window.matchMedia('(prefers-color-scheme: dark)');
     const onSystemChange = () => {
       try {
-        const current = validTheme(localStorage.getItem(THEME_KEY));
+        const current = validTheme(localStorage.getItem(THEME_KEY) ?? 'dark');
         const currentPalette = validPalette(localStorage.getItem(PALETTE_KEY));
         const currentZoom = validZoom(localStorage.getItem(ZOOM_KEY));
         if (current === 'system') applyToDom(current, currentPalette, currentZoom);
@@ -247,30 +192,27 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     return () => mq.removeEventListener('change', onSystemChange);
   }, []);
 
-  const setMode = (nextMode: ThemeMode, originEl?: HTMLElement | null) => {
+  // Synchronous instant theme & mood switches (zero View Transition stutter!)
+  const setMode = (nextMode: ThemeMode) => {
     const clean = validTheme(nextMode);
-    runThemeTransition(originEl, () => {
-      setModeState(clean);
-      try {
-        localStorage.setItem(THEME_KEY, clean);
-      } catch {
-        // ignore
-      }
-      applyToDom(clean, palette, zoom);
-    });
+    setModeState(clean);
+    try {
+      localStorage.setItem(THEME_KEY, clean);
+    } catch {
+      // ignore
+    }
+    applyToDom(clean, palette, zoom);
   };
 
-  const setPalette = (nextPalette: ThemePalette, originEl?: HTMLElement | null) => {
+  const setPalette = (nextPalette: ThemePalette) => {
     const clean = validPalette(nextPalette);
-    runThemeTransition(originEl, () => {
-      setPaletteState(clean);
-      try {
-        localStorage.setItem(PALETTE_KEY, clean);
-      } catch {
-        // ignore
-      }
-      applyToDom(mode, clean, zoom);
-    });
+    setPaletteState(clean);
+    try {
+      localStorage.setItem(PALETTE_KEY, clean);
+    } catch {
+      // ignore
+    }
+    applyToDom(mode, clean, zoom);
   };
 
   const setZoom = (nextZoom: UiZoom) => {
@@ -288,14 +230,12 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
 
   const zoomIn = () => {
     const idx = ZOOM_LEVELS.indexOf(zoom);
-    const next = ZOOM_LEVELS[Math.min(idx + 1, ZOOM_LEVELS.length - 1)];
-    setZoom(next);
+    setZoom(ZOOM_LEVELS[Math.min(idx + 1, ZOOM_LEVELS.length - 1)]);
   };
 
   const zoomOut = () => {
     const idx = ZOOM_LEVELS.indexOf(zoom);
-    const next = ZOOM_LEVELS[Math.max(idx - 1, 0)];
-    setZoom(next);
+    setZoom(ZOOM_LEVELS[Math.max(idx - 1, 0)]);
   };
 
   const resetZoom = () => setZoom(100);
@@ -303,27 +243,25 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const toggleSkeletonPreview = () => setSkeletonPreview((prev) => !prev);
 
   return (
-    <MotionConfig reducedMotion="user">
-      <ThemeContext.Provider
-        value={{
-          mode,
-          resolvedMode,
-          palette,
-          zoom,
-          skeletonPreview,
-          setMode,
-          setPalette,
-          setZoom,
-          zoomIn,
-          zoomOut,
-          resetZoom,
-          setSkeletonPreview,
-          toggleSkeletonPreview,
-        }}
-      >
-        {children}
-      </ThemeContext.Provider>
-    </MotionConfig>
+    <ThemeContext.Provider
+      value={{
+        mode,
+        resolvedMode,
+        palette,
+        zoom,
+        skeletonPreview,
+        setMode,
+        setPalette,
+        setZoom,
+        zoomIn,
+        zoomOut,
+        resetZoom,
+        setSkeletonPreview,
+        toggleSkeletonPreview,
+      }}
+    >
+      {children}
+    </ThemeContext.Provider>
   );
 }
 

@@ -1,6 +1,6 @@
 /* =========================================================================
-   Lifune Aquatic Design System — Soft Organic Bouncy & Liquid Gooey
-   5 Aquatic Palettes: lagoon (default) | kelp | coral | tide | reef
+   Lifune Cozy Clay 3D Design System
+   5 Room Moods: cozy-gaming (default) | matcha-study | peach-loft | midnight-neon | pastel-studio
    3 Modes: system | light | dark (via [data-theme="dark"])
    All text/surface pairings meet WCAG AA (>= 4.5:1) contrast.
    ========================================================================= */
@@ -34,438 +34,352 @@
   font-display: swap;
 }
 
-/* Light Surface — Default: Coastal Lagoon (lagoon) */
+/* Light Surface — Default: Cozy Gaming (warm clay & slate-blue) */
 :root,
-:root[data-palette='lagoon'] {
-  --background: #f7fbfc;
-  --foreground: #09151a;
-  --card: #ffffff;
-  --card-foreground: #09151a;
-  --popover: #ffffff;
-  --popover-foreground: #09151a;
-  --secondary: #ebf4f6;
-  --secondary-foreground: #09151a;
-  --muted: #ecf4f6;
-  --muted-foreground: #465b63;
-  --accent: #e1f0f3;
-  --accent-foreground: #09151a;
-  --destructive: #be123c;
+:root[data-palette='cozy-gaming'] {
+  --background: #f9f5f0;
+  --foreground: #1c2233;
+  --card: #fffdf9;
+  --card-foreground: #1c2233;
+  --popover: #fffdf9;
+  --popover-foreground: #1c2233;
+  --secondary: #efe8df;
+  --secondary-foreground: #1c2233;
+  --muted: #f1ebe3;
+  --muted-foreground: #5c6073;
+  --accent: #e6ecf8;
+  --accent-foreground: #1c2233;
+  --destructive: #c4364b;
   --destructive-foreground: #ffffff;
-  --border: #d5e5e9;
-  --input: #c6dce2;
+  --border: #e1d8cd;
+  --input: #d4c9bc;
 
-  /* Default Accent: Coastal Lagoon */
-  --primary: #0d6a7e;
-  --primary-hover: #095262;
+  --primary: #3b5998;
+  --primary-hover: #2f477a;
   --primary-foreground: #ffffff;
-  --ring: #0d6a7e;
-  --chestnut: #c2551f;
-  --chestnut-hover: #9a3f14;
+  --ring: #3b5998;
+  --chestnut: #cf6b4e;
+  --chestnut-hover: #b2553a;
 
-  /* Aquatic Water & Seaweed Palette */
-  --water-deep: #095263;
-  --water-mid: #168096;
-  --water-light: #4ab5c7;
-  --kelp-deep: #1c7c7d;
-  --kelp-mid: #3aa5a3;
-  --kelp-tip: #78ced0;
-  --water-glow: rgba(13, 106, 126, 0.08);
-  --bubble-rim: rgba(13, 106, 126, 0.16);
+  --sidebar-bg: #f2ece4;
+  --sidebar-fg: #1c2233;
+  --sidebar-muted: #5c6073;
+  --sidebar-border: #dfd6ca;
+  --sidebar-hover: rgba(59, 89, 152, 0.08);
+  --sidebar-active-bg: rgba(59, 89, 152, 0.14);
+  --sidebar-active-fg: #1c2233;
 
-  /* Lagoon Sidebar & Outer Frame */
-  --sidebar-bg: #ecf4f6;
-  --sidebar-fg: #09151a;
-  --sidebar-muted: #465b63;
-  --sidebar-border: #d5e5e9;
-  --sidebar-hover: rgba(13, 106, 126, 0.07);
-  --sidebar-active-bg: rgba(13, 106, 126, 0.12);
-  --sidebar-active-fg: #09151a;
-
-  --chart-1: #0d6a7e;
-  --chart-2: #c2551f;
-  --chart-3: #2d95a8;
-  --chart-energy: #0f766e;
+  --chart-1: #3b5998;
+  --chart-2: #cf6b4e;
+  --chart-3: #4ea8a0;
 }
 
-/* Kelp Cove — Calm Seaweed Green */
-:root[data-palette='kelp'] {
-  --background: #f8fcf9;
-  --foreground: #09140e;
-  --card: #ffffff;
-  --card-foreground: #09140e;
-  --popover: #ffffff;
-  --popover-foreground: #09140e;
-  --secondary: #edf5f0;
-  --secondary-foreground: #09140e;
-  --muted: #eef5f1;
-  --muted-foreground: #495d52;
-  --accent: #e5f2ea;
-  --accent-foreground: #09140e;
-  --border: #d8e7de;
-  --input: #cbdfd3;
-  --primary: #1a6b48;
-  --primary-hover: #135337;
+/* Matcha Study — Soft Sage & Cream */
+:root[data-palette='matcha-study'] {
+  --background: #f6f8f2;
+  --foreground: #1b241c;
+  --card: #fdfefb;
+  --card-foreground: #1b241c;
+  --popover: #fdfefb;
+  --popover-foreground: #1b241c;
+  --secondary: #e8eee0;
+  --secondary-foreground: #1b241c;
+  --muted: #eaf0e2;
+  --muted-foreground: #515e52;
+  --accent: #e0ead4;
+  --accent-foreground: #1b241c;
+  --border: #d4dec7;
+  --input: #c4d1b4;
+  --primary: #3f7650;
+  --primary-hover: #305d3e;
   --primary-foreground: #ffffff;
-  --ring: #1a6b48;
-  --chestnut: #b8531b;
-  --chestnut-hover: #8f3e12;
-  --water-deep: #15563b;
-  --water-mid: #278058;
-  --water-light: #52b082;
-  --kelp-deep: #2f855a;
-  --kelp-mid: #53ad7b;
-  --kelp-tip: #84cfa0;
-  --water-glow: rgba(26, 107, 72, 0.08);
-  --bubble-rim: rgba(26, 107, 72, 0.16);
-  --sidebar-bg: #eef5f1;
-  --sidebar-fg: #09140e;
-  --sidebar-muted: #495d52;
-  --sidebar-border: #d8e7de;
-  --sidebar-hover: rgba(26, 107, 72, 0.07);
-  --sidebar-active-bg: rgba(26, 107, 72, 0.12);
-  --sidebar-active-fg: #09140e;
-  --chart-1: #1a6b48;
-  --chart-2: #b8531b;
-  --chart-3: #3b936d;
+  --ring: #3f7650;
+  --chestnut: #c87b3e;
+  --chestnut-hover: #a6622d;
+  --sidebar-bg: #edf2e6;
+  --sidebar-fg: #1b241c;
+  --sidebar-muted: #515e52;
+  --sidebar-border: #d4dec7;
+  --sidebar-hover: rgba(63, 118, 80, 0.08);
+  --sidebar-active-bg: rgba(63, 118, 80, 0.14);
+  --sidebar-active-fg: #1b241c;
+  --chart-1: #3f7650;
+  --chart-2: #c87b3e;
+  --chart-3: #64a376;
 }
 
-/* Warm Coral — Sunlit Reef Amber */
-:root[data-palette='coral'] {
-  --background: #fdfaf7;
-  --foreground: #17100a;
-  --card: #ffffff;
-  --card-foreground: #17100a;
-  --popover: #ffffff;
-  --popover-foreground: #17100a;
-  --secondary: #f6efe8;
-  --secondary-foreground: #17100a;
-  --muted: #f6efe9;
-  --muted-foreground: #625348;
-  --accent: #f3e8de;
-  --accent-foreground: #17100a;
-  --border: #eadcd0;
-  --input: #e0cec0;
-  --primary: #b94a17;
-  --primary-hover: #96390f;
+/* Peach Loft — Warm Terracotta & Apricot */
+:root[data-palette='peach-loft'] {
+  --background: #fdf6f1;
+  --foreground: #261914;
+  --card: #fffcf9;
+  --card-foreground: #261914;
+  --popover: #fffcf9;
+  --popover-foreground: #261914;
+  --secondary: #f5e6dc;
+  --secondary-foreground: #261914;
+  --muted: #f6e9e0;
+  --muted-foreground: #695349;
+  --accent: #f3dfd2;
+  --accent-foreground: #261914;
+  --border: #e7d2c4;
+  --input: #d9bfae;
+  --primary: #c0583b;
+  --primary-hover: #9d452d;
   --primary-foreground: #ffffff;
-  --ring: #b94a17;
-  --chestnut: #0d6a7e;
-  --chestnut-hover: #095262;
-  --water-deep: #943b11;
-  --water-mid: #c25724;
-  --water-light: #e58854;
-  --kelp-deep: #a05828;
-  --kelp-mid: #c97d42;
-  --kelp-tip: #e8aa72;
-  --water-glow: rgba(185, 74, 23, 0.08);
-  --bubble-rim: rgba(185, 74, 23, 0.16);
-  --sidebar-bg: #f6efe9;
-  --sidebar-fg: #17100a;
-  --sidebar-muted: #625348;
-  --sidebar-border: #eadcd0;
-  --sidebar-hover: rgba(185, 74, 23, 0.07);
-  --sidebar-active-bg: rgba(185, 74, 23, 0.12);
-  --sidebar-active-fg: #17100a;
-  --chart-1: #b94a17;
-  --chart-2: #0d6a7e;
-  --chart-3: #d96b38;
+  --ring: #c0583b;
+  --chestnut: #3b6f8f;
+  --chestnut-hover: #2d5873;
+  --sidebar-bg: #f6ebe3;
+  --sidebar-fg: #261914;
+  --sidebar-muted: #695349;
+  --sidebar-border: #e7d2c4;
+  --sidebar-hover: rgba(192, 88, 59, 0.08);
+  --sidebar-active-bg: rgba(192, 88, 59, 0.14);
+  --sidebar-active-fg: #261914;
+  --chart-1: #c0583b;
+  --chart-2: #3b6f8f;
+  --chart-3: #e08d6c;
 }
 
-/* Deep Tide — Crisp Ocean Indigo */
-:root[data-palette='tide'] {
-  --background: #f8faff;
-  --foreground: #0b1020;
-  --card: #ffffff;
-  --card-foreground: #0b1020;
-  --popover: #ffffff;
-  --popover-foreground: #0b1020;
-  --secondary: #eef2fa;
-  --secondary-foreground: #0b1020;
-  --muted: #eff2fa;
-  --muted-foreground: #4c556e;
-  --accent: #e6ecfa;
-  --accent-foreground: #0b1020;
-  --border: #dae1f2;
-  --input: #cbd5ec;
-  --primary: #3252d6;
-  --primary-hover: #253fb0;
+/* Midnight Neon — Crisp Indigo Studio */
+:root[data-palette='midnight-neon'] {
+  --background: #f5f6fc;
+  --foreground: #14182b;
+  --card: #fcfcff;
+  --card-foreground: #14182b;
+  --popover: #fcfcff;
+  --popover-foreground: #14182b;
+  --secondary: #e8ebfa;
+  --secondary-foreground: #14182b;
+  --muted: #ebedf9;
+  --muted-foreground: #505675;
+  --accent: #e1e4f8;
+  --accent-foreground: #14182b;
+  --border: #d5d9ee;
+  --input: #c4cae6;
+  --primary: #4c4fd6;
+  --primary-hover: #3b3eb5;
   --primary-foreground: #ffffff;
-  --ring: #3252d6;
-  --chestnut: #b94a17;
-  --chestnut-hover: #96390f;
-  --water-deep: #243ca6;
-  --water-mid: #3f5fd9;
-  --water-light: #718df0;
-  --kelp-deep: #3d56b8;
-  --kelp-mid: #637dd8;
-  --kelp-tip: #96abef;
-  --water-glow: rgba(50, 82, 214, 0.08);
-  --bubble-rim: rgba(50, 82, 214, 0.16);
-  --sidebar-bg: #eff2fa;
-  --sidebar-fg: #0b1020;
-  --sidebar-muted: #4c556e;
-  --sidebar-border: #dae1f2;
-  --sidebar-hover: rgba(50, 82, 214, 0.07);
-  --sidebar-active-bg: rgba(50, 82, 214, 0.12);
-  --sidebar-active-fg: #0b1020;
-  --chart-1: #3252d6;
-  --chart-2: #b94a17;
-  --chart-3: #5b77e8;
+  --ring: #4c4fd6;
+  --chestnut: #d94e8a;
+  --chestnut-hover: #b83a71;
+  --sidebar-bg: #eceef9;
+  --sidebar-fg: #14182b;
+  --sidebar-muted: #505675;
+  --sidebar-border: #d5d9ee;
+  --sidebar-hover: rgba(76, 79, 214, 0.08);
+  --sidebar-active-bg: rgba(76, 79, 214, 0.14);
+  --sidebar-active-fg: #14182b;
+  --chart-1: #4c4fd6;
+  --chart-2: #d94e8a;
+  --chart-3: #28a6c4;
 }
 
-/* Dusk Reef — Quiet Anemone Plum */
-:root[data-palette='reef'] {
-  --background: #fcf9fc;
-  --foreground: #190d16;
-  --card: #ffffff;
-  --card-foreground: #190d16;
-  --popover: #ffffff;
-  --popover-foreground: #190d16;
-  --secondary: #f6edf4;
-  --secondary-foreground: #190d16;
-  --muted: #f6eef4;
-  --muted-foreground: #614e5b;
-  --accent: #f1e5ee;
-  --accent-foreground: #190d16;
-  --border: #e8d9e4;
-  --input: #dec9d9;
-  --primary: #9c2969;
-  --primary-hover: #7c1f53;
+/* Pastel Studio — Soft Lilac & Mint Clay */
+:root[data-palette='pastel-studio'] {
+  --background: #fbf7fc;
+  --foreground: #211829;
+  --card: #fffdfe;
+  --card-foreground: #211829;
+  --popover: #fffdfe;
+  --popover-foreground: #211829;
+  --secondary: #f2e8f5;
+  --secondary-foreground: #211829;
+  --muted: #f3eaf6;
+  --muted-foreground: #62536e;
+  --accent: #ece0f2;
+  --accent-foreground: #211829;
+  --border: #e2d4e8;
+  --input: #d4c2dc;
+  --primary: #86499e;
+  --primary-hover: #6c3880;
   --primary-foreground: #ffffff;
-  --ring: #9c2969;
-  --chestnut: #0d6a7e;
-  --chestnut-hover: #095262;
-  --water-deep: #7a1f52;
-  --water-mid: #a63474;
-  --water-light: #d168a2;
-  --kelp-deep: #853864;
-  --kelp-mid: #b25c8d;
-  --kelp-tip: #d98fb8;
-  --water-glow: rgba(156, 41, 105, 0.08);
-  --bubble-rim: rgba(156, 41, 105, 0.16);
-  --sidebar-bg: #f6eef4;
-  --sidebar-fg: #190d16;
-  --sidebar-muted: #614e5b;
-  --sidebar-border: #e8d9e4;
-  --sidebar-hover: rgba(156, 41, 105, 0.07);
-  --sidebar-active-bg: rgba(156, 41, 105, 0.12);
-  --sidebar-active-fg: #190d16;
-  --chart-1: #9c2969;
-  --chart-2: #0d6a7e;
-  --chart-3: #be4b8a;
+  --ring: #86499e;
+  --chestnut: #3b8f8c;
+  --chestnut-hover: #2c716e;
+  --sidebar-bg: #f4ecf7;
+  --sidebar-fg: #211829;
+  --sidebar-muted: #62536e;
+  --sidebar-border: #e2d4e8;
+  --sidebar-hover: rgba(134, 73, 158, 0.08);
+  --sidebar-active-bg: rgba(134, 73, 158, 0.14);
+  --sidebar-active-fg: #211829;
+  --chart-1: #86499e;
+  --chart-2: #3b8f8c;
+  --chart-3: #d97da3;
 }
 
 /* =========================================================================
-   Dark Surfaces — Default: Coastal Lagoon Dark (lagoon)
+   Dark Surfaces — Default: Cozy Gaming Night Studio (matches Blender reference!)
    ========================================================================= */
 :root[data-theme='dark'],
-:root[data-theme='dark'][data-palette='lagoon'] {
-  --background: #0a1216;
-  --foreground: #f2f8fa;
-  --card: #0f1a20;
-  --card-foreground: #f2f8fa;
-  --popover: #132128;
-  --popover-foreground: #f2f8fa;
-  --secondary: #14232a;
-  --secondary-foreground: #f2f8fa;
-  --muted: #14232a;
-  --muted-foreground: #96adb8;
-  --accent: #182a33;
-  --accent-foreground: #f2f8fa;
+:root[data-theme='dark'][data-palette='cozy-gaming'] {
+  --background: #171f33;
+  --foreground: #f4efe8;
+  --card: #1f2942;
+  --card-foreground: #f4efe8;
+  --popover: #24304d;
+  --popover-foreground: #f4efe8;
+  --secondary: #263352;
+  --secondary-foreground: #f4efe8;
+  --muted: #263352;
+  --muted-foreground: #abb5cf;
+  --accent: #2c3b5e;
+  --accent-foreground: #f4efe8;
   --destructive: #fb7185;
-  --destructive-foreground: #1b060a;
-  --border: #1d313b;
-  --input: #253d49;
+  --destructive-foreground: #20060c;
+  --border: #334368;
+  --input: #3e517d;
 
-  --primary: #38bdf8;
-  --primary-hover: #7dd3fc;
-  --primary-foreground: #061822;
-  --ring: #38bdf8;
-  --chestnut: #fb923c;
-  --chestnut-hover: #fdba74;
+  --primary: #7ca7f5;
+  --primary-hover: #a1c1fa;
+  --primary-foreground: #10192b;
+  --ring: #7ca7f5;
+  --chestnut: #f4a27a;
+  --chestnut-hover: #f9bf9e;
 
-  --water-deep: #135b6d;
-  --water-mid: #2292ad;
-  --water-light: #56c9e3;
-  --kelp-deep: #1e7a8a;
-  --kelp-mid: #3aa8ba;
-  --kelp-tip: #74d6e4;
-  --water-glow: rgba(56, 189, 248, 0.09);
-  --bubble-rim: rgba(56, 189, 248, 0.22);
+  --sidebar-bg: #111827;
+  --sidebar-fg: #f4efe8;
+  --sidebar-muted: #a4b0cc;
+  --sidebar-border: #25314d;
+  --sidebar-hover: rgba(124, 167, 245, 0.1);
+  --sidebar-active-bg: rgba(124, 167, 245, 0.16);
+  --sidebar-active-fg: #f4efe8;
 
-  --sidebar-bg: #070d10;
-  --sidebar-fg: #f2f8fa;
-  --sidebar-muted: #93aab5;
-  --sidebar-border: #172730;
-  --sidebar-hover: rgba(186, 230, 253, 0.07);
-  --sidebar-active-bg: rgba(56, 189, 248, 0.14);
-  --sidebar-active-fg: #f2f8fa;
-
-  --chart-1: #38bdf8;
-  --chart-2: #fb923c;
-  --chart-3: #7dd3fc;
+  --chart-1: #7ca7f5;
+  --chart-2: #f4a27a;
+  --chart-3: #66d9b8;
 }
 
-:root[data-theme='dark'][data-palette='kelp'] {
-  --background: #0c1411;
-  --foreground: #f2f9f5;
-  --card: #111c17;
-  --card-foreground: #f2f9f5;
-  --popover: #15231d;
-  --popover-foreground: #f2f9f5;
-  --secondary: #16251f;
-  --secondary-foreground: #f2f9f5;
-  --muted: #16251f;
-  --muted-foreground: #96aba0;
-  --accent: #1a2c24;
-  --accent-foreground: #f2f9f5;
-  --border: #20332b;
-  --input: #284036;
-  --sidebar-bg: #080e0c;
-  --sidebar-fg: #f2f9f5;
-  --sidebar-muted: #93a89d;
-  --sidebar-border: #1a2923;
-  --sidebar-hover: rgba(167, 243, 208, 0.07);
-  --sidebar-active-bg: rgba(52, 211, 153, 0.14);
-  --sidebar-active-fg: #f2f9f5;
-  --primary: #34d399;
-  --primary-hover: #6ee7b7;
-  --primary-foreground: #071911;
-  --ring: #34d399;
-  --chestnut: #fbbf24;
-  --chestnut-hover: #fcd34d;
-  --water-deep: #1b6346;
-  --water-mid: #2f9167;
-  --water-light: #59c292;
-  --kelp-deep: #2a7a54;
-  --kelp-mid: #47a675;
-  --kelp-tip: #79d4a2;
-  --water-glow: rgba(52, 211, 153, 0.09);
-  --bubble-rim: rgba(52, 211, 153, 0.22);
-  --chart-1: #34d399;
-  --chart-2: #fbbf24;
-  --chart-3: #6ee7b7;
+:root[data-theme='dark'][data-palette='matcha-study'] {
+  --background: #141c17;
+  --foreground: #f0f5ee;
+  --card: #1c2620;
+  --card-foreground: #f0f5ee;
+  --popover: #212e26;
+  --popover-foreground: #f0f5ee;
+  --secondary: #233028;
+  --secondary-foreground: #f0f5ee;
+  --muted: #233028;
+  --muted-foreground: #a4b8a9;
+  --accent: #29392f;
+  --accent-foreground: #f0f5ee;
+  --border: #304237;
+  --input: #3a5043;
+  --primary: #78c88c;
+  --primary-hover: #9cd9ab;
+  --primary-foreground: #0d1f12;
+  --ring: #78c88c;
+  --chestnut: #f0b675;
+  --chestnut-hover: #f5cd9b;
+  --sidebar-bg: #0f1511;
+  --sidebar-fg: #f0f5ee;
+  --sidebar-muted: #9eb2a3;
+  --sidebar-border: #243229;
+  --sidebar-hover: rgba(120, 200, 140, 0.1);
+  --sidebar-active-bg: rgba(120, 200, 140, 0.16);
+  --sidebar-active-fg: #f0f5ee;
+  --chart-1: #78c88c;
+  --chart-2: #f0b675;
+  --chart-3: #68c2b0;
 }
 
-:root[data-theme='dark'][data-palette='coral'] {
-  --background: #15100d;
-  --foreground: #faf5f0;
-  --card: #1c1612;
-  --card-foreground: #faf5f0;
-  --popover: #231b16;
-  --popover-foreground: #faf5f0;
-  --secondary: #251d17;
-  --secondary-foreground: #faf5f0;
-  --muted: #251d17;
-  --muted-foreground: #b4a395;
-  --accent: #2c221b;
-  --accent-foreground: #faf5f0;
-  --border: #382b22;
-  --input: #45352a;
-  --sidebar-bg: #100c0a;
-  --sidebar-fg: #faf5f0;
-  --sidebar-muted: #b09f92;
-  --sidebar-border: #2e231c;
-  --sidebar-hover: rgba(254, 215, 170, 0.07);
-  --sidebar-active-bg: rgba(251, 146, 60, 0.15);
-  --sidebar-active-fg: #faf5f0;
-  --primary: #fb923c;
-  --primary-hover: #fdba74;
-  --primary-foreground: #1e0e04;
-  --ring: #fb923c;
-  --chestnut: #38bdf8;
-  --chestnut-hover: #7dd3fc;
-  --water-deep: #853c15;
-  --water-mid: #bc5f26;
-  --water-light: #eb9357;
-  --kelp-deep: #855220;
-  --kelp-mid: #b67a3a;
-  --kelp-tip: #e3ac68;
-  --water-glow: rgba(251, 146, 60, 0.09);
-  --bubble-rim: rgba(251, 146, 60, 0.22);
-  --chart-1: #fb923c;
-  --chart-2: #38bdf8;
-  --chart-3: #fdba74;
+:root[data-theme='dark'][data-palette='peach-loft'] {
+  --background: #1e1614;
+  --foreground: #fbf2ec;
+  --card: #281e1b;
+  --card-foreground: #fbf2ec;
+  --popover: #302420;
+  --popover-foreground: #fbf2ec;
+  --secondary: #332622;
+  --secondary-foreground: #fbf2ec;
+  --muted: #332622;
+  --muted-foreground: #c4aca1;
+  --accent: #3d2e29;
+  --accent-foreground: #fbf2ec;
+  --border: #473630;
+  --input: #57423b;
+  --primary: #f49b76;
+  --primary-hover: #f9b89c;
+  --primary-foreground: #23110a;
+  --ring: #f49b76;
+  --chestnut: #7cc4e6;
+  --chestnut-hover: #a6d8f0;
+  --sidebar-bg: #16100e;
+  --sidebar-fg: #fbf2ec;
+  --sidebar-muted: #bfa69b;
+  --sidebar-border: #362823;
+  --sidebar-hover: rgba(244, 155, 118, 0.1);
+  --sidebar-active-bg: rgba(244, 155, 118, 0.16);
+  --sidebar-active-fg: #fbf2ec;
+  --chart-1: #f49b76;
+  --chart-2: #7cc4e6;
+  --chart-3: #f7c582;
 }
 
-:root[data-theme='dark'][data-palette='tide'] {
-  --background: #0c101b;
-  --foreground: #f2f5ff;
-  --card: #111726;
-  --card-foreground: #f2f5ff;
-  --popover: #161d30;
-  --popover-foreground: #f2f5ff;
-  --secondary: #182034;
-  --secondary-foreground: #f2f5ff;
-  --muted: #182034;
-  --muted-foreground: #9ca7c4;
-  --accent: #1d263e;
-  --accent-foreground: #f2f5ff;
-  --border: #24304c;
-  --input: #2d3b5e;
-  --sidebar-bg: #080b14;
-  --sidebar-fg: #f2f5ff;
-  --sidebar-muted: #98a2bf;
-  --sidebar-border: #1d2740;
-  --sidebar-hover: rgba(199, 210, 254, 0.07);
-  --sidebar-active-bg: rgba(129, 140, 248, 0.15);
-  --sidebar-active-fg: #f2f5ff;
-  --primary: #818cf8;
-  --primary-hover: #a5b4fc;
-  --primary-foreground: #0b1028;
-  --ring: #818cf8;
-  --chestnut: #fb923c;
-  --chestnut-hover: #fdba74;
-  --water-deep: #2c4099;
-  --water-mid: #4760cf;
-  --water-light: #7c92f2;
-  --kelp-deep: #3d519e;
-  --kelp-mid: #5d73c7;
-  --kelp-tip: #95a7eb;
-  --water-glow: rgba(129, 140, 248, 0.095);
-  --bubble-rim: rgba(129, 140, 248, 0.24);
-  --chart-1: #818cf8;
-  --chart-2: #fb923c;
-  --chart-3: #a5b4fc;
+:root[data-theme='dark'][data-palette='midnight-neon'] {
+  --background: #0e1024;
+  --foreground: #f2f3ff;
+  --card: #151833;
+  --card-foreground: #f2f3ff;
+  --popover: #1b1f40;
+  --popover-foreground: #f2f3ff;
+  --secondary: #1e2245;
+  --secondary-foreground: #f2f3ff;
+  --muted: #1e2245;
+  --muted-foreground: #a6add1;
+  --accent: #242954;
+  --accent-foreground: #f2f3ff;
+  --border: #2c3366;
+  --input: #363f7a;
+  --primary: #8e96ff;
+  --primary-hover: #b2b8ff;
+  --primary-foreground: #0e1230;
+  --ring: #8e96ff;
+  --chestnut: #f472b6;
+  --chestnut-hover: #f9a8d4;
+  --sidebar-bg: #0a0c1b;
+  --sidebar-fg: #f2f3ff;
+  --sidebar-muted: #9fa6cc;
+  --sidebar-border: #22274d;
+  --sidebar-hover: rgba(142, 150, 255, 0.1);
+  --sidebar-active-bg: rgba(142, 150, 255, 0.16);
+  --sidebar-active-fg: #f2f3ff;
+  --chart-1: #8e96ff;
+  --chart-2: #f472b6;
+  --chart-3: #5eead4;
 }
 
-:root[data-theme='dark'][data-palette='reef'] {
-  --background: #150d13;
-  --foreground: #fcf4fa;
-  --card: #1d121a;
-  --card-foreground: #fcf4fa;
-  --popover: #241721;
-  --popover-foreground: #fcf4fa;
-  --secondary: #261823;
-  --secondary-foreground: #fcf4fa;
-  --muted: #261823;
-  --muted-foreground: #b79eb0;
-  --accent: #2d1d29;
-  --accent-foreground: #fcf4fa;
-  --border: #3a2535;
-  --input: #482e42;
-  --sidebar-bg: #10090e;
-  --sidebar-fg: #fcf4fa;
-  --sidebar-muted: #b199aa;
-  --sidebar-border: #301f2c;
-  --sidebar-hover: rgba(251, 207, 232, 0.07);
-  --sidebar-active-bg: rgba(244, 114, 182, 0.14);
-  --sidebar-active-fg: #fcf4fa;
-  --primary: #f472b6;
-  --primary-hover: #f9a8d4;
-  --primary-foreground: #200916;
-  --ring: #f472b6;
-  --chestnut: #38bdf8;
-  --chestnut-hover: #7dd3fc;
-  --water-deep: #782252;
-  --water-mid: #ab3b79;
-  --water-light: #de71ab;
-  --kelp-deep: #7d3660;
-  --kelp-mid: #ad598a;
-  --kelp-tip: #db8eb9;
-  --water-glow: rgba(244, 114, 182, 0.09);
-  --bubble-rim: rgba(244, 114, 182, 0.22);
-  --chart-1: #f472b6;
-  --chart-2: #38bdf8;
-  --chart-3: #f9a8d4;
+:root[data-theme='dark'][data-palette='pastel-studio'] {
+  --background: #1a1424;
+  --foreground: #f8f2fc;
+  --card: #231b30;
+  --card-foreground: #f8f2fc;
+  --popover: #2a213a;
+  --popover-foreground: #f8f2fc;
+  --secondary: #2d233d;
+  --secondary-foreground: #f8f2fc;
+  --muted: #2d233d;
+  --muted-foreground: #bfaacc;
+  --accent: #362a4a;
+  --accent-foreground: #f8f2fc;
+  --border: #403257;
+  --input: #4e3d6b;
+  --primary: #cf96eb;
+  --primary-hover: #e1b9f4;
+  --primary-foreground: #1e0d29;
+  --ring: #cf96eb;
+  --chestnut: #79d6cd;
+  --chestnut-hover: #a6e6e0;
+  --sidebar-bg: #130e1a;
+  --sidebar-fg: #f8f2fc;
+  --sidebar-muted: #b8a3c6;
+  --sidebar-border: #312542;
+  --sidebar-hover: rgba(207, 150, 235, 0.1);
+  --sidebar-active-bg: rgba(207, 150, 235, 0.16);
+  --sidebar-active-fg: #f8f2fc;
+  --chart-1: #cf96eb;
+  --chart-2: #79d6cd;
+  --chart-3: #f7b2cb;
 }
