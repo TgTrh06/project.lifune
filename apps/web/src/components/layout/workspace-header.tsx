@@ -1,12 +1,9 @@
 'use client';
 
 import React, { useRef, useState, type ReactNode } from 'react';
-import { motion } from 'motion/react';
 import { HelpCircle } from 'lucide-react';
-import { HeaderRippleSprig } from '@/components/aquatic/aquatic-accents';
 import { AnchoredPopover } from '@/components/ui/anchored-popover';
 import { MotionIcon } from '@/components/ui/motion-icon';
-import { BOUNCY_SPRING, SQUISH_TAP } from '@/components/ui/motion-tokens';
 import { cn } from '@/lib/utils';
 
 export interface WorkspaceGuide {
@@ -21,7 +18,6 @@ export function WorkspaceHeader({
   badge,
   guide,
   actions,
-  showSprig = false,
   className,
 }: {
   icon?: ReactNode;
@@ -38,7 +34,7 @@ export function WorkspaceHeader({
   return (
     <header
       className={cn(
-        'aquatic-mist sticky top-0 z-20 flex min-h-[3.25rem] shrink-0 flex-wrap items-center justify-between gap-2.5 border-b border-border bg-background/95 px-4 py-2 sm:px-6 lg:rounded-t-3xl',
+        'sticky top-0 z-20 flex min-h-[3.25rem] shrink-0 flex-wrap items-center justify-between gap-2.5 border-b border-border bg-background/95 px-4 py-2 sm:px-6 lg:rounded-t-3xl',
         className,
       )}
     >
@@ -47,22 +43,19 @@ export function WorkspaceHeader({
         <h1 className="m-0 truncate text-[0.9375rem] font-semibold tracking-tight text-foreground">
           {title}
         </h1>
-        {showSprig && <HeaderRippleSprig className="hidden sm:inline-flex" />}
         {badge}
         {guide && (
           <>
-            <motion.button
+            <button
               ref={btnRef}
               type="button"
-              whileTap={SQUISH_TAP}
-              transition={BOUNCY_SPRING}
               onClick={() => setGuideOpen((v) => !v)}
               aria-label={`Guide: ${title}`}
               aria-expanded={guideOpen}
               className="inline-flex h-7 w-7 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted/70 hover:text-foreground cursor-pointer"
             >
               <MotionIcon icon={HelpCircle} effect="tilt" className="text-sm" />
-            </motion.button>
+            </button>
 
             <AnchoredPopover
               open={guideOpen}

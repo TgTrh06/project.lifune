@@ -55,8 +55,14 @@ export type HabitFrequency = z.infer<typeof HabitFrequencySchema>;
 export const AiRiskTierSchema = z.enum(['TIER_0_READ', 'TIER_1_AUTO_UNDO', 'TIER_2_CONFIRM']);
 export type AiRiskTier = z.infer<typeof AiRiskTierSchema>;
 
-// --- Theme & Locale (Aquatic Soft Bouncy Design System) ---
-export const ThemePaletteSchema = z.enum(['lagoon', 'kelp', 'coral', 'tide', 'reef']);
+// --- Theme & Locale (Stylized 3D Cozy Clay Room Diorama) ---
+export const ThemePaletteSchema = z.enum([
+  'cozy-gaming',
+  'matcha-study',
+  'peach-loft',
+  'midnight-neon',
+  'pastel-studio',
+]);
 export type ThemePalette = z.infer<typeof ThemePaletteSchema>;
 
 export const ThemeConceptSchema = ThemePaletteSchema;

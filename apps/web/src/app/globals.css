@@ -107,162 +107,83 @@
 }
 
 /* =========================================================================
-   Aquatic Soft Atmospheres & Liquid Glass Cards
+   Cozy Clay Studio Surfaces & Zero-Stutter 160ms GPU HUD Transitions
    ========================================================================= */
-.aquatic-mist {
-  background-image:
-    radial-gradient(ellipse 68% 62% at 92% 8%, var(--water-glow), transparent 72%),
-    radial-gradient(ellipse 52% 48% at 10% 100%, color-mix(in srgb, var(--primary) 6%, transparent), transparent 70%);
-}
-
-.workspace-water-aura {
-  background-image:
-    radial-gradient(ellipse 66% 300px at 78% -40px, color-mix(in srgb, var(--primary) 8%, transparent), transparent 74%),
-    radial-gradient(ellipse 48% 260px at 22% -30px, color-mix(in srgb, var(--water-light) 8%, transparent), transparent 72%);
-  background-repeat: no-repeat;
-  background-size: 100% 340px;
-  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--primary) 16%, transparent);
-}
-
-.ethereal-sky {
-  background-image:
-    radial-gradient(ellipse 76% 60% at 50% -10%, color-mix(in srgb, var(--primary) 14%, transparent), transparent 72%),
-    radial-gradient(ellipse 54% 50% at 14% 26%, var(--water-glow), transparent 70%),
-    radial-gradient(ellipse 50% 48% at 88% 24%, color-mix(in srgb, var(--water-light) 12%, transparent), transparent 72%);
-}
-
-/* Soft concentric water ripples & floating ambient droplets (replaces hard pixel grid) */
-.aquatic-ripple-bg {
-  background-image:
-    radial-gradient(circle at 22% 28%, transparent 0, transparent 7rem, color-mix(in srgb, var(--primary) 7%, transparent) 7.08rem, transparent 7.25rem),
-    radial-gradient(circle at 22% 28%, transparent 0, transparent 13rem, color-mix(in srgb, var(--primary) 5%, transparent) 13.08rem, transparent 13.25rem),
-    radial-gradient(circle at 78% 72%, transparent 0, transparent 9rem, color-mix(in srgb, var(--water-light) 9%, transparent) 9.08rem, transparent 9.25rem),
-    radial-gradient(circle at 78% 72%, transparent 0, transparent 16rem, color-mix(in srgb, var(--primary) 5%, transparent) 16.08rem, transparent 16.25rem);
-  mask-image: radial-gradient(ellipse 90% 85% at 50% 45%, rgba(0, 0, 0, 0.9) 0%, rgba(0, 0, 0, 0.25) 78%, transparent 100%);
-  -webkit-mask-image: radial-gradient(ellipse 90% 85% at 50% 45%, rgba(0, 0, 0, 0.9) 0%, rgba(0, 0, 0, 0.25) 78%, transparent 100%);
-}
-
-.aquatic-glass-card {
+.clay-card {
   border-radius: 1.25rem;
-  border: 1px solid color-mix(in srgb, var(--border) 82%, var(--primary) 18%);
-  background: color-mix(in srgb, var(--card) 86%, transparent);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid var(--border);
+  background-color: var(--card);
   box-shadow:
-    0 14px 36px -14px color-mix(in srgb, var(--primary) 18%, rgba(0, 0, 0, 0.08)),
-    inset 0 1px 0 color-mix(in srgb, #ffffff 65%, transparent);
+    0 10px 28px -12px rgba(10, 14, 28, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.35);
 }
 
-:root[data-theme='dark'] .aquatic-glass-card {
-  background: color-mix(in srgb, var(--card) 78%, transparent);
+:root[data-theme='dark'] .clay-card {
   box-shadow:
-    0 18px 42px -16px rgba(0, 0, 0, 0.52),
-    inset 0 1px 0 color-mix(in srgb, var(--primary) 16%, transparent);
+    0 16px 36px -14px rgba(0, 0, 0, 0.48),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+@keyframes hudFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes hudPopIn {
+  from {
+    opacity: 0;
+    transform: scale(0.95) translate3d(0, 6px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+}
+
+@keyframes hudSlideRight {
+  from {
+    opacity: 0;
+    transform: translate3d(18px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes hudSlideUp {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 22px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.hud-backdrop {
+  animation: hudFadeIn 140ms ease-out both;
+}
+
+.hud-popover {
+  animation: hudPopIn 150ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.hud-panel-right {
+  animation: hudSlideRight 160ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.hud-panel-bottom {
+  animation: hudSlideUp 160ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 /* =========================================================================
-   Floating, Seaweed & Water Motion Keyframes
-   ========================================================================= */
-@keyframes etherealFloatA {
-  0%,
-  100% {
-    transform: translate3d(0, 0, 0);
-  }
-  50% {
-    transform: translate3d(0, -8px, 0);
-  }
-}
-
-@keyframes etherealFloatB {
-  0%,
-  100% {
-    transform: translate3d(0, 0, 0);
-  }
-  50% {
-    transform: translate3d(0, 7px, 0);
-  }
-}
-
-@keyframes seaweedSwayA {
-  0%,
-  100% {
-    transform: rotate(0deg);
-  }
-  42% {
-    transform: rotate(3.2deg);
-  }
-  74% {
-    transform: rotate(-1.8deg);
-  }
-}
-
-@keyframes seaweedSwayB {
-  0%,
-  100% {
-    transform: rotate(0deg);
-  }
-  38% {
-    transform: rotate(-3deg);
-  }
-  72% {
-    transform: rotate(2deg);
-  }
-}
-
-@keyframes bubbleDrift {
-  0% {
-    transform: translate3d(0, 4px, 0) scale(0.85);
-    opacity: 0;
-  }
-  25% {
-    opacity: 0.7;
-  }
-  80% {
-    opacity: 0.45;
-  }
-  100% {
-    transform: translate3d(2px, -16px, 0) scale(1.1);
-    opacity: 0;
-  }
-}
-
-.ethereal-float-a {
-  animation: etherealFloatA 6.4s ease-in-out infinite;
-}
-
-.ethereal-float-b {
-  animation: etherealFloatB 7.2s ease-in-out infinite;
-}
-
-.seaweed-sway-a {
-  transform-box: fill-box;
-  transform-origin: bottom center;
-  animation: seaweedSwayA 5.8s ease-in-out infinite;
-}
-
-.seaweed-sway-b {
-  transform-box: fill-box;
-  transform-origin: bottom center;
-  animation: seaweedSwayB 6.8s ease-in-out infinite;
-}
-
-.bubble-drift {
-  animation: bubbleDrift 4.4s ease-in-out infinite;
-}
-
-/* View Transition API circular reveal */
-::view-transition-old(root),
-::view-transition-new(root) {
-  animation: none;
-  mix-blend-mode: normal;
-}
-
-::view-transition-new(root) {
-  z-index: 9999;
-}
-
-/* =========================================================================
-   Organic Liquid Shimmer Skeleton (60fps GPU-composited soft water wave)
+   Soft Clay Shimmer Skeleton (60fps GPU-composited, zero CSS blur filter)
    ========================================================================= */
 @keyframes organicLiquidShimmer {
   0% {
@@ -280,9 +201,9 @@
   background: linear-gradient(
     135deg,
     color-mix(in srgb, var(--muted) 88%, var(--primary) 6%),
-    color-mix(in srgb, var(--muted) 94%, var(--water-light) 8%)
+    color-mix(in srgb, var(--muted) 94%, var(--chestnut) 6%)
   );
-  border: 1px solid color-mix(in srgb, var(--border) 50%, transparent);
+  border: 1px solid color-mix(in srgb, var(--border) 55%, transparent);
 }
 
 .organic-skeleton--card {
@@ -297,41 +218,18 @@
   background: linear-gradient(
     102deg,
     transparent 0%,
-    color-mix(in srgb, var(--primary) 6%, transparent) 18%,
-    color-mix(in srgb, var(--primary) 16%, transparent) 38%,
-    color-mix(in srgb, var(--water-light) 28%, color-mix(in srgb, var(--primary) 24%, transparent)) 50%,
-    color-mix(in srgb, var(--primary) 16%, transparent) 62%,
-    color-mix(in srgb, var(--primary) 6%, transparent) 82%,
+    color-mix(in srgb, var(--primary) 8%, transparent) 22%,
+    color-mix(in srgb, var(--primary) 20%, transparent) 50%,
+    color-mix(in srgb, var(--primary) 8%, transparent) 78%,
     transparent 100%
   );
   border-radius: 9999px;
-  animation: organicLiquidShimmer 1.75s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  animation: organicLiquidShimmer 1.65s cubic-bezier(0.4, 0, 0.2, 1) infinite;
   animation-delay: var(--skeleton-delay, 0ms);
 }
 
-:root[data-theme='dark'] .organic-skeleton {
-  background: linear-gradient(
-    135deg,
-    color-mix(in srgb, var(--muted) 92%, #000000),
-    color-mix(in srgb, var(--muted) 86%, var(--primary) 8%)
-  );
-}
-
-:root[data-theme='dark'] .organic-skeleton-wave {
-  background: linear-gradient(
-    102deg,
-    transparent 0%,
-    color-mix(in srgb, var(--primary) 8%, transparent) 18%,
-    color-mix(in srgb, var(--primary) 18%, transparent) 38%,
-    color-mix(in srgb, var(--water-light) 32%, color-mix(in srgb, var(--primary) 28%, transparent)) 50%,
-    color-mix(in srgb, var(--primary) 18%, transparent) 62%,
-    color-mix(in srgb, var(--primary) 8%, transparent) 82%,
-    transparent 100%
-  );
-}
-
 /* =========================================================================
-   60fps Pure-CSS Bouncy Icon & Squishy Pill Micro-Interactions
+   60fps Pure-CSS Icon & Button Micro-Interactions
    ========================================================================= */
 @keyframes motionIconPop {
   0% {
@@ -351,29 +249,29 @@
   align-items: center;
   justify-content: center;
   line-height: 1;
-  transition: transform 240ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  transition: transform 180ms cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 .motion-icon--active {
-  animation: motionIconPop 280ms cubic-bezier(0.22, 1, 0.36, 1);
+  animation: motionIconPop 220ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .motion-icon--pop:hover,
 button:hover > .motion-icon--pop,
 a:hover > .motion-icon--pop {
-  transform: scale(1.12);
+  transform: scale(1.1);
 }
 
 .motion-icon--tilt:hover,
 button:hover > .motion-icon--tilt,
 a:hover > .motion-icon--tilt {
-  transform: rotate(-10deg) scale(1.12);
+  transform: rotate(-8deg) scale(1.1);
 }
 
 .motion-icon--spin:hover,
 button:hover > .motion-icon--spin,
 a:hover > .motion-icon--spin {
-  transform: rotate(180deg) scale(1.06);
+  transform: rotate(180deg) scale(1.05);
 }
 
 .motion-icon--nudge-right:hover,
@@ -391,13 +289,13 @@ a:hover > .motion-icon--nudge-down {
 .motion-icon--bounce:hover,
 button:hover > .motion-icon--bounce,
 a:hover > .motion-icon--bounce {
-  transform: translate3d(0, -2.5px, 0) scale(1.08);
+  transform: translate3d(0, -2px, 0) scale(1.06);
 }
 
 .motion-icon--pulse:hover,
 button:hover > .motion-icon--pulse,
 a:hover > .motion-icon--pulse {
-  transform: scale(1.14);
+  transform: scale(1.12);
 }
 
 .motion-icon:active,
@@ -407,108 +305,21 @@ a:active > .motion-icon {
 }
 
 .squishy-pill {
-  transition: transform 280ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  transition: transform 180ms cubic-bezier(0.34, 1.56, 0.64, 1);
   transform-origin: center center;
 }
 
 .squishy-pill:active {
-  transform: scaleX(1.045) scaleY(0.925) !important;
-  transition: transform 90ms ease-out !important;
-}
-
-/* =========================================================================
-   Otti Soft Vector Otter Mascot Animations
-   ========================================================================= */
-@keyframes ottiTailSway {
-  0%,
-  100% {
-    transform: rotate(0deg);
-  }
-  50% {
-    transform: rotate(7deg);
-  }
-}
-
-@keyframes ottiBlink {
-  0%,
-  90%,
-  100% {
-    transform: scaleY(1);
-  }
-  95% {
-    transform: scaleY(0.12);
-  }
-}
-
-@keyframes ottiEarWiggle {
-  0%,
-  84%,
-  100% {
-    transform: rotate(0deg);
-  }
-  88% {
-    transform: rotate(-7deg);
-  }
-  94% {
-    transform: rotate(5deg);
-  }
-}
-
-@keyframes ottiFloat {
-  0%,
-  100% {
-    transform: translateY(0px);
-  }
-  50% {
-    transform: translateY(-3px);
-  }
-}
-
-.otti-tail {
-  transform-box: fill-box;
-  transform-origin: left center;
-  animation: ottiTailSway 3.4s ease-in-out infinite;
-}
-
-.otti-eyes {
-  transform-box: fill-box;
-  transform-origin: center center;
-  animation: ottiBlink 5.2s ease-in-out infinite;
-}
-
-.otti-ear-left {
-  transform-box: fill-box;
-  transform-origin: bottom right;
-  animation: ottiEarWiggle 6.2s ease-in-out infinite;
-}
-
-.otti-ear-right {
-  transform-box: fill-box;
-  transform-origin: bottom left;
-  animation: ottiEarWiggle 6.2s ease-in-out 0.25s infinite;
-}
-
-.otti-float {
-  animation: ottiFloat 2.8s ease-in-out infinite;
+  transform: scale(0.96) !important;
+  transition: transform 80ms ease-out !important;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .organic-skeleton-wave {
-    animation: none !important;
-    opacity: 0.2;
-    transform: translate3d(20%, 0, 0);
-  }
-
-  .ethereal-float-a,
-  .ethereal-float-b,
-  .seaweed-sway-a,
-  .seaweed-sway-b,
-  .bubble-drift,
-  .otti-tail,
-  .otti-eyes,
-  .otti-ear-left,
-  .otti-ear-right,
-  .otti-float,
+  .organic-skeleton-wave,
+  .hud-backdrop,
+  .hud-popover,
+  .hud-panel-right,
+  .hud-panel-bottom,
   .motion-icon--active {
     animation: none !important;
   }

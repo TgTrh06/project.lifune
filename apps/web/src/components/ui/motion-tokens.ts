@@ -1,5 +1,5 @@
 /**
- * Centralized Lifune Aquatic Bouncy Spring Tokens
+ * Centralized Lifune Cozy Clay Spring Tokens
  * Tuned for crisp, playful elastic bounce (~260-320ms settle) at 60fps.
  */
 export const BOUNCY_SPRING = {
