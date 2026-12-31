@@ -2,14 +2,13 @@ import type { Metadata, Viewport } from 'next';
 import './globals.css';
 import { ThemeProvider } from '@/providers/theme-provider';
 import { I18nProvider } from '@/providers/i18n-provider';
-import { WorkspaceProvider } from '@/providers/workspace-provider';
 import { CompanionProvider } from '@/providers/companion-provider';
 import { ShellGate } from '@/components/layout/shell-gate';
 
 export const metadata: Metadata = {
   title: 'Lifune — Chỉnh nhịp sống mỗi ngày',
   description:
-    'Life + Tune: dreamy personal & shared life management with customizable SVG characters, peeking reminders, Star Jar, Focus Buddy, and Marten Multi-Agent AI.',
+    'Life + Tune: open personal life management with custom SVG characters, friends list, peeking reminders, immersive Focus venues, Star Jar, and Marten AI.',
   appleWebApp: {
     capable: true,
     statusBarStyle: 'default',
@@ -68,11 +67,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         <ThemeProvider>
           <I18nProvider>
-            <WorkspaceProvider>
-              <CompanionProvider>
-                <ShellGate>{children}</ShellGate>
-              </CompanionProvider>
-            </WorkspaceProvider>
+            <CompanionProvider>
+              <ShellGate>{children}</ShellGate>
+            </CompanionProvider>
           </I18nProvider>
         </ThemeProvider>
       </body>

@@ -83,7 +83,7 @@ export const vi = {
   dashboard: {
     title: 'Hôm nay',
     greeting: 'Chào bạn',
-    subtitle: 'Một không gian sống nhẹ nhàng, nơi nhân vật riêng luôn ngó vào nhắc bạn đúng lúc.',
+    subtitle: 'Một không gian cá nhân thoáng nhẹ — kết bạn, ngồi Focus chung và giữ nhịp sống mỗi ngày.',
     heroBadge: 'Dữ liệu tương tác mẫu · Nối DB ở Phase 2',
     skeletonPreviewOn: 'Đang xem Skeleton',
     skeletonPreviewOff: 'Xem thử Skeleton',

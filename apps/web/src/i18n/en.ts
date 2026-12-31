@@ -83,7 +83,7 @@ export const en = {
   dashboard: {
     title: 'Today',
     greeting: 'Welcome back',
-    subtitle: 'A calm, slightly dreamy space where your custom character peeks in right on cue.',
+    subtitle: 'A calm personal space — add friends, sit together in Focus venues, and tune your rhythm.',
     heroBadge: 'Interactive preview · Live DB in Phase 2',
     skeletonPreviewOn: 'Viewing Skeleton',
     skeletonPreviewOff: 'Preview Skeleton',

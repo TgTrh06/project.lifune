@@ -26,6 +26,7 @@ import {
   OUTFIT_COLOR_HEX,
   SKIN_TONE_HEX,
 } from '@/components/character/character-avatar';
+import { SlidingTabs } from '@/components/ui/sliding-tabs';
 import { useCompanion } from '@/providers/companion-provider';
 import { useI18n } from '@/providers/i18n-provider';
 import { cn } from '@/lib/utils';
@@ -318,31 +319,19 @@ export function AvatarStudioDrawer() {
             </label>
           </div>
 
-          {/* Category Tabs */}
-          <div className="grid grid-cols-4 gap-1 rounded-full border border-border bg-muted/60 p-1">
-            {(
-              [
-                ['face', locale === 'en' ? 'Face' : 'Mặt'],
-                ['hair', locale === 'en' ? 'Hair' : 'Tóc'],
-                ['style', locale === 'en' ? 'Outfit' : 'Đồ'],
-                ['extras', locale === 'en' ? 'Extras' : 'Phụ kiện'],
-              ] as const
-            ).map(([key, label]) => (
-              <button
-                key={key}
-                type="button"
-                onClick={() => setTab(key)}
-                className={cn(
-                  'btn-soft cursor-pointer rounded-full py-1.5 text-xs font-medium',
-                  tab === key
-                    ? 'bg-card text-foreground shadow-sm'
-                    : 'text-muted-foreground hover:text-foreground',
-                )}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
+          {/* Category Tabs (Verune gliding SlidingTabs) */}
+          <SlidingTabs
+            items={[
+              { value: 'face' as const, label: locale === 'en' ? 'Face' : 'Mặt' },
+              { value: 'hair' as const, label: locale === 'en' ? 'Hair' : 'Tóc' },
+              { value: 'style' as const, label: locale === 'en' ? 'Outfit' : 'Đồ' },
+              { value: 'extras' as const, label: locale === 'en' ? 'Extras' : 'Phụ kiện' },
+            ]}
+            value={tab}
+            onChange={(next) => setTab(next)}
+            ariaLabel={locale === 'en' ? 'Avatar layers' : 'Lớp nhân vật'}
+            className="w-full"
+          />
 
           {/* Layer Controls */}
           {tab === 'face' && (

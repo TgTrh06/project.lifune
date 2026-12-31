@@ -4,6 +4,7 @@ import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Lock, MailOpen, Plus, Sparkles, Star, X } from 'lucide-react';
 import type { StarJarColor } from '@lifune/shared';
+import { SlidingTabs } from '@/components/ui/sliding-tabs';
 import { MartenMascot } from '@/components/marten/marten-mascot';
 import { useCompanion } from '@/providers/companion-provider';
 import { useI18n } from '@/providers/i18n-provider';
@@ -182,31 +183,19 @@ export function StarJarDrawer() {
           </button>
         </div>
 
-        {/* Tabs */}
+        {/* Tabs (Verune gliding SlidingTabs) */}
         <div className="shrink-0 px-5 pt-3">
-          <div className="grid grid-cols-3 gap-1 rounded-full border border-border bg-muted/60 p-1">
-            {(
-              [
-                ['jar', locale === 'en' ? 'Star Jar' : 'Hũ sao'],
-                ['postcard', locale === 'en' ? 'Postcard' : 'Bưu thiếp'],
-                ['capsule', locale === 'en' ? 'Capsules' : 'Hộp thư'],
-              ] as const
-            ).map(([id, label]) => (
-              <button
-                key={id}
-                type="button"
-                onClick={() => setStarJarTab(id)}
-                className={cn(
-                  'btn-soft cursor-pointer rounded-full py-1.5 text-xs font-medium',
-                  starJarTab === id
-                    ? 'bg-card text-foreground shadow-sm'
-                    : 'text-muted-foreground hover:text-foreground',
-                )}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
+          <SlidingTabs
+            items={[
+              { value: 'jar' as const, label: locale === 'en' ? 'Star Jar' : 'Hũ sao', count: starJar.length },
+              { value: 'postcard' as const, label: locale === 'en' ? 'Postcard' : 'Bưu thiếp' },
+              { value: 'capsule' as const, label: locale === 'en' ? 'Capsules' : 'Hộp thư', count: timeCapsules.length },
+            ]}
+            value={starJarTab}
+            onChange={(next) => setStarJarTab(next)}
+            ariaLabel={locale === 'en' ? 'Star Jar tabs' : 'Mục Hũ sao'}
+            className="w-full"
+          />
         </div>
 
         <div className="flex-1 space-y-4 overflow-y-auto px-5 py-4 pb-[calc(1.5rem+env(safe-area-inset-bottom))]">

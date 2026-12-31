@@ -6,11 +6,11 @@ import Link from 'next/link';
 import { ArrowRight, MessageSquare, Sparkles, X } from 'lucide-react';
 import { MartenMascot } from '@/components/marten/marten-mascot';
 import { useI18n } from '@/providers/i18n-provider';
-import { getSpaceDisplayName, useWorkspace } from '@/providers/workspace-provider';
+import { useCompanion } from '@/providers/companion-provider';
 
 export function QuickAiDrawer({ open, onClose }: { open: boolean; onClose: () => void }) {
-  const { locale, t } = useI18n();
-  const { activeSpace } = useWorkspace();
+  const { t } = useI18n();
+  const { authUser } = useCompanion();
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
@@ -53,7 +53,7 @@ export function QuickAiDrawer({ open, onClose }: { open: boolean; onClose: () =>
           <div className="inline-flex items-center gap-1.5 rounded-full border border-primary/25 bg-accent px-3 py-1 text-[0.7rem] font-medium text-primary">
             <Sparkles className="h-3.5 w-3.5" />
             <span>
-              {t.aiDrawer.badge} · {getSpaceDisplayName(activeSpace, locale)}
+              {t.aiDrawer.badge} · @{authUser.username}
             </span>
           </div>
 

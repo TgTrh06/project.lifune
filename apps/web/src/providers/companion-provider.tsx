@@ -10,35 +10,99 @@ import React, {
 } from 'react';
 import {
   DEFAULT_AVATAR_COMPANION,
+  DEFAULT_AVATAR_FOURTH,
   DEFAULT_AVATAR_PRIMARY,
+  DEFAULT_AVATAR_THIRD,
   type AvatarConfig,
   type AvatarExpression,
   type CharacterMemberProfile,
   type FocusActivity,
   type FocusAmbience,
+  type FocusTaskItem,
+  type FocusVenue,
+  type FocusViewMode,
+  type FriendProfile,
+  type FriendRequest,
   type PeekReminder,
   type PeekReminderTone,
   type StarJarColor,
   type StarJarEntry,
   type StarJarSource,
   type TimeCapsule,
+  type TransactionType,
+  type UserPrivacySettings,
 } from '@lifune/shared';
 import type { CharacterReactionProp } from '@/components/character/character-avatar';
 import {
   focusAmbience,
   playBubblePopSfx,
   playCelebrateSfx,
+  playCheerSfx,
   playKnockSfx,
   playStarChimeSfx,
 } from '@/lib/companion-audio';
 import { useTheme } from '@/providers/theme-provider';
-import { useWorkspace } from '@/providers/workspace-provider';
 
-const STORAGE_KEY = 'lifune.companion.v1';
+const STORAGE_KEY = 'lifune.companion.v2';
+
+export const VENUE_DEFAULT_AMBIENCE: Record<FocusVenue, FocusAmbience> = {
+  'coffee-shop': 'cafe',
+  'sunset-library': 'library',
+  'starry-window': 'brown-noise',
+  'pine-cabin': 'forest',
+};
+
+export interface AuthUserProfile {
+  isAuthenticated: boolean;
+  isDemoMode: boolean;
+  email: string;
+  username: string;
+  friendCode: string;
+  name: string;
+  tagline: string;
+  avatar: AvatarConfig;
+  privacy: UserPrivacySettings;
+}
+
+export interface DemoTaskItem {
+  id: string;
+  title: string;
+  tag: string;
+  dueLabel: string;
+  priority: 'high' | 'normal' | 'low';
+  done: boolean;
+}
+
+export interface DemoHabitItem {
+  id: string;
+  title: string;
+  targetDays: number;
+  days: boolean[];
+}
+
+export interface DemoMealItem {
+  id: string;
+  name: string;
+  kcal: number;
+  protein: number;
+  carbs: number;
+  fat: number;
+  time: string;
+}
+
+export interface DemoTransactionItem {
+  id: string;
+  title: string;
+  type: TransactionType;
+  amountVnd: number;
+  category: string;
+  dateLabel: string;
+}
 
 export interface LivingMetrics {
   waterCups: number;
   mealsLogged: number;
+  budgetLimitVnd: number;
   budgetPercent: number;
   habitStreakDays: number;
   tasksDoneToday: number;
@@ -53,145 +117,42 @@ export interface LivingReaction {
 }
 
 export interface FocusState {
-  open: boolean;
+  viewMode: FocusViewMode;
   running: boolean;
   durationMinutes: 15 | 25 | 45;
   remainingSeconds: number;
+  venue: FocusVenue;
+  mode: 'solo' | 'friends';
+  invitedFriendIds: string[];
+  cheeredFriendId: string | null;
   activity: FocusActivity;
-  withBuddy: boolean;
   ambience: FocusAmbience;
+  ambienceVolume: number;
+  checklist: FocusTaskItem[];
 }
 
-interface PersistedCompanionState {
-  members: CharacterMemberProfile[];
+interface PersistedState {
+  authUser: AuthUserProfile;
+  friends: FriendProfile[];
+  friendRequests: FriendRequest[];
   activeActorId: string;
   reminders: PeekReminder[];
   dndEnabled: boolean;
-  livingMetrics: LivingMetrics;
+  waterCups: number;
+  budgetLimitVnd: number;
+  budgetOverridePercent: number | null;
+  tasks: DemoTaskItem[];
+  habits: DemoHabitItem[];
+  meals: DemoMealItem[];
+  transactions: DemoTransactionItem[];
   starJar: StarJarEntry[];
   timeCapsules: TimeCapsule[];
+  focusChecklist: FocusTaskItem[];
 }
 
-function buildSeedState(): PersistedCompanionState {
-  const now = Date.now();
-  const hourMs = 3_600_000;
-  const dayMs = 86_400_000;
-
-  return {
-    members: [
-      {
-        id: 'member-1',
-        name: 'Minh',
-        tagline: 'Đang giữ nhịp sống nhẹ nhàng',
-        avatar: { ...DEFAULT_AVATAR_PRIMARY },
-      },
-      {
-        id: 'member-2',
-        name: 'Linh',
-        tagline: 'Thích trà sữa ít đường & ngắm hoàng hôn',
-        avatar: { ...DEFAULT_AVATAR_COMPANION },
-      },
-    ],
-    activeActorId: 'member-1',
-    reminders: [
-      {
-        id: 'peek-seed-1',
-        senderId: 'member-2',
-        recipientId: 'member-1',
-        message: 'Cốc cốc! Ngồi lâu rồi đó, uống 1 ngụm nước đi nào!',
-        tone: 'knock',
-        createdAt: new Date(now - 12 * 60_000).toISOString(),
-        repliedCount: 0,
-      },
-      {
-        id: 'peek-seed-2',
-        senderId: 'member-2',
-        recipientId: 'member-1',
-        message: 'Tối nay mình chốt danh sách việc chung tuần sau nha.',
-        tone: 'gentle',
-        createdAt: new Date(now - 2 * hourMs).toISOString(),
-        repliedCount: 0,
-      },
-    ],
-    dndEnabled: false,
-    livingMetrics: {
-      waterCups: 4,
-      mealsLogged: 1,
-      budgetPercent: 62,
-      habitStreakDays: 7,
-      tasksDoneToday: 2,
-    },
-    starJar: [
-      {
-        id: 'star-1',
-        source: 'habit',
-        label: 'Giữ streak đọc sách 7 ngày',
-        color: 'butter',
-        authorId: 'member-1',
-        createdAt: new Date(now - 4 * dayMs).toISOString(),
-      },
-      {
-        id: 'star-2',
-        source: 'task',
-        label: 'Hoàn thành dọn gọn hộp thư',
-        color: 'mint',
-        authorId: 'member-1',
-        createdAt: new Date(now - 3 * dayMs).toISOString(),
-      },
-      {
-        id: 'star-3',
-        source: 'focus',
-        label: 'Phiên Focus 25p sáng thứ Tư',
-        color: 'sky',
-        authorId: 'member-1',
-        createdAt: new Date(now - 2 * dayMs).toISOString(),
-      },
-      {
-        id: 'star-4',
-        source: 'nudge',
-        label: 'Nhắc nhau uống đủ nước',
-        color: 'peach',
-        authorId: 'member-2',
-        createdAt: new Date(now - 1.5 * dayMs).toISOString(),
-      },
-      {
-        id: 'star-5',
-        source: 'memory',
-        label: 'Buổi chiều gió mát thật dễ chịu',
-        color: 'lavender',
-        authorId: 'member-2',
-        createdAt: new Date(now - 20 * hourMs).toISOString(),
-      },
-      {
-        id: 'star-6',
-        source: 'task',
-        label: 'Lên kế hoạch chi tiêu tháng mới',
-        color: 'rose',
-        authorId: 'member-1',
-        createdAt: new Date(now - 5 * hourMs).toISOString(),
-      },
-    ],
-    timeCapsules: [
-      {
-        id: 'cap-ready',
-        authorId: 'member-2',
-        recipientId: 'member-1',
-        title: 'Lời nhắn đầu tháng trước',
-        body: 'Nếu hôm nay có hơi mệt một chút thì đừng vội nhé. Cậu đã đi xa hơn tháng trước rất nhiều rồi đó — làm một ly trà ấm rồi tự thưởng mình 10 phút nghỉ ngơi nha!',
-        unlockAt: new Date(now - 2 * dayMs).toISOString(),
-        createdAt: new Date(now - 32 * dayMs).toISOString(),
-      },
-      {
-        id: 'cap-future',
-        authorId: 'member-1',
-        recipientId: 'member-1',
-        title: 'Hộp thư gửi 30 ngày sau',
-        body: 'Chào cậu của tháng tới! Hy vọng thói quen ngủ trước 11h vẫn đang được giữ đều và quỹ du lịch đã tăng thêm kha khá. Nhớ thả thêm sao cho bản thân nhé.',
-        unlockAt: new Date(now + 30 * dayMs).toISOString(),
-        createdAt: new Date(now - 1 * dayMs).toISOString(),
-      },
-    ],
-  };
+function makeFriendCode(): string {
+  const num = Math.floor(1000 + Math.random() * 9000);
+  return `LF-${num}`;
 }
 
 function pickRandom<T>(list: readonly T[]): T {
@@ -257,17 +218,213 @@ const AVATAR_POOLS = {
   backdropColor: ['cream', 'mint', 'blush', 'sky', 'lavender', 'sunset'] as const,
 };
 
+function buildSeedState(): PersistedState {
+  const now = Date.now();
+  const hourMs = 3_600_000;
+  const dayMs = 86_400_000;
+
+  return {
+    authUser: {
+      isAuthenticated: true,
+      isDemoMode: true,
+      email: 'minh@lifune.app',
+      username: 'minh.tune',
+      friendCode: 'LF-8429',
+      name: 'Minh',
+      tagline: 'Giữ nhịp sống êm và vui mỗi ngày',
+      avatar: { ...DEFAULT_AVATAR_PRIMARY },
+      privacy: {
+        friendRequests: 'EVERYONE',
+        peekingReminders: 'FRIENDS_ONLY',
+        shareFreeBusy: true,
+      },
+    },
+    friends: [
+      {
+        id: 'friend-linh',
+        username: 'linh.mist',
+        friendCode: 'LF-2041',
+        name: 'Linh',
+        tagline: 'Trà ô long & ngắm hoàng hôn',
+        status: 'focusing',
+        focusVenue: 'coffee-shop',
+        focusTask: 'Đọc nốt chương 4',
+        shareFreeBusy: true,
+        favorite: true,
+        avatar: { ...DEFAULT_AVATAR_COMPANION },
+      },
+      {
+        id: 'friend-an',
+        username: 'an.nhien',
+        friendCode: 'LF-5518',
+        name: 'An Nhiên',
+        tagline: 'Vẽ màu nước & nghe mưa rơi',
+        status: 'focusing',
+        focusVenue: 'sunset-library',
+        focusTask: 'Phác thảo bìa sổ tay',
+        shareFreeBusy: true,
+        favorite: false,
+        avatar: { ...DEFAULT_AVATAR_THIRD },
+      },
+      {
+        id: 'friend-khoa',
+        username: 'khoa.dev',
+        friendCode: 'LF-7392',
+        name: 'Khoa',
+        tagline: 'Tập gym đều & build side-project',
+        status: 'online',
+        focusVenue: 'starry-window',
+        focusTask: 'Viết tài liệu API',
+        shareFreeBusy: false,
+        favorite: false,
+        avatar: { ...DEFAULT_AVATAR_FOURTH },
+      },
+    ],
+    friendRequests: [
+      {
+        id: 'req-in-1',
+        direction: 'incoming',
+        username: 'huy.sky',
+        name: 'Huy',
+        note: 'Mình thấy mã bạn bè của cậu — kết bạn ngồi Focus chung nhé!',
+        avatar: { ...DEFAULT_AVATAR_FOURTH, hairColor: 'chestnut', outfitColor: 'pine', hat: 'beanie' },
+        status: 'PENDING',
+        createdAt: new Date(now - 3 * hourMs).toISOString(),
+      },
+      {
+        id: 'req-out-1',
+        direction: 'outgoing',
+        username: 'vy.clouds',
+        name: 'Vy',
+        note: 'Chào cậu, kết bạn trên Lifune nha!',
+        avatar: { ...DEFAULT_AVATAR_THIRD, hairColor: 'rose-pastel', outfitColor: 'peach' },
+        status: 'PENDING',
+        createdAt: new Date(now - 18 * hourMs).toISOString(),
+      },
+    ],
+    activeActorId: 'self',
+    reminders: [
+      {
+        id: 'peek-seed-1',
+        senderId: 'friend-linh',
+        recipientId: 'self',
+        message: 'Cốc cốc! Ngồi lâu rồi đó, uống 1 ngụm nước đi nào!',
+        tone: 'knock',
+        createdAt: new Date(now - 14 * 60_000).toISOString(),
+        repliedCount: 0,
+      },
+      {
+        id: 'peek-seed-2',
+        senderId: 'friend-an',
+        recipientId: 'self',
+        message: 'Tớ đang ở Thư viện hoàng hôn nè, vào ngồi Focus chung không?',
+        tone: 'gentle',
+        createdAt: new Date(now - 2 * hourMs).toISOString(),
+        repliedCount: 0,
+      },
+    ],
+    dndEnabled: false,
+    waterCups: 4,
+    budgetLimitVnd: 15_000_000,
+    budgetOverridePercent: null,
+    tasks: [
+      { id: 't-1', title: 'Hoàn thiện kế hoạch tuần mới', tag: 'Cá nhân', dueLabel: 'Hôm nay', priority: 'high', done: true },
+      { id: 't-2', title: 'Trả lời tin nhắn & hẹn lịch cà phê', tag: 'Xã hội', dueLabel: 'Hôm nay', priority: 'normal', done: true },
+      { id: 't-3', title: 'Đọc 20 trang sách buổi tối', tag: 'Học tập', dueLabel: '21:00', priority: 'normal', done: false },
+      { id: 't-4', title: 'Dọn gọn file tài liệu trên máy', tag: 'Việc nhà', dueLabel: 'Ngày mai', priority: 'low', done: false },
+      { id: 't-5', title: 'Kiểm tra lại ngân sách tháng', tag: 'Tài chính', dueLabel: 'Thứ 6', priority: 'high', done: false },
+    ],
+    habits: [
+      { id: 'h-1', title: 'Đọc sách 20 phút', targetDays: 6, days: [true, true, true, true, true, true, true] },
+      { id: 'h-2', title: 'Uống đủ 8 ly nước', targetDays: 7, days: [true, true, false, true, true, true, false] },
+      { id: 'h-3', title: 'Tập thể dục 35 phút', targetDays: 4, days: [true, false, true, false, true, true, false] },
+      { id: 'h-4', title: 'Ngủ trước 23:30', targetDays: 5, days: [true, true, true, false, true, false, true] },
+    ],
+    meals: [
+      { id: 'm-1', name: 'Bữa sáng yến mạch & trứng', kcal: 540, protein: 34, carbs: 58, fat: 18, time: '07:45' },
+      { id: 'm-2', name: '200g ức gà & 150g cơm trắng', kcal: 590, protein: 64, carbs: 52, fat: 11, time: '12:15' },
+    ],
+    transactions: [
+      { id: 'tx-1', title: 'Lương / Thu nhập tháng', type: 'INCOME', amountVnd: 22_000_000, category: 'Thu nhập', dateLabel: '01/12' },
+      { id: 'tx-2', title: 'Ăn uống & đi chợ', type: 'EXPENSE', amountVnd: 4_850_000, category: 'Ăn uống', dateLabel: '18/12' },
+      { id: 'tx-3', title: 'Thuê nhà & điện nước', type: 'EXPENSE', amountVnd: 3_570_000, category: 'Sinh hoạt', dateLabel: '05/12' },
+      { id: 'tx-4', title: 'Chuyển sang quỹ tiết kiệm', type: 'TRANSFER', amountVnd: 4_000_000, category: 'Chuyển khoản', dateLabel: '06/12' },
+    ],
+    starJar: [
+      { id: 'star-1', source: 'habit', label: 'Giữ streak đọc sách 7 ngày', color: 'butter', authorId: 'self', createdAt: new Date(now - 4 * dayMs).toISOString() },
+      { id: 'star-2', source: 'task', label: 'Hoàn thành dọn gọn hộp thư', color: 'mint', authorId: 'self', createdAt: new Date(now - 3 * dayMs).toISOString() },
+      { id: 'star-3', source: 'focus', label: 'Phiên Focus 25p ở Quán Cà Phê Mưa', color: 'sky', authorId: 'self', createdAt: new Date(now - 2 * dayMs).toISOString() },
+      { id: 'star-4', source: 'nudge', label: 'Linh nhắc uống đủ nước', color: 'peach', authorId: 'friend-linh', createdAt: new Date(now - 1.5 * dayMs).toISOString() },
+      { id: 'star-5', source: 'memory', label: 'Hoàng hôn hôm nay màu đẹp quá', color: 'lavender', authorId: 'self', createdAt: new Date(now - 20 * hourMs).toISOString() },
+      { id: 'star-6', source: 'task', label: 'Lên kế hoạch chi tiêu tháng mới', color: 'rose', authorId: 'self', createdAt: new Date(now - 5 * hourMs).toISOString() },
+    ],
+    timeCapsules: [
+      {
+        id: 'cap-ready',
+        authorId: 'friend-linh',
+        recipientId: 'self',
+        title: 'Lời nhắn đầu tháng trước',
+        body: 'Nếu hôm nay có hơi mệt một chút thì đừng vội nhé. Cậu đã đi xa hơn tháng trước rất nhiều rồi đó — làm một ly trà ấm rồi tự thưởng mình 10 phút nghỉ ngơi nha!',
+        unlockAt: new Date(now - 2 * dayMs).toISOString(),
+        createdAt: new Date(now - 32 * dayMs).toISOString(),
+      },
+      {
+        id: 'cap-future',
+        authorId: 'self',
+        recipientId: 'self',
+        title: 'Hộp thư gửi 30 ngày sau',
+        body: 'Chào cậu của tháng tới! Hy vọng thói quen ngủ sớm vẫn đang được giữ đều và quỹ dự phòng tăng thêm kha khá.',
+        unlockAt: new Date(now + 30 * dayMs).toISOString(),
+        createdAt: new Date(now - 1 * dayMs).toISOString(),
+      },
+    ],
+    focusChecklist: [
+      { id: 'fc-1', title: 'Đọc 20 trang sách buổi tối', done: false },
+      { id: 'fc-2', title: 'Phác thảo note ý tưởng tuần tới', done: false },
+      { id: 'fc-3', title: 'Uống 1 ly nước ấm trước khi nghỉ', done: true },
+    ],
+  };
+}
+
 interface CompanionContextValue {
+  // Open Auth
+  authUser: AuthUserProfile;
+  registerAccount: (payload: {
+    email: string;
+    name: string;
+    username: string;
+    avatar: AvatarConfig;
+  }) => void;
+  loginAccount: (payload: { email: string; name?: string }) => void;
+  enterDemoMode: () => void;
+  logoutAccount: () => void;
+  updatePrivacy: (patch: Partial<UserPrivacySettings>) => void;
+  regenerateFriendCode: () => void;
+
+  // Characters & Demo Role Switcher
   members: CharacterMemberProfile[];
+  friends: FriendProfile[];
+  friendRequests: FriendRequest[];
+  pendingIncomingCount: number;
   activeActor: CharacterMemberProfile;
   otherMember: CharacterMemberProfile;
   activeActorId: string;
   setActiveActorId: (id: string) => void;
   toggleDemoActor: () => void;
   getMemberById: (id: string) => CharacterMemberProfile;
-  updateMemberProfile: (id: string, patch: Partial<Pick<CharacterMemberProfile, 'name' | 'tagline'>>) => void;
+  updateMemberProfile: (
+    id: string,
+    patch: Partial<Pick<CharacterMemberProfile, 'name' | 'tagline'>>,
+  ) => void;
   updateMemberAvatar: (id: string, patch: Partial<AvatarConfig>) => void;
   randomizeAvatar: (id: string) => void;
+
+  // Friend actions
+  sendFriendRequest: (query: string, note?: string) => { ok: boolean; error?: string };
+  acceptFriendRequest: (id: string) => void;
+  declineFriendRequest: (id: string) => void;
+  removeFriend: (id: string) => void;
+  toggleFavoriteFriend: (id: string) => void;
 
   // Peeking reminders & nudges
   reminders: PeekReminder[];
@@ -281,12 +438,28 @@ interface CompanionContextValue {
   toggleDnd: () => void;
   nextPeek: () => void;
   prevPeek: () => void;
-  sendReminder: (payload: { message: string; tone: PeekReminderTone; targetMemberId?: string }) => void;
+  sendReminder: (payload: {
+    message: string;
+    tone: PeekReminderTone;
+    targetMemberId?: string;
+  }) => void;
   completeReminder: (id: string) => void;
   snoozeReminder: (id: string, minutes?: number) => void;
   replyToReminder: (id: string, kind: 'boop' | 'heart') => void;
 
-  // Living reactions & interactive metrics
+  // Interactive Module Demo Data
+  tasks: DemoTaskItem[];
+  addTask: (title: string, tag?: string) => void;
+  toggleTask: (id: string) => void;
+  deleteTask: (id: string) => void;
+  habits: DemoHabitItem[];
+  toggleHabitDay: (habitId: string, dayIdx: number) => void;
+  meals: DemoMealItem[];
+  addQuickMeal: (meal: Omit<DemoMealItem, 'id'>) => void;
+  transactions: DemoTransactionItem[];
+  addQuickTransaction: (tx: Omit<DemoTransactionItem, 'id'>) => void;
+
+  // Living reactions
   livingMetrics: LivingMetrics;
   livingReaction: LivingReaction;
   drinkWater: () => void;
@@ -301,28 +474,43 @@ interface CompanionContextValue {
   addStar: (source: StarJarSource, label: string, color?: StarJarColor) => void;
   timeCapsules: TimeCapsule[];
   readyCapsulesCount: number;
-  createCapsule: (payload: { title: string; body: string; unlockAt: string; recipientId: string }) => void;
+  createCapsule: (payload: {
+    title: string;
+    body: string;
+    unlockAt: string;
+    recipientId: string;
+  }) => void;
   openCapsule: (id: string) => void;
 
-  // Focus Buddy
+  // 3-State Focus Room
   focus: FocusState;
+  setFocusViewMode: (mode: FocusViewMode) => void;
   setFocusOpen: (open: boolean) => void;
   startFocus: () => void;
   pauseFocus: () => void;
   resetFocus: () => void;
   setFocusDuration: (minutes: 15 | 25 | 45) => void;
+  setFocusVenue: (venue: FocusVenue) => void;
+  setFocusMode: (mode: 'solo' | 'friends') => void;
+  toggleInviteFriend: (friendId: string) => void;
+  cheerFriend: (friendId: string) => void;
   setFocusActivity: (activity: FocusActivity) => void;
-  toggleFocusBuddy: () => void;
   setFocusAmbience: (ambience: FocusAmbience) => void;
+  setFocusAmbienceVolume: (volume: number) => void;
+  addFocusTask: (title: string) => void;
+  toggleFocusTask: (id: string) => void;
+  removeFocusTask: (id: string) => void;
   completeFocusNow: () => void;
 
-  // Global drawer states
+  // Drawers
   studioOpen: boolean;
   setStudioOpen: (open: boolean) => void;
   studioMemberId: string;
   openStudioFor: (memberId?: string) => void;
   composerOpen: boolean;
   setComposerOpen: (open: boolean) => void;
+  composerTargetId: string | null;
+  openComposerFor: (memberId?: string) => void;
   starJarOpen: boolean;
   setStarJarOpen: (open: boolean) => void;
   starJarTab: 'jar' | 'postcard' | 'capsule';
@@ -334,52 +522,66 @@ const CompanionContext = createContext<CompanionContextValue | null>(null);
 
 export function CompanionProvider({ children }: { children: React.ReactNode }) {
   const { soundEnabled, resolvedSky } = useTheme();
-  const { workspaceType } = useWorkspace();
 
-  const [state, setState] = useState<PersistedCompanionState>(() => buildSeedState());
+  const [state, setState] = useState<PersistedState>(() => buildSeedState());
   const [hydrated, setHydrated] = useState(false);
 
   const [peekExpanded, setPeekExpanded] = useState(true);
   const [activePeekIndex, setActivePeekIndex] = useState(0);
   const [lastDroppedStarId, setLastDroppedStarId] = useState<string | null>(null);
 
-  // Drawers
   const [studioOpen, setStudioOpen] = useState(false);
-  const [studioMemberId, setStudioMemberId] = useState('member-1');
+  const [studioMemberId, setStudioMemberId] = useState('self');
   const [composerOpen, setComposerOpen] = useState(false);
+  const [composerTargetId, setComposerTargetId] = useState<string | null>(null);
   const [starJarOpen, setStarJarOpen] = useState(false);
   const [starJarTab, setStarJarTab] = useState<'jar' | 'postcard' | 'capsule'>('jar');
 
-  // Focus Buddy
   const [focus, setFocus] = useState<FocusState>({
-    open: false,
+    viewMode: 'closed',
     running: false,
     durationMinutes: 25,
     remainingSeconds: 25 * 60,
+    venue: 'coffee-shop',
+    mode: 'friends',
+    invitedFriendIds: ['friend-linh', 'friend-an'],
+    cheeredFriendId: null,
     activity: 'typing',
-    withBuddy: true,
-    ambience: 'off',
+    ambience: 'cafe',
+    ambienceVolume: 0.55,
+    checklist: buildSeedState().focusChecklist,
   });
 
-  // Hydrate persisted state cleanly after mount
   useEffect(() => {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) {
-        const parsed = JSON.parse(raw) as Partial<PersistedCompanionState>;
+        const parsed = JSON.parse(raw) as Partial<PersistedState>;
         const seed = buildSeedState();
-        setState({
-          members: Array.isArray(parsed.members) && parsed.members.length >= 2 ? parsed.members : seed.members,
-          activeActorId: typeof parsed.activeActorId === 'string' ? parsed.activeActorId : seed.activeActorId,
+        const merged: PersistedState = {
+          ...seed,
+          ...parsed,
+          authUser: parsed.authUser ? { ...seed.authUser, ...parsed.authUser } : seed.authUser,
+          friends: Array.isArray(parsed.friends) ? parsed.friends : seed.friends,
+          friendRequests: Array.isArray(parsed.friendRequests)
+            ? parsed.friendRequests
+            : seed.friendRequests,
+          tasks: Array.isArray(parsed.tasks) ? parsed.tasks : seed.tasks,
+          habits: Array.isArray(parsed.habits) ? parsed.habits : seed.habits,
+          meals: Array.isArray(parsed.meals) ? parsed.meals : seed.meals,
+          transactions: Array.isArray(parsed.transactions) ? parsed.transactions : seed.transactions,
           reminders: Array.isArray(parsed.reminders) ? parsed.reminders : seed.reminders,
-          dndEnabled: Boolean(parsed.dndEnabled),
-          livingMetrics: parsed.livingMetrics ? { ...seed.livingMetrics, ...parsed.livingMetrics } : seed.livingMetrics,
           starJar: Array.isArray(parsed.starJar) ? parsed.starJar : seed.starJar,
           timeCapsules: Array.isArray(parsed.timeCapsules) ? parsed.timeCapsules : seed.timeCapsules,
-        });
+          focusChecklist: Array.isArray(parsed.focusChecklist)
+            ? parsed.focusChecklist
+            : seed.focusChecklist,
+        };
+        setState(merged);
+        setFocus((prev) => ({ ...prev, checklist: merged.focusChecklist }));
       }
     } catch {
-      // ignore invalid storage
+      // ignore corrupted storage
     }
     setHydrated(true);
   }, []);
@@ -387,25 +589,44 @@ export function CompanionProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (!hydrated) return;
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...state, focusChecklist: focus.checklist }));
     } catch {
       // ignore quota / private mode
     }
-  }, [hydrated, state]);
+  }, [hydrated, state, focus.checklist]);
+
+  // Flatten self + friends into CharacterMemberProfile[]
+  const members = useMemo<CharacterMemberProfile[]>(
+    () => [
+      {
+        id: 'self',
+        name: state.authUser.name,
+        tagline: state.authUser.tagline,
+        avatar: state.authUser.avatar,
+      },
+      ...state.friends.map((f) => ({
+        id: f.id,
+        name: f.name,
+        tagline: f.tagline,
+        avatar: f.avatar,
+      })),
+    ],
+    [state.authUser, state.friends],
+  );
 
   const activeActor = useMemo(
-    () => state.members.find((m) => m.id === state.activeActorId) ?? state.members[0],
-    [state.members, state.activeActorId],
+    () => members.find((m) => m.id === state.activeActorId) ?? members[0],
+    [members, state.activeActorId],
   );
 
   const otherMember = useMemo(
-    () => state.members.find((m) => m.id !== activeActor.id) ?? state.members[0],
-    [state.members, activeActor.id],
+    () => members.find((m) => m.id !== activeActor.id) ?? members[0],
+    [members, activeActor.id],
   );
 
   const getMemberById = useCallback(
-    (id: string) => state.members.find((m) => m.id === id) ?? state.members[0],
-    [state.members],
+    (id: string) => members.find((m) => m.id === id) ?? members[0],
+    [members],
   );
 
   const addStar = useCallback(
@@ -435,7 +656,235 @@ export function CompanionProvider({ children }: { children: React.ReactNode }) {
     [soundEnabled],
   );
 
-  // Active incoming peeking reminders (filter out completed & snoozed)
+  // Open Auth actions
+  const registerAccount = useCallback(
+    ({
+      email,
+      name,
+      username,
+      avatar,
+    }: {
+      email: string;
+      name: string;
+      username: string;
+      avatar: AvatarConfig;
+    }) => {
+      const cleanUser = username.trim().toLowerCase().replace(/[^a-z0-9._]/g, '').slice(0, 24) || 'lifuner';
+      setState((prev) => ({
+        ...prev,
+        authUser: {
+          ...prev.authUser,
+          isAuthenticated: true,
+          isDemoMode: false,
+          email: email.trim(),
+          name: name.trim().slice(0, 24) || cleanUser,
+          username: cleanUser,
+          friendCode: makeFriendCode(),
+          avatar,
+        },
+        activeActorId: 'self',
+      }));
+      addStar('memory', 'Chào mừng gia nhập Lifune!', 'butter');
+    },
+    [addStar],
+  );
+
+  const loginAccount = useCallback(({ email, name }: { email: string; name?: string }) => {
+    const derivedName = name?.trim() || email.split('@')[0]?.slice(0, 24) || 'Minh';
+    setState((prev) => ({
+      ...prev,
+      authUser: {
+        ...prev.authUser,
+        isAuthenticated: true,
+        isDemoMode: false,
+        email: email.trim(),
+        name: derivedName,
+      },
+      activeActorId: 'self',
+    }));
+  }, []);
+
+  const enterDemoMode = useCallback(() => {
+    setState((prev) => ({
+      ...prev,
+      authUser: { ...prev.authUser, isAuthenticated: true, isDemoMode: true },
+      activeActorId: 'self',
+    }));
+  }, []);
+
+  const logoutAccount = useCallback(() => {
+    setState((prev) => ({
+      ...prev,
+      authUser: { ...prev.authUser, isAuthenticated: false },
+      activeActorId: 'self',
+    }));
+  }, []);
+
+  const updatePrivacy = useCallback((patch: Partial<UserPrivacySettings>) => {
+    setState((prev) => ({
+      ...prev,
+      authUser: { ...prev.authUser, privacy: { ...prev.authUser.privacy, ...patch } },
+    }));
+  }, []);
+
+  const regenerateFriendCode = useCallback(() => {
+    setState((prev) => ({
+      ...prev,
+      authUser: { ...prev.authUser, friendCode: makeFriendCode() },
+    }));
+    if (soundEnabled) playBubblePopSfx();
+  }, [soundEnabled]);
+
+  // Avatar & Profile updates
+  const updateMemberProfile = useCallback(
+    (id: string, patch: Partial<Pick<CharacterMemberProfile, 'name' | 'tagline'>>) => {
+      setState((prev) => {
+        if (id === 'self') {
+          return { ...prev, authUser: { ...prev.authUser, ...patch } };
+        }
+        return {
+          ...prev,
+          friends: prev.friends.map((f) => (f.id === id ? { ...f, ...patch } : f)),
+        };
+      });
+    },
+    [],
+  );
+
+  const updateMemberAvatar = useCallback((id: string, patch: Partial<AvatarConfig>) => {
+    setState((prev) => {
+      if (id === 'self') {
+        return {
+          ...prev,
+          authUser: { ...prev.authUser, avatar: { ...prev.authUser.avatar, ...patch } },
+        };
+      }
+      return {
+        ...prev,
+        friends: prev.friends.map((f) =>
+          f.id === id ? { ...f, avatar: { ...f.avatar, ...patch } } : f,
+        ),
+      };
+    });
+  }, []);
+
+  const randomizeAvatar = useCallback(
+    (id: string) => {
+      const randomConfig: AvatarConfig = {
+        faceShape: pickRandom(AVATAR_POOLS.faceShape),
+        skinTone: pickRandom(AVATAR_POOLS.skinTone),
+        hairStyle: pickRandom(AVATAR_POOLS.hairStyle),
+        hairColor: pickRandom(AVATAR_POOLS.hairColor),
+        eyeStyle: pickRandom(AVATAR_POOLS.eyeStyle),
+        mouthStyle: pickRandom(AVATAR_POOLS.mouthStyle),
+        cheekStyle: pickRandom(AVATAR_POOLS.cheekStyle),
+        glasses: Math.random() > 0.5 ? pickRandom(AVATAR_POOLS.glasses) : 'none',
+        hat: Math.random() > 0.25 ? pickRandom(AVATAR_POOLS.hat) : 'none',
+        outfit: pickRandom(AVATAR_POOLS.outfit),
+        outfitColor: pickRandom(AVATAR_POOLS.outfitColor),
+        shoulderPet: Math.random() > 0.2 ? pickRandom(AVATAR_POOLS.shoulderPet) : 'none',
+        backdropColor: pickRandom(AVATAR_POOLS.backdropColor),
+      };
+      updateMemberAvatar(id, randomConfig);
+      if (soundEnabled) playBubblePopSfx();
+    },
+    [soundEnabled, updateMemberAvatar],
+  );
+
+  // Friend actions
+  const sendFriendRequest = useCallback(
+    (query: string, note?: string): { ok: boolean; error?: string } => {
+      const clean = query.trim().replace(/^@/, '');
+      if (clean.length < 2) {
+        return { ok: false, error: 'Nhập @username hoặc mã bạn bè (vd: LF-1234).' };
+      }
+      const lower = clean.toLowerCase();
+      if (lower === state.authUser.username.toLowerCase() || clean.toUpperCase() === state.authUser.friendCode) {
+        return { ok: false, error: 'Không thể gửi lời mời tới chính mình.' };
+      }
+      if (
+        state.friends.some(
+          (f) => f.username.toLowerCase() === lower || f.friendCode.toUpperCase() === clean.toUpperCase(),
+        )
+      ) {
+        return { ok: false, error: 'Hai bạn đã nằm trong danh sách bạn bè rồi.' };
+      }
+      const req: FriendRequest = {
+        id: `req-${Date.now()}`,
+        direction: 'outgoing',
+        username: clean.toLowerCase().replace(/[^a-z0-9._]/g, ''),
+        name: clean.toUpperCase().startsWith('LF-') ? `Bạn ${clean.toUpperCase()}` : clean.slice(0, 20),
+        note: note?.trim().slice(0, 120) || 'Kết bạn ngồi Focus chung trên Lifune nhé!',
+        avatar: { ...DEFAULT_AVATAR_THIRD, backdropColor: pickRandom(AVATAR_POOLS.backdropColor) },
+        status: 'PENDING',
+        createdAt: new Date().toISOString(),
+      };
+      setState((prev) => ({
+        ...prev,
+        friendRequests: [req, ...prev.friendRequests],
+      }));
+      if (soundEnabled) playBubblePopSfx();
+      return { ok: true };
+    },
+    [state.authUser.friendCode, state.authUser.username, state.friends, soundEnabled],
+  );
+
+  const acceptFriendRequest = useCallback(
+    (id: string) => {
+      setState((prev) => {
+        const req = prev.friendRequests.find((r) => r.id === id);
+        if (!req) return prev;
+        const newFriend: FriendProfile = {
+          id: `friend-${Date.now()}`,
+          username: req.username,
+          friendCode: makeFriendCode(),
+          name: req.name,
+          tagline: 'Vừa kết bạn trên Lifune',
+          status: 'online',
+          focusVenue: 'coffee-shop',
+          shareFreeBusy: true,
+          favorite: false,
+          avatar: req.avatar,
+        };
+        return {
+          ...prev,
+          friends: [newFriend, ...prev.friends],
+          friendRequests: prev.friendRequests.filter((r) => r.id !== id),
+        };
+      });
+      addStar('memory', 'Có thêm 1 người bạn mới trên Lifune!', 'mint');
+    },
+    [addStar],
+  );
+
+  const declineFriendRequest = useCallback((id: string) => {
+    setState((prev) => ({
+      ...prev,
+      friendRequests: prev.friendRequests.filter((r) => r.id !== id),
+    }));
+  }, []);
+
+  const removeFriend = useCallback((id: string) => {
+    setState((prev) => ({
+      ...prev,
+      friends: prev.friends.filter((f) => f.id !== id),
+      activeActorId: prev.activeActorId === id ? 'self' : prev.activeActorId,
+    }));
+  }, []);
+
+  const toggleFavoriteFriend = useCallback((id: string) => {
+    setState((prev) => ({
+      ...prev,
+      friends: prev.friends.map((f) => (f.id === id ? { ...f, favorite: !f.favorite } : f)),
+    }));
+  }, []);
+
+  const pendingIncomingCount = useMemo(
+    () => state.friendRequests.filter((r) => r.direction === 'incoming' && r.status === 'PENDING').length,
+    [state.friendRequests],
+  );
+
+  // Peeking reminders
   const activePeeks = useMemo(() => {
     const now = Date.now();
     return state.reminders.filter((r) => {
@@ -458,51 +907,14 @@ export function CompanionProvider({ children }: { children: React.ReactNode }) {
 
   const toggleDemoActor = useCallback(() => {
     setState((prev) => {
-      const next = prev.members.find((m) => m.id !== prev.activeActorId) ?? prev.members[0];
-      return { ...prev, activeActorId: next.id };
+      if (prev.activeActorId === 'self' && prev.friends[0]) {
+        return { ...prev, activeActorId: prev.friends[0].id };
+      }
+      return { ...prev, activeActorId: 'self' };
     });
     setActivePeekIndex(0);
     setPeekExpanded(true);
   }, []);
-
-  const updateMemberProfile = useCallback(
-    (id: string, patch: Partial<Pick<CharacterMemberProfile, 'name' | 'tagline'>>) => {
-      setState((prev) => ({
-        ...prev,
-        members: prev.members.map((m) => (m.id === id ? { ...m, ...patch } : m)),
-      }));
-    },
-    [],
-  );
-
-  const updateMemberAvatar = useCallback((id: string, patch: Partial<AvatarConfig>) => {
-    setState((prev) => ({
-      ...prev,
-      members: prev.members.map((m) =>
-        m.id === id ? { ...m, avatar: { ...m.avatar, ...patch } } : m,
-      ),
-    }));
-  }, []);
-
-  const randomizeAvatar = useCallback((id: string) => {
-    const randomConfig: AvatarConfig = {
-      faceShape: pickRandom(AVATAR_POOLS.faceShape),
-      skinTone: pickRandom(AVATAR_POOLS.skinTone),
-      hairStyle: pickRandom(AVATAR_POOLS.hairStyle),
-      hairColor: pickRandom(AVATAR_POOLS.hairColor),
-      eyeStyle: pickRandom(AVATAR_POOLS.eyeStyle),
-      mouthStyle: pickRandom(AVATAR_POOLS.mouthStyle),
-      cheekStyle: pickRandom(AVATAR_POOLS.cheekStyle),
-      glasses: Math.random() > 0.55 ? pickRandom(AVATAR_POOLS.glasses) : 'none',
-      hat: Math.random() > 0.25 ? pickRandom(AVATAR_POOLS.hat) : 'none',
-      outfit: pickRandom(AVATAR_POOLS.outfit),
-      outfitColor: pickRandom(AVATAR_POOLS.outfitColor),
-      shoulderPet: Math.random() > 0.2 ? pickRandom(AVATAR_POOLS.shoulderPet) : 'none',
-      backdropColor: pickRandom(AVATAR_POOLS.backdropColor),
-    };
-    updateMemberAvatar(id, randomConfig);
-    if (soundEnabled) playBubblePopSfx();
-  }, [soundEnabled, updateMemberAvatar]);
 
   const sendReminder = useCallback(
     ({
@@ -551,7 +963,7 @@ export function CompanionProvider({ children }: { children: React.ReactNode }) {
           r.id === id ? { ...r, completedAt: new Date().toISOString() } : r,
         ),
       }));
-      addStar('nudge', 'Xong 1 lời nhắc đáng yêu', 'mint');
+      addStar('nudge', 'Xong 1 lời nhắc từ bạn bè', 'mint');
       if (soundEnabled) playCelebrateSfx();
     },
     [addStar, soundEnabled],
@@ -574,7 +986,10 @@ export function CompanionProvider({ children }: { children: React.ReactNode }) {
       setState((prev) => {
         const target = prev.reminders.find((r) => r.id === id);
         if (!target) return prev;
-        const sender = prev.members.find((m) => m.id === prev.activeActorId);
+        const sender =
+          prev.activeActorId === 'self'
+            ? prev.authUser
+            : prev.friends.find((f) => f.id === prev.activeActorId);
         const replyMsg =
           kind === 'boop'
             ? `${sender?.name ?? 'Bạn'} vừa cốc đầu lại một cái tinh nghịch!`
@@ -615,9 +1030,7 @@ export function CompanionProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const nextPeek = useCallback(() => {
-    setActivePeekIndex((prev) =>
-      activePeeks.length === 0 ? 0 : (prev + 1) % activePeeks.length,
-    );
+    setActivePeekIndex((prev) => (activePeeks.length === 0 ? 0 : (prev + 1) % activePeeks.length));
   }, [activePeeks.length]);
 
   const prevPeek = useCallback(() => {
@@ -626,63 +1039,142 @@ export function CompanionProvider({ children }: { children: React.ReactNode }) {
     );
   }, [activePeeks.length]);
 
-  // Interactive Living Metrics
-  const drinkWater = useCallback(() => {
+  // Interactive module actions
+  const addTask = useCallback((title: string, tag = 'Cá nhân') => {
+    const clean = title.trim().slice(0, 100);
+    if (!clean) return;
     setState((prev) => ({
       ...prev,
-      livingMetrics: {
-        ...prev.livingMetrics,
-        waterCups: Math.min(8, prev.livingMetrics.waterCups + 1),
-      },
-    }));
-    addStar('habit', 'Uống thêm 1 ly nước mát', 'sky');
-  }, [addStar]);
-
-  const logMeal = useCallback(() => {
-    setState((prev) => ({
-      ...prev,
-      livingMetrics: {
-        ...prev.livingMetrics,
-        mealsLogged: Math.min(5, prev.livingMetrics.mealsLogged + 1),
-      },
-    }));
-    addStar('habit', 'Ghi nhật ký 1 bữa ăn', 'peach');
-  }, [addStar]);
-
-  const adjustBudgetDemo = useCallback((percent: number) => {
-    const clamped = Math.max(0, Math.min(100, Math.round(percent)));
-    setState((prev) => ({
-      ...prev,
-      livingMetrics: { ...prev.livingMetrics, budgetPercent: clamped },
+      tasks: [
+        { id: `t-${Date.now()}`, title: clean, tag, dueLabel: 'Hôm nay', priority: 'normal', done: false },
+        ...prev.tasks,
+      ],
     }));
   }, []);
 
-  const completeDemoTask = useCallback(() => {
-    setState((prev) => ({
-      ...prev,
-      livingMetrics: {
-        ...prev.livingMetrics,
-        tasksDoneToday: prev.livingMetrics.tasksDoneToday + 1,
-      },
-    }));
-    addStar('task', 'Hoàn thành thêm 1 công việc', 'mint');
-  }, [addStar]);
-
-  const setHabitStreakDemo = useCallback(
-    (days: number) => {
-      const clamped = Math.max(0, Math.min(30, days));
+  const toggleTask = useCallback(
+    (id: string) => {
+      let completedNow = false;
+      let taskTitle = '';
       setState((prev) => ({
         ...prev,
-        livingMetrics: { ...prev.livingMetrics, habitStreakDays: clamped },
+        tasks: prev.tasks.map((t) => {
+          if (t.id !== id) return t;
+          completedNow = !t.done;
+          taskTitle = t.title;
+          return { ...t, done: !t.done };
+        }),
       }));
-      if (clamped >= 7 && soundEnabled) playCelebrateSfx();
+      if (completedNow) addStar('task', taskTitle || 'Xong 1 công việc', 'mint');
+    },
+    [addStar],
+  );
+
+  const deleteTask = useCallback((id: string) => {
+    setState((prev) => ({ ...prev, tasks: prev.tasks.filter((t) => t.id !== id) }));
+  }, []);
+
+  const toggleHabitDay = useCallback(
+    (habitId: string, dayIdx: number) => {
+      let fullWeek = false;
+      setState((prev) => ({
+        ...prev,
+        habits: prev.habits.map((h) => {
+          if (h.id !== habitId) return h;
+          const nextDays = h.days.map((v, i) => (i === dayIdx ? !v : v));
+          if (nextDays.every(Boolean)) fullWeek = true;
+          return { ...h, days: nextDays };
+        }),
+      }));
+      if (fullWeek && soundEnabled) playCelebrateSfx();
     },
     [soundEnabled],
   );
 
-  // Computed Living Reaction
+  const addQuickMeal = useCallback(
+    (meal: Omit<DemoMealItem, 'id'>) => {
+      setState((prev) => ({
+        ...prev,
+        meals: [{ ...meal, id: `m-${Date.now()}` }, ...prev.meals],
+      }));
+      addStar('habit', `Ghi bữa ăn: ${meal.name}`, 'peach');
+    },
+    [addStar],
+  );
+
+  const addQuickTransaction = useCallback((tx: Omit<DemoTransactionItem, 'id'>) => {
+    setState((prev) => ({
+      ...prev,
+      budgetOverridePercent: null,
+      transactions: [{ ...tx, id: `tx-${Date.now()}` }, ...prev.transactions],
+    }));
+  }, []);
+
+  // Computed Living Metrics
+  const livingMetrics = useMemo<LivingMetrics>(() => {
+    const tasksDoneToday = state.tasks.filter((t) => t.done).length;
+    const habitStreakDays = state.habits.reduce(
+      (max, h) => Math.max(max, h.days.filter(Boolean).length),
+      0,
+    );
+    const expenseSum = state.transactions
+      .filter((tx) => tx.type === 'EXPENSE')
+      .reduce((sum, tx) => sum + tx.amountVnd, 0);
+    const computedPct = Math.min(100, Math.round((expenseSum / Math.max(1, state.budgetLimitVnd)) * 100));
+    return {
+      waterCups: state.waterCups,
+      mealsLogged: state.meals.length,
+      budgetLimitVnd: state.budgetLimitVnd,
+      budgetPercent: state.budgetOverridePercent ?? computedPct,
+      habitStreakDays,
+      tasksDoneToday,
+    };
+  }, [state.tasks, state.habits, state.transactions, state.budgetLimitVnd, state.budgetOverridePercent, state.waterCups, state.meals.length]);
+
+  const drinkWater = useCallback(() => {
+    setState((prev) => ({ ...prev, waterCups: Math.min(8, prev.waterCups + 1) }));
+    addStar('habit', 'Uống thêm 1 ly nước mát', 'sky');
+  }, [addStar]);
+
+  const logMeal = useCallback(() => {
+    addQuickMeal({
+      name: 'Bữa phụ nhẹ giàu đạm',
+      kcal: 280,
+      protein: 24,
+      carbs: 26,
+      fat: 8,
+      time: new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }),
+    });
+  }, [addQuickMeal]);
+
+  const adjustBudgetDemo = useCallback((percent: number) => {
+    setState((prev) => ({
+      ...prev,
+      budgetOverridePercent: Math.max(0, Math.min(100, Math.round(percent))),
+    }));
+  }, []);
+
+  const completeDemoTask = useCallback(() => {
+    const nextUndone = state.tasks.find((t) => !t.done);
+    if (nextUndone) {
+      toggleTask(nextUndone.id);
+    } else {
+      addStar('task', 'Hoàn thành vượt chỉ tiêu hôm nay!', 'mint');
+    }
+  }, [addStar, state.tasks, toggleTask]);
+
+  const setHabitStreakDemo = useCallback((days: number) => {
+    const clamped = Math.max(0, Math.min(7, days));
+    setState((prev) => ({
+      ...prev,
+      habits: prev.habits.map((h, idx) =>
+        idx === 0 ? { ...h, days: Array.from({ length: 7 }, (_, i) => i < clamped) } : h,
+      ),
+    }));
+  }, []);
+
   const livingReaction = useMemo<LivingReaction>(() => {
-    const m = state.livingMetrics;
+    const m = livingMetrics;
     if (m.budgetPercent >= 85) {
       return {
         expression: 'sweating',
@@ -692,13 +1184,13 @@ export function CompanionProvider({ children }: { children: React.ReactNode }) {
         messageEn: `Budget alert! Already at ${m.budgetPercent}% of this calendar month limit.`,
       };
     }
-    if (workspaceType === 'PERSONAL' && (m.waterCups < 3 || m.mealsLogged === 0)) {
+    if (m.waterCups < 3 || m.mealsLogged === 0) {
       return {
         expression: 'pleading',
         prop: 'hungry-belly',
         tone: 'warn',
         messageVi: 'Ơi ơi, đói bụng và hơi khát rồi nè. Uống nước hoặc ghi 1 bữa ăn nha!',
-        messageEn: 'Hey, getting thirsty and hungry here. Grab water or log a meal!',
+        messageEn: 'Getting thirsty and hungry here. Grab water or log a meal!',
       };
     }
     if (m.tasksDoneToday >= 4) {
@@ -741,10 +1233,10 @@ export function CompanionProvider({ children }: { children: React.ReactNode }) {
       expression: 'calm',
       prop: 'none',
       tone: 'info',
-      messageVi: 'Mọi nhịp sống đang ổn định. Chạm nút bên cạnh để thử phản ứng nhân vật nhé!',
-      messageEn: 'Everything feels balanced. Tap a quick button to see live reactions!',
+      messageVi: 'Nhịp sống đang ổn định. Mở Phòng Focus hoặc gõ kính bạn bè cho vui nhé!',
+      messageEn: 'Daily rhythm looks calm. Open the Focus Room or peek a friend anytime!',
     };
-  }, [state.livingMetrics, workspaceType, resolvedSky]);
+  }, [livingMetrics, resolvedSky]);
 
   // Time Capsules
   const readyCapsulesCount = useMemo(() => {
@@ -798,15 +1290,13 @@ export function CompanionProvider({ children }: { children: React.ReactNode }) {
     [soundEnabled],
   );
 
-  // Focus Buddy Timer & Procedural Web Audio Ambience
+  // 3-State Focus Room Timer & Venue Soundscapes
   useEffect(() => {
     if (!focus.running) return;
     const timer = window.setInterval(() => {
       setFocus((prev) => {
         if (!prev.running) return prev;
-        if (prev.remainingSeconds <= 1) {
-          return { ...prev, running: false, remainingSeconds: 0 };
-        }
+        if (prev.remainingSeconds <= 1) return { ...prev, running: false, remainingSeconds: 0 };
         return { ...prev, remainingSeconds: prev.remainingSeconds - 1 };
       });
     }, 1000);
@@ -814,7 +1304,6 @@ export function CompanionProvider({ children }: { children: React.ReactNode }) {
   }, [focus.running]);
 
   useEffect(() => {
-    if (focus.running && focus.remainingSeconds === 0) return;
     if (!focus.running && focus.remainingSeconds === 0) {
       addStar('focus', `Hoàn thành phiên Focus ${focus.durationMinutes}p`, 'butter');
       if (soundEnabled) playCelebrateSfx();
@@ -823,24 +1312,32 @@ export function CompanionProvider({ children }: { children: React.ReactNode }) {
   }, [focus.running, focus.remainingSeconds, focus.durationMinutes, addStar, soundEnabled]);
 
   useEffect(() => {
-    if (focus.running && soundEnabled && focus.ambience !== 'off') {
-      focusAmbience.set(focus.ambience);
+    if ((focus.running || focus.viewMode === 'fullscreen') && soundEnabled && focus.ambience !== 'off') {
+      focusAmbience.set(focus.ambience, focus.ambienceVolume);
     } else {
       focusAmbience.stop();
     }
     return () => {
       focusAmbience.stop();
     };
-  }, [focus.running, focus.ambience, soundEnabled]);
+  }, [focus.running, focus.viewMode, focus.ambience, soundEnabled, focus.ambienceVolume]);
+
+  useEffect(() => {
+    focusAmbience.setVolume(focus.ambienceVolume);
+  }, [focus.ambienceVolume]);
+
+  const setFocusViewMode = useCallback((viewMode: FocusViewMode) => {
+    setFocus((prev) => ({ ...prev, viewMode }));
+  }, []);
 
   const setFocusOpen = useCallback((open: boolean) => {
-    setFocus((prev) => ({ ...prev, open }));
+    setFocus((prev) => ({ ...prev, viewMode: open ? 'card' : 'closed' }));
   }, []);
 
   const startFocus = useCallback(() => {
     setFocus((prev) => ({
       ...prev,
-      open: true,
+      viewMode: prev.viewMode === 'closed' ? 'card' : prev.viewMode,
       running: true,
       remainingSeconds: prev.remainingSeconds === 0 ? prev.durationMinutes * 60 : prev.remainingSeconds,
     }));
@@ -852,40 +1349,82 @@ export function CompanionProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const resetFocus = useCallback(() => {
-    setFocus((prev) => ({
-      ...prev,
-      running: false,
-      remainingSeconds: prev.durationMinutes * 60,
-    }));
+    setFocus((prev) => ({ ...prev, running: false, remainingSeconds: prev.durationMinutes * 60 }));
   }, []);
 
   const setFocusDuration = useCallback((minutes: 15 | 25 | 45) => {
-    setFocus((prev) => ({
-      ...prev,
-      durationMinutes: minutes,
-      running: false,
-      remainingSeconds: minutes * 60,
-    }));
+    setFocus((prev) => ({ ...prev, durationMinutes: minutes, running: false, remainingSeconds: minutes * 60 }));
   }, []);
+
+  const setFocusVenue = useCallback((venue: FocusVenue) => {
+    setFocus((prev) => ({ ...prev, venue, ambience: VENUE_DEFAULT_AMBIENCE[venue] }));
+  }, []);
+
+  const setFocusMode = useCallback((mode: 'solo' | 'friends') => {
+    setFocus((prev) => ({ ...prev, mode }));
+  }, []);
+
+  const toggleInviteFriend = useCallback((friendId: string) => {
+    setFocus((prev) => {
+      const exists = prev.invitedFriendIds.includes(friendId);
+      if (exists) {
+        return { ...prev, invitedFriendIds: prev.invitedFriendIds.filter((id) => id !== friendId) };
+      }
+      const next = [...prev.invitedFriendIds, friendId].slice(-3);
+      return { ...prev, mode: 'friends', invitedFriendIds: next };
+    });
+  }, []);
+
+  const cheerFriend = useCallback(
+    (friendId: string) => {
+      setFocus((prev) => ({ ...prev, cheeredFriendId: friendId }));
+      if (soundEnabled) playCheerSfx();
+      window.setTimeout(() => {
+        setFocus((prev) =>
+          prev.cheeredFriendId === friendId ? { ...prev, cheeredFriendId: null } : prev,
+        );
+      }, 1500);
+    },
+    [soundEnabled],
+  );
 
   const setFocusActivity = useCallback((activity: FocusActivity) => {
     setFocus((prev) => ({ ...prev, activity }));
-  }, []);
-
-  const toggleFocusBuddy = useCallback(() => {
-    setFocus((prev) => ({ ...prev, withBuddy: !prev.withBuddy }));
   }, []);
 
   const setFocusAmbience = useCallback((ambience: FocusAmbience) => {
     setFocus((prev) => ({ ...prev, ambience }));
   }, []);
 
-  const completeFocusNow = useCallback(() => {
+  const setFocusAmbienceVolume = useCallback((ambienceVolume: number) => {
+    setFocus((prev) => ({ ...prev, ambienceVolume: Math.max(0.1, Math.min(1, ambienceVolume)) }));
+  }, []);
+
+  const addFocusTask = useCallback((title: string) => {
+    const clean = title.trim().slice(0, 120);
+    if (!clean) return;
     setFocus((prev) => ({
       ...prev,
-      running: false,
-      remainingSeconds: prev.durationMinutes * 60,
+      checklist: [{ id: `fc-${Date.now()}`, title: clean, done: false }, ...prev.checklist],
     }));
+  }, []);
+
+  const toggleFocusTask = useCallback((id: string) => {
+    setFocus((prev) => ({
+      ...prev,
+      checklist: prev.checklist.map((c) => (c.id === id ? { ...c, done: !c.done } : c)),
+    }));
+  }, []);
+
+  const removeFocusTask = useCallback((id: string) => {
+    setFocus((prev) => ({
+      ...prev,
+      checklist: prev.checklist.filter((c) => c.id !== id),
+    }));
+  }, []);
+
+  const completeFocusNow = useCallback(() => {
+    setFocus((prev) => ({ ...prev, running: false, remainingSeconds: prev.durationMinutes * 60 }));
     addStar('focus', `Hoàn thành phiên Focus ${focus.durationMinutes}p`, 'butter');
     if (soundEnabled) playCelebrateSfx();
   }, [addStar, focus.durationMinutes, soundEnabled]);
@@ -898,6 +1437,11 @@ export function CompanionProvider({ children }: { children: React.ReactNode }) {
     [activeActor.id],
   );
 
+  const openComposerFor = useCallback((memberId?: string) => {
+    setComposerTargetId(memberId ?? null);
+    setComposerOpen(true);
+  }, []);
+
   const openStarJarTab = useCallback((tab: 'jar' | 'postcard' | 'capsule') => {
     setStarJarTab(tab);
     setStarJarOpen(true);
@@ -905,7 +1449,17 @@ export function CompanionProvider({ children }: { children: React.ReactNode }) {
 
   const value = useMemo<CompanionContextValue>(
     () => ({
-      members: state.members,
+      authUser: state.authUser,
+      registerAccount,
+      loginAccount,
+      enterDemoMode,
+      logoutAccount,
+      updatePrivacy,
+      regenerateFriendCode,
+      members,
+      friends: state.friends,
+      friendRequests: state.friendRequests,
+      pendingIncomingCount,
       activeActor,
       otherMember,
       activeActorId: activeActor.id,
@@ -915,6 +1469,11 @@ export function CompanionProvider({ children }: { children: React.ReactNode }) {
       updateMemberProfile,
       updateMemberAvatar,
       randomizeAvatar,
+      sendFriendRequest,
+      acceptFriendRequest,
+      declineFriendRequest,
+      removeFriend,
+      toggleFavoriteFriend,
       reminders: state.reminders,
       activePeeks,
       activePeek,
@@ -930,7 +1489,17 @@ export function CompanionProvider({ children }: { children: React.ReactNode }) {
       completeReminder,
       snoozeReminder,
       replyToReminder,
-      livingMetrics: state.livingMetrics,
+      tasks: state.tasks,
+      addTask,
+      toggleTask,
+      deleteTask,
+      habits: state.habits,
+      toggleHabitDay,
+      meals: state.meals,
+      addQuickMeal,
+      transactions: state.transactions,
+      addQuickTransaction,
+      livingMetrics,
       livingReaction,
       drinkWater,
       logMeal,
@@ -945,14 +1514,22 @@ export function CompanionProvider({ children }: { children: React.ReactNode }) {
       createCapsule,
       openCapsule,
       focus,
+      setFocusViewMode,
       setFocusOpen,
       startFocus,
       pauseFocus,
       resetFocus,
       setFocusDuration,
+      setFocusVenue,
+      setFocusMode,
+      toggleInviteFriend,
+      cheerFriend,
       setFocusActivity,
-      toggleFocusBuddy,
       setFocusAmbience,
+      setFocusAmbienceVolume,
+      addFocusTask,
+      toggleFocusTask,
+      removeFocusTask,
       completeFocusNow,
       studioOpen,
       setStudioOpen,
@@ -960,6 +1537,8 @@ export function CompanionProvider({ children }: { children: React.ReactNode }) {
       openStudioFor,
       composerOpen,
       setComposerOpen,
+      composerTargetId,
+      openComposerFor,
       starJarOpen,
       setStarJarOpen,
       starJarTab,
@@ -968,6 +1547,14 @@ export function CompanionProvider({ children }: { children: React.ReactNode }) {
     }),
     [
       state,
+      registerAccount,
+      loginAccount,
+      enterDemoMode,
+      logoutAccount,
+      updatePrivacy,
+      regenerateFriendCode,
+      members,
+      pendingIncomingCount,
       activeActor,
       otherMember,
       setActiveActorId,
@@ -976,6 +1563,11 @@ export function CompanionProvider({ children }: { children: React.ReactNode }) {
       updateMemberProfile,
       updateMemberAvatar,
       randomizeAvatar,
+      sendFriendRequest,
+      acceptFriendRequest,
+      declineFriendRequest,
+      removeFriend,
+      toggleFavoriteFriend,
       activePeeks,
       activePeek,
       safePeekIndex,
@@ -988,6 +1580,13 @@ export function CompanionProvider({ children }: { children: React.ReactNode }) {
       completeReminder,
       snoozeReminder,
       replyToReminder,
+      addTask,
+      toggleTask,
+      deleteTask,
+      toggleHabitDay,
+      addQuickMeal,
+      addQuickTransaction,
+      livingMetrics,
       livingReaction,
       drinkWater,
       logMeal,
@@ -1000,19 +1599,29 @@ export function CompanionProvider({ children }: { children: React.ReactNode }) {
       createCapsule,
       openCapsule,
       focus,
+      setFocusViewMode,
       setFocusOpen,
       startFocus,
       pauseFocus,
       resetFocus,
       setFocusDuration,
+      setFocusVenue,
+      setFocusMode,
+      toggleInviteFriend,
+      cheerFriend,
       setFocusActivity,
-      toggleFocusBuddy,
       setFocusAmbience,
+      setFocusAmbienceVolume,
+      addFocusTask,
+      toggleFocusTask,
+      removeFocusTask,
       completeFocusNow,
       studioOpen,
       studioMemberId,
       openStudioFor,
       composerOpen,
+      composerTargetId,
+      openComposerFor,
       starJarOpen,
       starJarTab,
       openStarJarTab,

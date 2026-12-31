@@ -56,9 +56,11 @@ export function NudgeComposerDrawer() {
   const {
     composerOpen,
     setComposerOpen,
+    composerTargetId,
     activeActor,
     otherMember,
-    toggleDemoActor,
+    friends,
+    setActiveActorId,
     getMemberById,
     reminders,
     dndEnabled,
@@ -70,11 +72,20 @@ export function NudgeComposerDrawer() {
   const [mounted, setMounted] = useState(false);
   const [tone, setTone] = useState<PeekReminderTone>('knock');
   const [message, setMessage] = useState('');
+  const [recipientId, setRecipientId] = useState<string>(otherMember.id);
   const [justSent, setJustSent] = useState(false);
 
   useEffect(() => {
     setMounted(true);
   }, []);
+
+  useEffect(() => {
+    if (composerTargetId && composerTargetId !== activeActor.id) {
+      setRecipientId(composerTargetId);
+    } else if (recipientId === activeActor.id && otherMember.id !== activeActor.id) {
+      setRecipientId(otherMember.id);
+    }
+  }, [composerTargetId, activeActor.id, otherMember.id, recipientId]);
 
   useEffect(() => {
     if (!composerOpen) return;
@@ -90,10 +101,11 @@ export function NudgeComposerDrawer() {
   const selectedToneMeta = TONE_OPTIONS.find((o) => o.id === tone) ?? TONE_OPTIONS[0];
   const presets = locale === 'en' ? QUICK_PRESETS_EN : QUICK_PRESETS_VI;
 
+  const targetMember = getMemberById(recipientId);
   const handleSend = (e: React.FormEvent) => {
     e.preventDefault();
     const text = message.trim() || presets[0];
-    sendReminder({ message: text, tone, targetMemberId: otherMember.id });
+    sendReminder({ message: text, tone, targetMemberId: targetMember.id });
     setMessage('');
     setJustSent(true);
   };
@@ -150,7 +162,7 @@ export function NudgeComposerDrawer() {
             <button
               type="button"
               onClick={() => {
-                toggleDemoActor();
+                setActiveActorId(activeActor.id === 'self' ? (friends[0]?.id ?? 'self') : 'self');
                 setJustSent(false);
               }}
               className="btn-soft inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-full border border-border bg-card px-2.5 py-1.5 text-[0.68rem] font-medium text-foreground hover:border-primary"
@@ -289,17 +301,36 @@ export function NudgeComposerDrawer() {
               </button>
             </div>
 
+            <div className="flex flex-wrap gap-1.5">
+              {friends.filter((f) => f.id !== activeActor.id).map((f) => (
+                <button
+                  key={f.id}
+                  type="button"
+                  onClick={() => setRecipientId(f.id)}
+                  className={cn(
+                    'btn-soft inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-2 py-1 text-[0.68rem] font-medium',
+                    recipientId === f.id
+                      ? 'border-primary bg-accent text-foreground'
+                      : 'border-border bg-card text-muted-foreground hover:text-foreground',
+                  )}
+                >
+                  <CharacterAvatar config={f.avatar} size={18} showBackdrop />
+                  <span>{f.name}</span>
+                </button>
+              ))}
+            </div>
+
             {justSent && (
               <div className="flex items-center justify-between gap-2 rounded-xl border border-primary/30 bg-accent/70 px-3 py-2 text-xs text-foreground">
                 <span>
                   {locale === 'en'
-                    ? `Sent! Switch to ${otherMember.name} to watch it peek.`
-                    : `Đã gửi! Đổi sang ${otherMember.name} để xem nhân vật ngó nhé.`}
+                    ? `Sent! Switch to ${targetMember.name} to watch it peek.`
+                    : `Đã gửi! Đổi sang ${targetMember.name} để xem nhân vật ngó nhé.`}
                 </span>
                 <button
                   type="button"
                   onClick={() => {
-                    toggleDemoActor();
+                    setActiveActorId(targetMember.id);
                     setJustSent(false);
                     setComposerOpen(false);
                   }}

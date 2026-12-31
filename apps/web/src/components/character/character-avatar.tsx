@@ -64,6 +64,7 @@ export interface CharacterAvatarProps {
   sky?: SkyMood;
   size?: number | string;
   showBackdrop?: boolean;
+  cheered?: boolean;
   className?: string;
 }
 
@@ -89,6 +90,7 @@ export function CharacterAvatar({
   sky,
   size = 112,
   showBackdrop = false,
+  cheered = false,
   className,
 }: CharacterAvatarProps) {
   const skin = SKIN_TONE_HEX[config.skinTone] ?? SKIN_TONE_HEX.peach;
@@ -764,8 +766,16 @@ export function CharacterAvatar({
         <circle cx="117" cy="82" r="9.5" fill={skin.fill} stroke={INK} strokeWidth="3" />
         <circle cx="117" cy="82" r="4.5" fill={skin.shade} />
 
-        {/* Head */}
-        <path d={facePath} fill={skin.fill} stroke={INK} strokeWidth="3.2" strokeLinejoin="round" />
+      {/* Soft blush highlight & gentle jaw shading */}
+        <path
+          d={facePath}
+          fill={skin.fill}
+          stroke={INK}
+          strokeWidth="3.2"
+          strokeLinejoin="round"
+        />
+        <ellipse cx="80" cy="111" rx="18" ry="5.5" fill={skin.shade} opacity="0.28" />
+        <ellipse cx="64" cy="56" rx="12" ry="4.5" fill="#ffffff" opacity="0.22" />
 
         {/* Cute soft nose dot */}
         <path d="M78 88 Q80 90 82 88" stroke={skin.shade} strokeWidth="2.4" strokeLinecap="round" fill="none" />
@@ -784,6 +794,22 @@ export function CharacterAvatar({
         {renderShoulderPet()}
         {renderReactionProp()}
         {renderFocusProps()}
+        {cheered && (
+          <g className="sky-twinkle">
+            <path
+              d="M22 24 L25 31 L32 33 L25 35 L22 42 L19 35 L12 33 L19 31 Z"
+              fill="#fde047"
+              stroke={INK}
+              strokeWidth="1.6"
+            />
+            <path
+              d="M134 18 L136.5 23 L142 25 L136.5 27 L134 32 L131.5 27 L126 25 L131.5 23 Z"
+              fill="#f9a8d4"
+              stroke={INK}
+              strokeWidth="1.4"
+            />
+          </g>
+        )}
       </g>
 
       {/* Gripping tiny hands for Peeking poses */}

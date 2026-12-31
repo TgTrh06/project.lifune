@@ -118,11 +118,11 @@ export function PeekingReminderOverlay() {
       <aside
         aria-label={locale === 'en' ? 'Peeking reminder' : 'Nhân vật đang ngó màn hình'}
         className={cn(
-          'char-peek-right fixed right-0 top-[44%] z-[75] hidden -translate-y-1/2 items-end gap-0 lg:flex',
+          'char-peek-right fixed right-0 top-[36%] z-[75] hidden -translate-y-1/2 items-end gap-0 lg:flex',
         )}
       >
-        {/* Speech bubble card */}
-        <div className="mb-3 -mr-3 w-[18.5rem] rounded-2xl border border-primary/25 bg-card p-3.5 shadow-xl">
+        {/* Compact speech bubble card (never obscures lower laptop CTAs) */}
+        <div className="mb-2 -mr-2 w-[16.25rem] rounded-2xl border border-primary/25 bg-card p-3 shadow-lg">
           <div className="flex items-center justify-between gap-2">
             <div className="flex min-w-0 items-center gap-1.5">
               <span className="truncate text-xs font-semibold text-foreground">{sender.name}</span>
@@ -238,7 +238,7 @@ export function PeekingReminderOverlay() {
             config={sender.avatar}
             expression={toneInfo.expression}
             variant="peek-right"
-            size={112}
+            size={94}
           />
         </button>
       </aside>

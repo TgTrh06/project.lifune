@@ -15,7 +15,8 @@ import {
 import type { RoadmapData, RoadmapTaskStatus } from '@lifune/shared';
 import { WorkspaceHeader } from '@/components/layout/workspace-header';
 import { ModuleIcon, MotionIcon, stripLeadingEmoji } from '@/components/ui/motion-icon';
-import { SimpleFilterBar, SimpleSegmented } from '@/components/ui/simple-controls';
+import { FolderTabs } from '@/components/ui/sliding-tabs';
+import { SimpleFilterBar } from '@/components/ui/simple-controls';
 import { RollingNumber } from '@/components/ui/rolling-number';
 import { BOUNCY_SPRING } from '@/components/ui/motion-tokens';
 import { useI18n } from '@/providers/i18n-provider';
@@ -180,10 +181,10 @@ export function RoadmapView({ data }: { data: RoadmapData }) {
           ))}
         </div>
 
-        {/* Segmented Tabs */}
+        {/* Verune Connected Folder Tabs */}
         <div className="overflow-x-auto pb-1">
-          <SimpleSegmented
-            options={tabOptions}
+          <FolderTabs
+            items={tabOptions.map((opt) => ({ value: opt.id, label: String(opt.label) }))}
             value={tab}
             onChange={(next) => setTab(next)}
             ariaLabel={t.roadmap.title}

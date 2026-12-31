@@ -2,7 +2,7 @@
   "project": {
     "name": "Lifune",
     "subtitle": "Chỉnh nhịp sống mỗi ngày (Life + Tune)",
-    "owner": "Cá nhân & Khu vực chung (Gia đình, Nhóm bạn — < 10 users, non-SaaS)",
+    "owner": "Open Public Personal Life App + Friends System (@username / 6-char friend code)",
     "techStack": "Next.js 15 · NestJS 11 (Fastify) · Drizzle ORM · Postgres 16 · pg-boss",
     "infrastructure": "Vercel Hobby · Railway (API + DB) · Cloudflare R2",
     "budget": "$15 – $40 / tháng",
@@ -231,16 +231,16 @@
       "phase": "Phase 0",
       "group": "MVP v1",
       "moduleKey": "infra",
-      "title": "Next.js 15 Lifune Dreamy Minimalist UI (5 bảng màu pastel pine/coastal/cedar/slate/berry × 3 modes, 4 Sky Moods, zoom 90%/100%/110% rem, Be Vietnam Pro local), Xưởng Nhân Vật 9 lớp SVG kiểu Duolingo, Peeking Reminder & Playful Nudge thay chuông thông báo, Living Reactions, Hũ sao & Time Capsule, Focus Buddy (Web Audio), Marten AI vector, Staircase Skeleton, Mobile iPhone 12+ & /api-docs 3 cột",
+      "title": "Next.js 15 Lifune Dreamy Minimalist UI + Open Auth (/login, /register), Friends System (/friends), Verune FolderTabs & Gliding Sidebar Nav, 9-layer SVG Characters, Peeking Reminders, Star Jar & 3-State Immersive Focus Room (4 animated venues)",
       "priority": "P0",
       "difficulty": "medium",
       "status": "Done",
       "pct": 1.0,
-      "dod": "Đổi màu tức thì không khựng (bỏ startViewTransition), 4 khung bầu trời theo giờ, nhân vật 9 lớp SVG + 6 biểu cảm động, nhân vật ngó mép màn hình (Desktop mép phải / Mobile trên Bottom Tab Bar) kèm âm thanh Web Audio nhẹ, Hũ sao + Bưu thiếp tuần + Time Capsule, Focus Buddy nổi (15/25/45p), Marten AI vector & 100% icon lucide-react",
+      "dod": "Bỏ Workspace Gia đình/Nhóm; có /login, /register (2 bước chọn nhân vật), /friends (VerticalFolderTabsCard + mã kết bạn + privacy), Verune FolderTabs/SlidingTabs + gliding sidebar pill, 4 phòng Focus động (Quán Cà Phê Mưa, Thư Viện Hoàng Hôn, Phòng Đêm Sao, Rừng Thông Sớm Mai) với Solo/Bạn bè & Web Audio, Peeking Reminder gọn nhẹ & các module tương tác mẫu",
       "startDate": "2026-12-24",
       "endDate": "2026-12-31",
       "commit": "e23174d (#4), 2d4281b (#5), ba712b5 (#6), 332858b (#8), aa6cec3",
-      "note": "Đã quay về dạng app Dreamy Minimalist sạch đẹp (xóa nhánh 2D/3D và Blender), tích hợp Xưởng Nhân Vật 9 lớp SVG kiểu Duolingo, Peeking Reminder/Nudge thay chuông thông báo, Living Reactions, Hũ sao & Time Capsule, Focus Buddy và Marten AI; tối ưu tốc độ API dual-stack IPv6 + Turbopack."
+      "note": "Đã chuyển sang Open Auth + Danh sách Bạn bè, đồng bộ hoạt ảnh FolderTabs & Sidebar gliding pill từ project.verune, nâng cấp Focus Room 3 trạng thái với 4 địa điểm động và làm thoáng toàn bộ Dashboard & 5 trang module."
     },
     {
       "id": "P0-08",
@@ -1389,8 +1389,8 @@
     {
       "id": "ADR-001",
       "topic": "Mô hình sử dụng",
-      "decision": "Cá nhân & Khu vực chung (Gia đình, Nhóm bạn — < 10 users), non-SaaS, Invite-only",
-      "reason": "Loại bỏ gánh nặng billing, tấn công public signup & kiểm duyệt công khai"
+      "decision": "100% Tài khoản cá nhân + Cơ chế Kết bạn (@username / mã 6 ký tự), đăng ký mở",
+      "reason": "Gọn nhẹ, không cần khái niệm Workspace nhóm nặng nề; vẫn giữ kết nối vui qua Peek, Focus chung & Hộp thư"
     },
     {
       "id": "ADR-002",
@@ -1413,14 +1413,14 @@
     {
       "id": "ADR-005",
       "topic": "Authentication",
-      "decision": "Self-hosted NestJS Auth (Argon2id + JWT 15m + Refresh Rotation 30d + Google Sign-In)",
-      "reason": "$0 phí auth, không vendor lock-in, chuẩn cho cả Web & Mobile"
+      "decision": "Self-hosted NestJS Auth (Argon2id + JWT 15m + Refresh Rotation 30d + Google Sign-In) mở đăng ký công khai",
+      "reason": "$0 phí auth, không vendor lock-in, kèm @username, mã kết bạn, xác thực email & rate limit"
     },
     {
       "id": "ADR-006",
-      "topic": "Quyền riêng tư Shared",
-      "decision": "Opt-in Free/Busy trên workspace_members (ẩn 100% tiêu đề/chi tiết lịch cá nhân)",
-      "reason": "AI tìm giờ trống chung mà vẫn bảo vệ tuyệt đối sự riêng tư"
+      "topic": "Quyền riêng tư Bạn bè",
+      "decision": "Opt-in Free/Busy giữa bạn bè đã kết nối (ẩn 100% tiêu đề/chi tiết lịch cá nhân)",
+      "reason": "So lịch rảnh chung hoặc AI tìm giờ trống mà vẫn bảo vệ tuyệt đối sự riêng tư"
     },
     {
       "id": "ADR-007",
