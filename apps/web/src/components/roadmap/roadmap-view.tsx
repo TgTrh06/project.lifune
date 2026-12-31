@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { motion } from 'motion/react';
 import {
   Map as MapIcon,
@@ -39,8 +39,24 @@ const ALL_STATUSES: readonly RoadmapTaskStatus[] = [
   'Parked',
 ];
 
+function useIsDesktop(): boolean {
+  const [isDesktop, setIsDesktop] = useState(true);
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return;
+    const mq = window.matchMedia('(min-width: 768px)');
+    setIsDesktop(mq.matches);
+    const onChange = (e: MediaQueryListEvent) => setIsDesktop(e.matches);
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
+
+  return isDesktop;
+}
+
 export function RoadmapView({ data }: { data: RoadmapData }) {
   const { t } = useI18n();
+  const isDesktop = useIsDesktop();
   const [tab, setTab] = useState<'overview' | 'tasks' | 'criteria' | 'decisions'>('overview');
   const [search, setSearch] = useState('');
   const [selectedPhases, setSelectedPhases] = useState<string[]>([]);
@@ -343,77 +359,78 @@ export function RoadmapView({ data }: { data: RoadmapData }) {
               </div>
             </div>
 
-            {/* Mobile Card List (iPhone 12+) */}
-            <div className="grid grid-cols-1 gap-2.5 md:hidden">
-              {filteredTasks.map((task) => {
-                const mod = moduleMap.get(task.moduleKey);
-                return (
-                  <div key={task.id} className="rounded-xl border border-border bg-background p-3.5 space-y-2">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="font-mono text-xs font-bold text-primary">
-                        {task.id} · {task.phase}
-                      </span>
-                      <span className={cn('rounded-full border px-2.5 py-0.5 text-[0.6875rem] font-semibold', STATUS_BADGE[task.status])}>
-                        {task.status}
-                      </span>
+            {/* Conditionally mount only Mobile Card List OR Desktop Table (halves DOM nodes) */}
+            {!isDesktop ? (
+              <div className="grid grid-cols-1 gap-2.5">
+                {filteredTasks.map((task) => {
+                  const mod = moduleMap.get(task.moduleKey);
+                  return (
+                    <div key={task.id} className="rounded-xl border border-border bg-background p-3.5 space-y-2">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-mono text-xs font-bold text-primary">
+                          {task.id} · {task.phase}
+                        </span>
+                        <span className={cn('rounded-full border px-2.5 py-0.5 text-[0.6875rem] font-semibold', STATUS_BADGE[task.status])}>
+                          {task.status}
+                        </span>
+                      </div>
+                      <div className="text-xs font-medium leading-snug">{task.title}</div>
+                      <div className="flex items-center justify-between text-[0.75rem] text-muted-foreground">
+                        <span className="inline-flex items-center gap-1.5">
+                          <ModuleIcon moduleKey={task.moduleKey} className="text-xs text-primary" />
+                          <span>{mod?.label ?? task.moduleKey}</span>
+                        </span>
+                        <span className="font-mono font-semibold">{Math.round(task.pct * 100)}%</span>
+                      </div>
                     </div>
-                    <div className="text-xs font-medium leading-snug">{task.title}</div>
-                    <div className="flex items-center justify-between text-[0.75rem] text-muted-foreground">
-                      <span className="inline-flex items-center gap-1.5">
-                        <ModuleIcon moduleKey={task.moduleKey} className="text-xs text-primary" />
-                        <span>{mod?.label ?? task.moduleKey}</span>
-                      </span>
-                      <span className="font-mono font-semibold">{Math.round(task.pct * 100)}%</span>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-
-            {/* Desktop Table */}
-            <div className="hidden md:block overflow-x-auto">
-              <table className="w-full text-xs border-collapse">
-                <thead>
-                  <tr className="border-b border-border text-left text-[0.6875rem] uppercase tracking-wider text-muted-foreground">
-                    <th className="py-2 pr-3">ID</th>
-                    <th className="py-2 pr-3">Phase</th>
-                    <th className="py-2 pr-3">Module</th>
-                    <th className="py-2 pr-3">Task &amp; DoD</th>
-                    <th className="py-2 pr-3">Status</th>
-                    <th className="py-2 text-right">%</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {filteredTasks.map((task) => {
-                    const mod = moduleMap.get(task.moduleKey);
-                    return (
-                      <tr key={task.id} className="border-b border-border last:border-b-0 align-top">
-                        <td className="py-2.5 pr-3 font-mono font-bold whitespace-nowrap">{task.id}</td>
-                        <td className="py-2.5 pr-3 whitespace-nowrap text-muted-foreground">{task.phase}</td>
-                        <td className="py-2.5 pr-3 whitespace-nowrap">
-                          <span className="inline-flex items-center gap-1.5">
-                            <ModuleIcon moduleKey={task.moduleKey} className="text-sm text-primary" />
-                            <span>{mod?.label ?? task.moduleKey}</span>
-                          </span>
-                        </td>
-                        <td className="py-2.5 pr-3">
-                          <div className="font-medium text-foreground">{task.title}</div>
-                          <div className="text-[0.75rem] text-muted-foreground mt-0.5">DoD: {task.dod}</div>
-                        </td>
-                        <td className="py-2.5 pr-3 whitespace-nowrap">
-                          <span className={cn('rounded-full border px-2.5 py-0.5 text-[0.6875rem] font-semibold', STATUS_BADGE[task.status])}>
-                            {task.status}
-                          </span>
-                        </td>
-                        <td className="py-2.5 text-right font-mono font-semibold whitespace-nowrap">
-                          {Math.round(task.pct * 100)}%
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
+                  );
+                })}
+              </div>
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="w-full text-xs border-collapse">
+                  <thead>
+                    <tr className="border-b border-border text-left text-[0.6875rem] uppercase tracking-wider text-muted-foreground">
+                      <th className="py-2 pr-3">ID</th>
+                      <th className="py-2 pr-3">Phase</th>
+                      <th className="py-2 pr-3">Module</th>
+                      <th className="py-2 pr-3">Task &amp; DoD</th>
+                      <th className="py-2 pr-3">Status</th>
+                      <th className="py-2 text-right">%</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {filteredTasks.map((task) => {
+                      const mod = moduleMap.get(task.moduleKey);
+                      return (
+                        <tr key={task.id} className="border-b border-border last:border-b-0 align-top">
+                          <td className="py-2.5 pr-3 font-mono font-bold whitespace-nowrap">{task.id}</td>
+                          <td className="py-2.5 pr-3 whitespace-nowrap text-muted-foreground">{task.phase}</td>
+                          <td className="py-2.5 pr-3 whitespace-nowrap">
+                            <span className="inline-flex items-center gap-1.5">
+                              <ModuleIcon moduleKey={task.moduleKey} className="text-sm text-primary" />
+                              <span>{mod?.label ?? task.moduleKey}</span>
+                            </span>
+                          </td>
+                          <td className="py-2.5 pr-3">
+                            <div className="font-medium text-foreground">{task.title}</div>
+                            <div className="text-[0.75rem] text-muted-foreground mt-0.5">DoD: {task.dod}</div>
+                          </td>
+                          <td className="py-2.5 pr-3 whitespace-nowrap">
+                            <span className={cn('rounded-full border px-2.5 py-0.5 text-[0.6875rem] font-semibold', STATUS_BADGE[task.status])}>
+                              {task.status}
+                            </span>
+                          </td>
+                          <td className="py-2.5 text-right font-mono font-semibold whitespace-nowrap">
+                            {Math.round(task.pct * 100)}%
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            )}
           </div>
         )}
 

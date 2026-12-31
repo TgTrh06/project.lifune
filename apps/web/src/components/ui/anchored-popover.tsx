@@ -180,7 +180,7 @@ export function AnchoredPopover({
             transformOrigin,
           }}
           className={cn(
-            'max-h-[calc(100dvh-24px)] overflow-y-auto rounded-2xl border border-border bg-popover/98 p-3.5 text-popover-foreground shadow-2xl backdrop-blur-md',
+            'max-h-[calc(100dvh-24px)] overflow-y-auto rounded-2xl border border-border bg-popover p-3.5 text-popover-foreground shadow-2xl',
             className,
           )}
           role="dialog"

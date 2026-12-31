@@ -38,7 +38,7 @@ export function WorkspaceHeader({
   return (
     <header
       className={cn(
-        'aquatic-mist sticky top-0 z-20 flex min-h-[3.25rem] shrink-0 flex-wrap items-center justify-between gap-2.5 border-b border-border bg-background/90 px-4 py-2 backdrop-blur-md sm:px-6 lg:rounded-t-3xl',
+        'aquatic-mist sticky top-0 z-20 flex min-h-[3.25rem] shrink-0 flex-wrap items-center justify-between gap-2.5 border-b border-border bg-background/95 px-4 py-2 sm:px-6 lg:rounded-t-3xl',
         className,
       )}
     >

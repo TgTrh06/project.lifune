@@ -146,11 +146,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   }, [resetZoom, toggleCollapsed, zoomIn, zoomOut]);
 
   useEffect(() => {
-    setMobileSheetOpen(false);
-    setSpaceOpen(false);
-    setThemeOpen(false);
-    setMobileThemeOpen(false);
-    if (pathname === '/ai') setAiDrawerOpen(false);
+    setMobileSheetOpen((prev) => (prev ? false : prev));
+    setSpaceOpen((prev) => (prev ? false : prev));
+    setThemeOpen((prev) => (prev ? false : prev));
+    setMobileThemeOpen((prev) => (prev ? false : prev));
+    if (pathname === '/ai') {
+      setAiDrawerOpen((prev) => (prev ? false : prev));
+    }
   }, [pathname]);
 
   const currentPalette = PALETTES.find((p) => p.id === palette) ?? PALETTES[0];
@@ -229,7 +231,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex min-h-dvh w-full flex-col bg-[var(--sidebar-bg)] text-foreground">
       {/* Mobile / iPhone 12+ Compact Top Bar */}
-      <header className="sticky top-0 z-40 flex min-h-12 items-center justify-between gap-2 border-b border-border bg-[var(--sidebar-bg)]/95 px-3 pt-[env(safe-area-inset-top)] backdrop-blur-md lg:hidden">
+      <header className="sticky top-0 z-40 flex min-h-12 items-center justify-between gap-2 border-b border-border bg-[var(--sidebar-bg)] px-3 pt-[env(safe-area-inset-top)] lg:hidden">
         <Link href="/" className="inline-flex min-h-11 items-center gap-2 text-sm font-bold tracking-tight">
           <RippleDropLogo className="h-5 w-5 text-primary" />
           <span>Lifune.</span>
@@ -505,7 +507,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       {/* Fixed Bottom Tab Bar (iPhone 12+) with Sliding Bouncy Bubble */}
       <nav
         aria-label="Mobile Navigation"
-        className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-border bg-background/92 px-1.5 pt-1.5 pb-[calc(6px+env(safe-area-inset-bottom))] backdrop-blur-md lg:hidden"
+        className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-border bg-background px-1.5 pt-1.5 pb-[calc(6px+env(safe-area-inset-bottom))] lg:hidden"
       >
         {mobileTabs.map((tab) => {
           const active = pathname === tab.href;
@@ -570,7 +572,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
                 transition={{ duration: 0.16 }}
-                className="fixed inset-0 z-[80] flex items-end bg-black/45 backdrop-blur-[3px] lg:hidden"
+                className="fixed inset-0 z-[80] flex items-end bg-black/45 lg:hidden"
                 onClick={() => setMobileSheetOpen(false)}
                 role="dialog"
                 aria-modal="true"
@@ -665,7 +667,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <button
               type="button"
               onClick={() => setAiDrawerOpen(true)}
-              className="inline-flex h-11 cursor-pointer items-center gap-2 rounded-full border border-primary/25 bg-popover/95 pl-2 pr-4 text-xs font-semibold text-popover-foreground shadow-lg backdrop-blur-md transition-colors hover:border-primary/60 hover:text-primary"
+              className="inline-flex h-11 cursor-pointer items-center gap-2 rounded-full border border-primary/25 bg-popover pl-2 pr-4 text-xs font-semibold text-popover-foreground shadow-lg transition-colors hover:border-primary/60 hover:text-primary"
             >
               <OttiMascot size="xs" pose="idle" interactive={false} />
               <span>{t.nav.askAi}</span>

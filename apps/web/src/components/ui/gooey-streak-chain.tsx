@@ -52,10 +52,18 @@ export function GooeyStreakChain({
       )}
 
       <div className="grid">
-        {/* Gooey Liquid Background Layer */}
+        {/* Gooey Liquid Background Layer isolated in its own GPU compositor layer */}
         <div
           aria-hidden="true"
-          style={reduced ? undefined : { filter: `url(#${filterId})` }}
+          style={
+            reduced
+              ? undefined
+              : {
+                  filter: `url(#${filterId})`,
+                  transform: 'translateZ(0)',
+                  contain: 'layout style',
+                }
+          }
           className="col-start-1 row-start-1 pointer-events-none grid grid-cols-7 gap-1 py-0.5"
         >
           {days.map((day, idx) => {

@@ -1,16 +1,12 @@
 'use client';
 
-import React, { useRef } from 'react';
-import { motion, useMotionValue, useReducedMotion, useSpring } from 'motion/react';
-import { BOUNCY_SPRING, SQUISH_TAP } from '@/components/ui/motion-tokens';
+import React, { useEffect, useRef } from 'react';
 import { cn } from '@/lib/utils';
 
-const MAGNET_SPRING = { stiffness: 360, damping: 18, mass: 0.65 };
-
 /**
- * Sticky, pointer-reactive rubber bubble wrapper ("bong bóng dính tay").
- * On desktop pointer hover: pulls softly toward the pointer (3-4px) with subtle
- * elastic stretch/tilt. On touch/tap: squishes softly and bounces back.
+ * Lightweight 60fps pointer-reactive rubber bubble wrapper ("bong bóng dính tay").
+ * Zero JS spring hooks: caches bounding rect on pointerenter, updates transform
+ * via a single rAF on desktop mouse hover, and uses pure CSS spring snap-back & :active squish.
  */
 export function SquishyPill({
   children,
@@ -24,54 +20,72 @@ export function SquishyPill({
   squish?: boolean;
 }) {
   const ref = useRef<HTMLDivElement>(null);
-  const reduced = useReducedMotion();
+  const rectRef = useRef<DOMRect | null>(null);
+  const rafRef = useRef<number | null>(null);
+  const reducedRef = useRef(false);
 
-  const rawX = useMotionValue(0);
-  const rawY = useMotionValue(0);
-  const rawScaleX = useMotionValue(1);
-  const rawScaleY = useMotionValue(1);
-  const rawSkewX = useMotionValue(0);
+  useEffect(() => {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return;
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    reducedRef.current = mq.matches;
+    const onChange = (e: MediaQueryListEvent) => {
+      reducedRef.current = e.matches;
+    };
+    mq.addEventListener('change', onChange);
+    return () => {
+      mq.removeEventListener('change', onChange);
+      if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
+    };
+  }, []);
 
-  const x = useSpring(rawX, MAGNET_SPRING);
-  const y = useSpring(rawY, MAGNET_SPRING);
-  const scaleX = useSpring(rawScaleX, MAGNET_SPRING);
-  const scaleY = useSpring(rawScaleY, MAGNET_SPRING);
-  const skewX = useSpring(rawSkewX, MAGNET_SPRING);
-
-  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (reduced || !ref.current) return;
-    const rect = ref.current.getBoundingClientRect();
-    if (rect.width === 0 || rect.height === 0) return;
-    const nx = ((e.clientX - rect.left) / rect.width - 0.5) * 2; // -1..1
-    const ny = ((e.clientY - rect.top) / rect.height - 0.5) * 2; // -1..1
-    rawX.set(nx * strength);
-    rawY.set(ny * (strength * 0.72));
-    if (squish) {
-      rawScaleX.set(1 + Math.abs(nx) * 0.032 - Math.abs(ny) * 0.015);
-      rawScaleY.set(1 + Math.abs(ny) * 0.038 - Math.abs(nx) * 0.015);
-      rawSkewX.set(nx * ny * -2.2);
-    }
+  const handlePointerEnter = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType !== 'mouse' || reducedRef.current || !ref.current) return;
+    rectRef.current = ref.current.getBoundingClientRect();
+    ref.current.style.transition = 'transform 90ms ease-out';
   };
 
-  const handleMouseLeave = () => {
-    rawX.set(0);
-    rawY.set(0);
-    rawScaleX.set(1);
-    rawScaleY.set(1);
-    rawSkewX.set(0);
+  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType !== 'mouse' || reducedRef.current || !ref.current) return;
+    const rect = rectRef.current ?? ref.current.getBoundingClientRect();
+    rectRef.current = rect;
+    if (rect.width === 0 || rect.height === 0) return;
+
+    const nx = Math.max(-1, Math.min(1, ((e.clientX - rect.left) / rect.width - 0.5) * 2));
+    const ny = Math.max(-1, Math.min(1, ((e.clientY - rect.top) / rect.height - 0.5) * 2));
+    const tx = (nx * strength).toFixed(2);
+    const ty = (ny * (strength * 0.72)).toFixed(2);
+    const sx = squish ? (1 + Math.abs(nx) * 0.03 - Math.abs(ny) * 0.014).toFixed(4) : '1';
+    const sy = squish ? (1 + Math.abs(ny) * 0.035 - Math.abs(nx) * 0.014).toFixed(4) : '1';
+    const skew = squish ? (nx * ny * -2).toFixed(2) : '0';
+
+    if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
+    rafRef.current = requestAnimationFrame(() => {
+      if (!ref.current) return;
+      ref.current.style.transform = `translate3d(${tx}px, ${ty}px, 0) scale(${sx}, ${sy}) skewX(${skew}deg)`;
+    });
+  };
+
+  const handlePointerLeave = () => {
+    rectRef.current = null;
+    if (rafRef.current !== null) {
+      cancelAnimationFrame(rafRef.current);
+      rafRef.current = null;
+    }
+    if (!ref.current) return;
+    ref.current.style.transition = '';
+    ref.current.style.transform = '';
   };
 
   return (
-    <motion.div
+    <div
       ref={ref}
-      onMouseMove={handleMouseMove}
-      onMouseLeave={handleMouseLeave}
-      style={reduced ? undefined : { x, y, scaleX, scaleY, skewX }}
-      whileTap={reduced ? undefined : SQUISH_TAP}
-      transition={BOUNCY_SPRING}
-      className={cn('inline-flex', className)}
+      onPointerEnter={handlePointerEnter}
+      onPointerMove={handlePointerMove}
+      onPointerLeave={handlePointerLeave}
+      onPointerCancel={handlePointerLeave}
+      className={cn('squishy-pill inline-flex', className)}
     >
       {children}
-    </motion.div>
+    </div>
   );
 }

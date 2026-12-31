@@ -9,6 +9,7 @@ export class JobsService implements OnModuleInit, OnModuleDestroy {
   private readonly logger = new Logger(JobsService.name);
   private boss: PgBoss | null = null;
   private started = false;
+  private installedVerified = false;
   private lastError: string | null = null;
 
   constructor(private readonly config: ConfigService<AppEnv, true>) {}
@@ -32,6 +33,7 @@ export class JobsService implements OnModuleInit, OnModuleDestroy {
     });
 
     this.boss.on('error', (error: Error) => {
+      this.installedVerified = false;
       this.lastError = error.message;
       this.logger.error(`pg-boss error: ${error.message}`);
     });
@@ -39,10 +41,12 @@ export class JobsService implements OnModuleInit, OnModuleDestroy {
     try {
       await this.boss.start();
       this.started = true;
+      this.installedVerified = true;
       this.lastError = null;
       this.logger.log(`pg-boss started using schema "${schema}"`);
     } catch (error) {
       this.started = false;
+      this.installedVerified = false;
       this.lastError = error instanceof Error ? error.message : String(error);
       this.logger.error(`Failed to start pg-boss: ${this.lastError}`);
     }
@@ -52,6 +56,7 @@ export class JobsService implements OnModuleInit, OnModuleDestroy {
     if (this.boss && this.started) {
       await this.boss.stop({ graceful: true, timeout: 5000 });
       this.started = false;
+      this.installedVerified = false;
       this.logger.log('pg-boss stopped gracefully');
     }
   }
@@ -70,13 +75,20 @@ export class JobsService implements OnModuleInit, OnModuleDestroy {
     if (!this.boss || !this.started) {
       return { ok: false, error: this.lastError ?? 'pg-boss has not started' };
     }
+    if (this.installedVerified && !this.lastError) {
+      return { ok: true };
+    }
     try {
       const installed = await this.boss.isInstalled();
       if (!installed) {
+        this.installedVerified = false;
         return { ok: false, error: 'pg-boss schema is not installed' };
       }
+      this.installedVerified = true;
+      this.lastError = null;
       return { ok: true };
     } catch (error) {
+      this.installedVerified = false;
       return { ok: false, error: error instanceof Error ? error.message : String(error) };
     }
   }

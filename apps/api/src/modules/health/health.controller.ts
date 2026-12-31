@@ -28,16 +28,25 @@ export class HealthController {
     let dbError: string | undefined;
 
     const start = Date.now();
-    try {
-      await this.pool.query('SELECT 1');
-      dbLatencyMs = Date.now() - start;
+    const queueEnabled = this.jobsService.isEnabled();
+    const [dbResult, queueHealth] = await Promise.all([
+      this.pool
+        .query('SELECT 1')
+        .then(() => ({ ok: true as const, latencyMs: Date.now() - start }))
+        .catch((error: unknown) => ({
+          ok: false as const,
+          error: error instanceof Error ? error.message : String(error),
+        })),
+      this.jobsService.isHealthy(),
+    ]);
+
+    if (dbResult.ok) {
       dbStatus = 'up';
-    } catch (error) {
-      dbError = error instanceof Error ? error.message : String(error);
+      dbLatencyMs = dbResult.latencyMs;
+    } else {
+      dbError = dbResult.error;
     }
 
-    const queueEnabled = this.jobsService.isEnabled();
-    const queueHealth = await this.jobsService.isHealthy();
     const queueStatus: 'up' | 'down' | 'disabled' = !queueEnabled
       ? 'disabled'
       : queueHealth.ok
