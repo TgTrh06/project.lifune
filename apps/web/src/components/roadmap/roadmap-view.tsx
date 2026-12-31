@@ -15,11 +15,9 @@ import {
 import type { RoadmapData, RoadmapTaskStatus } from '@lifune/shared';
 import { WorkspaceHeader } from '@/components/layout/workspace-header';
 import { ModuleIcon, MotionIcon, stripLeadingEmoji } from '@/components/ui/motion-icon';
-import { GooeySegmented } from '@/components/ui/gooey-segmented';
-import { GooeyFilterBar } from '@/components/ui/gooey-filter-bar';
+import { SimpleFilterBar, SimpleSegmented } from '@/components/ui/simple-controls';
 import { RollingNumber } from '@/components/ui/rolling-number';
-import { SquishyPill } from '@/components/ui/squishy-pill';
-import { BOUNCY_SPRING, SQUISH_TAP } from '@/components/ui/motion-tokens';
+import { BOUNCY_SPRING } from '@/components/ui/motion-tokens';
 import { useI18n } from '@/providers/i18n-provider';
 import { cn } from '@/lib/utils';
 
@@ -156,7 +154,7 @@ export function RoadmapView({ data }: { data: RoadmapData }) {
       />
 
       <div className="flex-1 p-4 sm:p-6 space-y-4">
-        {/* Soft Aquatic KPI Strip with Rolling Numbers */}
+        {/* KPI Strip with Rolling Numbers */}
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
           {[
             { label: t.roadmap.kpi.total, num: stats.total },
@@ -182,13 +180,12 @@ export function RoadmapView({ data }: { data: RoadmapData }) {
           ))}
         </div>
 
-        {/* Gooey Segmented Tabs */}
+        {/* Segmented Tabs */}
         <div className="overflow-x-auto pb-1">
-          <GooeySegmented
+          <SimpleSegmented
             options={tabOptions}
             value={tab}
             onChange={(next) => setTab(next)}
-            layoutId="roadmap-main-tabs"
             ariaLabel={t.roadmap.title}
           />
         </div>
@@ -291,7 +288,7 @@ export function RoadmapView({ data }: { data: RoadmapData }) {
           </div>
         )}
 
-        {/* TASKS — Real Gooey Metaball Filter Bar + Desktop Table & iPhone Card List */}
+        {/* TASKS — Status Filter Bar + Desktop Table & iPhone Card List */}
         {tab === 'tasks' && (
           <div className="rounded-2xl border border-border bg-card p-4 space-y-4">
             {/* Search input */}
@@ -310,12 +307,12 @@ export function RoadmapView({ data }: { data: RoadmapData }) {
               />
             </div>
 
-            {/* Real SVG Gooey Metaball Status Filter Bar (matches video: count | active pills | inactive pills) */}
+            {/* Status Filter Bar */}
             <div className="space-y-2.5">
               <div className="text-[0.6875rem] font-semibold uppercase tracking-wider text-muted-foreground">
                 {t.roadmap.filterStatusLabel}
               </div>
-              <GooeyFilterBar
+              <SimpleFilterBar
                 count={filteredTasks.length}
                 countLabel={t.roadmap.tasksUnit}
                 options={statusFilterOptions}
@@ -328,7 +325,7 @@ export function RoadmapView({ data }: { data: RoadmapData }) {
               />
             </div>
 
-            {/* Phase Squishy Pill Filters */}
+            {/* Phase Pill Filters */}
             <div className="space-y-1.5">
               <div className="text-[0.6875rem] font-semibold uppercase tracking-wider text-muted-foreground">
                 {t.roadmap.filterPhaseLabel}
@@ -337,23 +334,20 @@ export function RoadmapView({ data }: { data: RoadmapData }) {
                 {data.phases.map((p) => {
                   const active = selectedPhases.includes(p.code);
                   return (
-                    <SquishyPill key={p.code} strength={2.8}>
-                      <motion.button
-                        type="button"
-                        aria-pressed={active}
-                        whileTap={SQUISH_TAP}
-                        transition={BOUNCY_SPRING}
-                        onClick={() => togglePhase(p.code)}
-                        className={cn(
-                          'inline-flex h-8 items-center rounded-full border px-3 text-xs font-semibold transition-colors cursor-pointer',
-                          active
-                            ? 'border-primary bg-primary text-primary-foreground shadow-xs'
-                            : 'border-border bg-background text-muted-foreground hover:border-primary/50 hover:text-foreground',
-                        )}
-                      >
-                        {p.code}
-                      </motion.button>
-                    </SquishyPill>
+                    <button
+                      key={p.code}
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() => togglePhase(p.code)}
+                      className={cn(
+                        'btn-soft inline-flex h-8 cursor-pointer items-center rounded-full border px-3 text-xs font-semibold',
+                        active
+                          ? 'border-primary bg-primary text-primary-foreground shadow-xs'
+                          : 'border-border bg-background text-muted-foreground hover:border-primary/50 hover:text-foreground',
+                      )}
+                    >
+                      {p.code}
+                    </button>
                   );
                 })}
               </div>

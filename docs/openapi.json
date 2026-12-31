@@ -20,7 +20,8 @@
     { "name": "Habits", "description": "Daily/weekly habits, flexible streaks & shared habit tracking" },
     { "name": "Nutrition", "description": "Personal-only nutrition targets, foods library & snapshotted meal logs" },
     { "name": "Finance", "description": "VND accounts, INCOME/EXPENSE/TRANSFER transactions & calendar-month budgets" },
-    { "name": "AI Assistant", "description": "Otti Multi-Agent router, structured tools, tiered approvals & usage metering" },
+    { "name": "AI Assistant", "description": "Marten Multi-Agent router, structured tools, tiered approvals & usage metering" },
+    { "name": "Companion", "description": "Duolingo-style SVG characters, peeking reminders/nudges, Star Jar & Time Capsules" },
     { "name": "Body & Notes", "description": "Body tracking (R2), Markdown notes (pgvector RAG) & Google Sheets/Tasks" },
     { "name": "Analytics", "description": "Cross-module summaries, reports & weekly AI reviews" }
   ],
@@ -463,6 +464,86 @@
         "x-phase": "Phase 6",
         "x-auth": "jwt+workspace",
         "responses": { "200": { "description": "Analytics dataset" } }
+      }
+    },
+    "/api/v1/avatars/me": {
+      "get": {
+        "tags": ["Companion"],
+        "summary": "Get current user's 9-layer SVG avatar config",
+        "description": "Returns the customizable Duolingo-style modular SVG character configuration for the signed-in user.",
+        "x-status": "coming_soon",
+        "x-phase": "Phase 1",
+        "x-auth": "jwt",
+        "responses": { "200": { "description": "AvatarConfig payload" } }
+      },
+      "put": {
+        "tags": ["Companion"],
+        "summary": "Save current user's 9-layer SVG avatar config",
+        "description": "Validates and persists AvatarConfig via @lifune/shared Zod schema.",
+        "x-status": "coming_soon",
+        "x-phase": "Phase 1",
+        "x-auth": "jwt",
+        "responses": { "200": { "description": "Updated AvatarConfig" } }
+      }
+    },
+    "/api/v1/workspaces/{workspaceId}/nudges": {
+      "get": {
+        "tags": ["Companion"],
+        "summary": "List peeking reminders & playful nudges",
+        "description": "Returns incoming/recent peeks scoped to the active workspace.",
+        "x-status": "coming_soon",
+        "x-phase": "Phase 2",
+        "x-auth": "jwt+workspace",
+        "responses": { "200": { "description": "Array of PeekReminder items" } }
+      },
+      "post": {
+        "tags": ["Companion"],
+        "summary": "Send a peeking reminder or playful nudge",
+        "description": "Creates a nudge (gentle | knock | pleading | celebrate | hug) that peeks onto the recipient's screen.",
+        "x-status": "coming_soon",
+        "x-phase": "Phase 2",
+        "x-auth": "jwt+workspace",
+        "responses": { "201": { "description": "Created PeekReminder" } }
+      }
+    },
+    "/api/v1/workspaces/{workspaceId}/star-jar": {
+      "get": {
+        "tags": ["Companion"],
+        "summary": "List Star Jar entries for the workspace",
+        "description": "Returns glowing paper stars collected from tasks, habits, focus sessions, nudges, and memories.",
+        "x-status": "coming_soon",
+        "x-phase": "Phase 2",
+        "x-auth": "jwt+workspace",
+        "responses": { "200": { "description": "Array of StarJarEntry items" } }
+      },
+      "post": {
+        "tags": ["Companion"],
+        "summary": "Drop a new star into the Star Jar",
+        "description": "Appends a StarJarEntry validated by @lifune/shared Zod schema.",
+        "x-status": "coming_soon",
+        "x-phase": "Phase 2",
+        "x-auth": "jwt+workspace",
+        "responses": { "201": { "description": "Created StarJarEntry" } }
+      }
+    },
+    "/api/v1/workspaces/{workspaceId}/time-capsules": {
+      "get": {
+        "tags": ["Companion"],
+        "summary": "List Time Capsule letters",
+        "description": "Returns sealed and unlocked Time Capsules; sealed body content is masked until unlockAt passes.",
+        "x-status": "coming_soon",
+        "x-phase": "Phase 2",
+        "x-auth": "jwt+workspace",
+        "responses": { "200": { "description": "Array of TimeCapsule records" } }
+      },
+      "post": {
+        "tags": ["Companion"],
+        "summary": "Seal a new Time Capsule letter",
+        "description": "Creates a future-dated letter for yourself or a workspace member.",
+        "x-status": "coming_soon",
+        "x-phase": "Phase 2",
+        "x-auth": "jwt+workspace",
+        "responses": { "201": { "description": "Sealed TimeCapsule" } }
       }
     }
   }

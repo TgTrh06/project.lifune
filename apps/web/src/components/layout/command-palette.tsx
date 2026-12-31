@@ -3,58 +3,50 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useRouter } from 'next/navigation';
-import { AnimatePresence, motion } from 'motion/react';
 import {
-  Search,
-  LayoutDashboard,
-  CheckSquare,
-  CalendarDays,
-  Flame,
-  Salad,
-  Wallet,
-  Sparkles,
-  Map as MapIcon,
   Braces,
-  Home,
-  Sun,
-  Moon,
-  Monitor,
+  CalendarDays,
+  CloudSun,
+  CheckSquare,
+  Flame,
   Languages,
-  Layers,
-  ZoomIn,
-  ZoomOut,
+  LayoutDashboard,
+  Map as MapIcon,
+  Palette,
+  Salad,
+  Search,
+  Sparkles,
+  Star,
+  Timer,
+  Wallet,
+  X,
 } from 'lucide-react';
-import { PALETTES, ZOOM_LEVELS, useTheme } from '@/providers/theme-provider';
+import { PALETTES, useTheme } from '@/providers/theme-provider';
 import { useI18n } from '@/providers/i18n-provider';
 import { getSpaceDisplayName, useWorkspace } from '@/providers/workspace-provider';
+import { useCompanion } from '@/providers/companion-provider';
 import { SpaceIcon } from '@/components/layout/space-switcher';
-import { MotionIcon } from '@/components/ui/motion-icon';
-import { BOUNCY_SPRING, POPOVER_SPRING, SQUISH_TAP } from '@/components/ui/motion-tokens';
 import { cn } from '@/lib/utils';
 
-interface PaletteAction {
+interface CommandItem {
   id: string;
   group: string;
   label: string;
-  keywords: string;
-  icon: React.ReactNode;
-  run: () => void;
+  hint?: string;
+  icon: React.ComponentType<{ className?: string }>;
+  action: () => void;
 }
 
-export function CommandPalette({
-  open,
-  onClose,
-}: {
-  open: boolean;
-  onClose: () => void;
-}) {
+export function CommandPalette({ open, onClose }: { open: boolean; onClose: () => void }) {
   const router = useRouter();
-  const { setMode, setPalette, setZoom, toggleSkeletonPreview } = useTheme();
-  const { locale, t, toggleLocale } = useI18n();
-  const { spaces, setActiveSpaceId } = useWorkspace();
-  const [mounted, setMounted] = useState(false);
+  const { setPalette, toggleSkeletonPreview, cycleSkyPreview } = useTheme();
+  const { locale, toggleLocale, t } = useI18n();
+  const { spaces, setActiveSpaceId, workspaceType } = useWorkspace();
+  const { activeActor, openStudioFor, setComposerOpen, openStarJarTab, setFocusOpen } =
+    useCompanion();
   const [query, setQuery] = useState('');
-  const [selectedIndex, setSelectedIndex] = useState(0);
+  const [activeIdx, setActiveIdx] = useState(0);
+  const [mounted, setMounted] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -62,186 +54,223 @@ export function CommandPalette({
   }, []);
 
   useEffect(() => {
-    if (open) {
-      setQuery('');
-      setSelectedIndex(0);
-      requestAnimationFrame(() => inputRef.current?.focus());
-    }
+    if (!open) return;
+    setQuery('');
+    setActiveIdx(0);
+    const id = requestAnimationFrame(() => inputRef.current?.focus());
+    return () => cancelAnimationFrame(id);
   }, [open]);
 
-  const actions = useMemo<PaletteAction[]>(() => {
-    const nav = (path: string) => () => {
-      router.push(path);
-      onClose();
-    };
-    return [
-      { id: 'go-portal', group: t.palette.groups.nav, label: t.nav.portal, keywords: 'home portal landing', icon: <MotionIcon icon={Home} effect="bounce" />, run: nav('/') },
-      { id: 'go-dash', group: t.palette.groups.nav, label: t.nav.dashboard, keywords: 'dashboard today hom nay', icon: <MotionIcon icon={LayoutDashboard} effect="pop" />, run: nav('/dashboard') },
-      { id: 'go-tasks', group: t.palette.groups.nav, label: t.nav.tasks, keywords: 'tasks projects viec', icon: <MotionIcon icon={CheckSquare} effect="pop" />, run: nav('/tasks') },
-      { id: 'go-cal', group: t.palette.groups.nav, label: t.nav.calendar, keywords: 'calendar lich google', icon: <MotionIcon icon={CalendarDays} effect="bounce" />, run: nav('/calendar') },
-      { id: 'go-habits', group: t.palette.groups.nav, label: t.nav.habits, keywords: 'habits streak thoi quen', icon: <MotionIcon icon={Flame} effect="tilt" />, run: nav('/habits') },
-      { id: 'go-nut', group: t.palette.groups.nav, label: t.nav.nutrition, keywords: 'nutrition calories protein dinh duong', icon: <MotionIcon icon={Salad} effect="bounce" />, run: nav('/nutrition') },
-      { id: 'go-fin', group: t.palette.groups.nav, label: t.nav.finance, keywords: 'finance vnd budget chi tieu', icon: <MotionIcon icon={Wallet} effect="pop" />, run: nav('/finance') },
-      { id: 'go-ai', group: t.palette.groups.nav, label: t.nav.ai, keywords: 'otti otter ai assistant multi-agent tro ly rai ca', icon: <MotionIcon icon={Sparkles} effect="tilt" />, run: nav('/ai') },
-      { id: 'go-road', group: t.palette.groups.nav, label: t.nav.roadmap, keywords: 'roadmap build progress tien do', icon: <MotionIcon icon={MapIcon} effect="bounce" />, run: nav('/roadmap') },
-      { id: 'go-api', group: t.palette.groups.nav, label: t.nav.apiDocs, keywords: 'api openapi docs stripe', icon: <MotionIcon icon={Braces} effect="tilt" />, run: nav('/api-docs') },
-      ...spaces.map((sp) => ({
-        id: `ws-${sp.id}`,
-        group: t.palette.groups.workspace,
-        label: `${t.palette.switchTo}: ${getSpaceDisplayName(sp, locale)}`,
-        keywords: `${sp.name} ${sp.nameEn ?? ''} ${sp.type === 'PERSONAL' ? 'personal workspace ca nhan' : 'shared workspace khu vuc chung nhom'}`,
-        icon: <SpaceIcon icon={sp.icon} />,
-        run: () => { setActiveSpaceId(sp.id); onClose(); },
-      })),
-      ...ZOOM_LEVELS.map((lvl) => ({
-        id: `zoom-${lvl}`,
-        group: t.palette.groups.appearance,
-        label: `${t.appearance.zoomLabel}: ${lvl}%`,
-        keywords: `zoom scale ${lvl} thu phong`,
-        icon: <MotionIcon icon={lvl < 100 ? ZoomOut : ZoomIn} effect="pop" />,
-        run: () => { setZoom(lvl); onClose(); },
-      })),
-      { id: 'mode-sys', group: t.palette.groups.appearance, label: `${t.appearance.modeLabel}: ${t.appearance.modes.system}`, keywords: 'theme system', icon: <MotionIcon icon={Monitor} effect="pop" />, run: () => { setMode('system'); onClose(); } },
-      { id: 'mode-light', group: t.palette.groups.appearance, label: `${t.appearance.modeLabel}: ${t.appearance.modes.light}`, keywords: 'theme light sang', icon: <MotionIcon icon={Sun} effect="spin" />, run: () => { setMode('light'); onClose(); } },
-      { id: 'mode-dark', group: t.palette.groups.appearance, label: `${t.appearance.modeLabel}: ${t.appearance.modes.dark}`, keywords: 'theme dark toi', icon: <MotionIcon icon={Moon} effect="tilt" />, run: () => { setMode('dark'); onClose(); } },
-      ...PALETTES.map((p) => ({
-        id: `pal-${p.id}`,
-        group: t.palette.groups.appearance,
-        label: `Palette: ${p.name}`,
-        keywords: `color palette ${p.id} ${p.name}`,
-        icon: <span className="h-3.5 w-3.5 rounded-full border border-black/15" style={{ backgroundColor: p.accentLight }} />,
-        run: () => { setPalette(p.id); onClose(); },
-      })),
-      { id: 'tool-skel', group: t.palette.groups.tools, label: t.palette.toggleSkeleton, keywords: 'skeleton shimmer organic loading', icon: <MotionIcon icon={Layers} effect="pop" />, run: () => { toggleSkeletonPreview(); router.push('/dashboard'); onClose(); } },
-      { id: 'tool-lang', group: t.palette.groups.tools, label: t.palette.toggleLang, keywords: 'language vietnamese english vi en', icon: <MotionIcon icon={Languages} effect="tilt" />, run: () => { toggleLocale(); onClose(); } },
+  const commands = useMemo<CommandItem[]>(() => {
+    const navItems: CommandItem[] = [
+      { id: 'nav-dash', group: t.palette.groups.nav, label: t.nav.dashboard, icon: LayoutDashboard, action: () => router.push('/dashboard') },
+      { id: 'nav-tasks', group: t.palette.groups.nav, label: t.nav.tasks, icon: CheckSquare, action: () => router.push('/tasks') },
+      { id: 'nav-cal', group: t.palette.groups.nav, label: t.nav.calendar, icon: CalendarDays, action: () => router.push('/calendar') },
+      { id: 'nav-habits', group: t.palette.groups.nav, label: t.nav.habits, icon: Flame, action: () => router.push('/habits') },
+      ...(workspaceType === 'PERSONAL'
+        ? [{ id: 'nav-nut', group: t.palette.groups.nav, label: t.nav.nutrition, icon: Salad, action: () => router.push('/nutrition') }]
+        : []),
+      { id: 'nav-fin', group: t.palette.groups.nav, label: t.nav.finance, icon: Wallet, action: () => router.push('/finance') },
+      { id: 'nav-ai', group: t.palette.groups.nav, label: t.nav.ai, icon: Sparkles, action: () => router.push('/ai') },
+      { id: 'nav-road', group: t.palette.groups.nav, label: t.nav.roadmap, icon: MapIcon, action: () => router.push('/roadmap') },
+      { id: 'nav-api', group: t.palette.groups.nav, label: t.nav.apiDocs, icon: Braces, action: () => router.push('/api-docs') },
     ];
-  }, [locale, onClose, router, setActiveSpaceId, setMode, setPalette, setZoom, spaces, t, toggleLocale, toggleSkeletonPreview]);
+
+    const spaceItems: CommandItem[] = spaces.map((sp) => {
+      const name = getSpaceDisplayName(sp, locale);
+      return {
+        id: `sp-${sp.id}`,
+        group: t.palette.groups.workspace,
+        label: `${t.palette.switchTo}: ${name}`,
+        icon: () => <SpaceIcon icon={sp.icon} className="h-4 w-4 text-primary" />,
+        action: () => setActiveSpaceId(sp.id),
+      };
+    });
+
+    const toolItems: CommandItem[] = [
+      {
+        id: 'tool-studio',
+        group: t.palette.groups.tools,
+        label: locale === 'en' ? 'Open Avatar Studio' : 'Mở Xưởng Nhân Vật (9 lớp SVG)',
+        icon: Sparkles,
+        action: () => openStudioFor(activeActor.id),
+      },
+      {
+        id: 'tool-peek',
+        group: t.palette.groups.tools,
+        label: locale === 'en' ? 'Send Peeking Reminder / Nudge' : 'Gửi lời nhắc ngó màn hình',
+        icon: Sparkles,
+        action: () => setComposerOpen(true),
+      },
+      {
+        id: 'tool-jar',
+        group: t.palette.groups.tools,
+        label: locale === 'en' ? 'Open Star Jar & Time Capsule' : 'Mở Hũ sao & Hộp thư tương lai',
+        icon: Star,
+        action: () => openStarJarTab('jar'),
+      },
+      {
+        id: 'tool-focus',
+        group: t.palette.groups.tools,
+        label: locale === 'en' ? 'Toggle Focus Buddy' : 'Bật / Tắt Focus Buddy',
+        icon: Timer,
+        action: () => setFocusOpen(true),
+      },
+      {
+        id: 'tool-sky',
+        group: t.palette.groups.appearance,
+        label: locale === 'en' ? 'Cycle Sky Mood preview' : 'Chuyển khung giờ Bầu trời',
+        icon: CloudSun,
+        action: cycleSkyPreview,
+      },
+      {
+        id: 'tool-skel',
+        group: t.palette.groups.tools,
+        label: t.palette.toggleSkeleton,
+        icon: LayoutDashboard,
+        action: toggleSkeletonPreview,
+      },
+      {
+        id: 'tool-lang',
+        group: t.palette.groups.tools,
+        label: t.palette.toggleLang,
+        icon: Languages,
+        action: toggleLocale,
+      },
+    ];
+
+    const paletteItems: CommandItem[] = PALETTES.map((p) => ({
+      id: `pal-${p.id}`,
+      group: t.palette.groups.appearance,
+      label: p.name,
+      hint: locale === 'en' ? p.taglineEn : p.taglineVi,
+      icon: Palette,
+      action: () => setPalette(p.id),
+    }));
+
+    return [...navItems, ...toolItems, ...spaceItems, ...paletteItems];
+  }, [
+    activeActor.id,
+    cycleSkyPreview,
+    locale,
+    openStarJarTab,
+    openStudioFor,
+    router,
+    setActiveSpaceId,
+    setComposerOpen,
+    setFocusOpen,
+    setPalette,
+    spaces,
+    t,
+    toggleLocale,
+    toggleSkeletonPreview,
+    workspaceType,
+  ]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    if (!q) return actions;
-    return actions.filter(
-      (a) =>
-        a.label.toLowerCase().includes(q) ||
-        a.keywords.toLowerCase().includes(q) ||
-        a.group.toLowerCase().includes(q),
+    if (!q) return commands;
+    return commands.filter(
+      (c) =>
+        c.label.toLowerCase().includes(q) ||
+        c.group.toLowerCase().includes(q) ||
+        (c.hint && c.hint.toLowerCase().includes(q)),
     );
-  }, [actions, query]);
+  }, [commands, query]);
 
-  useEffect(() => {
-    setSelectedIndex(0);
-  }, [query]);
+  if (!mounted || !open) return null;
 
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        e.preventDefault();
-        onClose();
-      } else if (e.key === 'ArrowDown') {
-        e.preventDefault();
-        setSelectedIndex((i) => Math.min(i + 1, Math.max(0, filtered.length - 1)));
-      } else if (e.key === 'ArrowUp') {
-        e.preventDefault();
-        setSelectedIndex((i) => Math.max(i - 1, 0));
-      } else if (e.key === 'Enter' && filtered[selectedIndex]) {
-        e.preventDefault();
-        filtered[selectedIndex].run();
-      }
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [filtered, onClose, open, selectedIndex]);
-
-  if (!mounted) return null;
-
-  const grouped = filtered.reduce<Record<string, PaletteAction[]>>((acc, item) => {
-    (acc[item.group] ??= []).push(item);
-    return acc;
-  }, {});
-
-  let flatIdx = -1;
+  const runItem = (item: CommandItem) => {
+    item.action();
+    onClose();
+  };
 
   return createPortal(
-    <AnimatePresence>
-      {open && (
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.16 }}
-          className="fixed inset-0 z-[95] flex items-start justify-center bg-black/45 p-4 pt-[12vh] backdrop-blur-[3px]"
-          onClick={onClose}
-          role="dialog"
-          aria-modal="true"
-          aria-label="Command Palette"
-        >
-          <motion.div
-            initial={{ opacity: 0, scale: 0.9, y: -12 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.94, y: -8 }}
-            transition={POPOVER_SPRING}
-            className="w-full max-w-lg rounded-2xl border border-border bg-popover text-popover-foreground shadow-2xl overflow-hidden"
-            onClick={(e) => e.stopPropagation()}
+    <div
+      className="fixed inset-0 z-[95] flex items-start justify-center bg-black/40 p-4 pt-[12vh]"
+      role="dialog"
+      aria-modal="true"
+      onClick={onClose}
+    >
+      <div
+        className="hud-enter w-full max-w-[34rem] overflow-hidden rounded-2xl border border-border bg-popover shadow-2xl"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="flex items-center gap-2.5 border-b border-border px-4 py-3">
+          <Search className="h-4 w-4 text-muted-foreground" />
+          <input
+            ref={inputRef}
+            type="text"
+            value={query}
+            onChange={(e) => {
+              setQuery(e.target.value);
+              setActiveIdx(0);
+            }}
+            onKeyDown={(e) => {
+              if (e.key === 'ArrowDown') {
+                e.preventDefault();
+                setActiveIdx((i) => Math.min(filtered.length - 1, i + 1));
+              } else if (e.key === 'ArrowUp') {
+                e.preventDefault();
+                setActiveIdx((i) => Math.max(0, i - 1));
+              } else if (e.key === 'Enter' && filtered[activeIdx]) {
+                e.preventDefault();
+                runItem(filtered[activeIdx]);
+              } else if (e.key === 'Escape') {
+                onClose();
+              }
+            }}
+            placeholder={t.palette.placeholder}
+            className="w-full bg-transparent text-base text-foreground outline-none sm:text-sm"
+          />
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close"
+            className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground"
           >
-            <div className="flex items-center gap-2.5 border-b border-border px-4 py-3">
-              <MotionIcon icon={Search} effect="tilt" className="text-sm text-muted-foreground" />
-              <input
-                ref={inputRef}
-                type="text"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder={t.palette.placeholder}
-                className="w-full bg-transparent text-base sm:text-sm outline-none placeholder:text-muted-foreground"
-              />
-              <kbd className="hidden sm:inline-flex items-center rounded-full border border-border bg-muted px-2 py-0.5 text-[0.6875rem] font-mono text-muted-foreground">
-                ESC
-              </kbd>
-            </div>
+            <X className="h-4 w-4" />
+          </button>
+        </div>
 
-            <div className="max-h-[55vh] overflow-y-auto p-2 space-y-2">
-              {filtered.length === 0 ? (
-                <div className="py-8 text-center text-xs text-muted-foreground">{t.palette.empty}</div>
-              ) : (
-                Object.entries(grouped).map(([group, items]) => (
-                  <div key={group}>
-                    <div className="px-2.5 py-1 text-[0.6875rem] font-semibold uppercase tracking-wider text-muted-foreground">
-                      {group}
-                    </div>
-                    <div className="space-y-0.5">
-                      {items.map((item) => {
-                        flatIdx += 1;
-                        const idx = flatIdx;
-                        const active = idx === selectedIndex;
-                        return (
-                          <motion.button
-                            key={item.id}
-                            type="button"
-                            whileTap={SQUISH_TAP}
-                            transition={BOUNCY_SPRING}
-                            onMouseEnter={() => setSelectedIndex(idx)}
-                            onClick={item.run}
-                            className={cn(
-                              'flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-xs font-medium cursor-pointer transition-colors',
-                              active ? 'bg-primary/14 text-foreground' : 'text-foreground/85 hover:bg-muted/60',
-                            )}
-                          >
-                            <span className={cn('shrink-0 text-sm', active ? 'text-primary' : 'text-muted-foreground')}>
-                              {item.icon}
-                            </span>
-                            <span className="truncate">{item.label}</span>
-                          </motion.button>
-                        );
-                      })}
-                    </div>
-                  </div>
-                ))
-              )}
+        <div className="max-h-[56vh] overflow-y-auto p-2">
+          {filtered.length === 0 ? (
+            <div className="px-3 py-8 text-center text-xs text-muted-foreground">
+              {t.palette.empty}
             </div>
-          </motion.div>
-        </motion.div>
-      )}
-    </AnimatePresence>,
+          ) : (
+            filtered.map((item, idx) => {
+              const Icon = item.icon;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onMouseEnter={() => setActiveIdx(idx)}
+                  onClick={() => runItem(item)}
+                  className={cn(
+                    'flex w-full cursor-pointer items-center justify-between gap-3 rounded-xl px-3 py-2 text-left text-xs',
+                    idx === activeIdx
+                      ? 'bg-accent text-foreground'
+                      : 'text-muted-foreground hover:bg-muted/60 hover:text-foreground',
+                  )}
+                >
+                  <span className="flex min-w-0 items-center gap-2.5">
+                    <Icon className="h-4 w-4 shrink-0 text-primary" />
+                    <span className="truncate font-medium text-foreground">{item.label}</span>
+                    {item.hint && (
+                      <span className="hidden truncate text-[0.68rem] text-muted-foreground sm:inline">
+                        {item.hint}
+                      </span>
+                    )}
+                  </span>
+                  <span className="shrink-0 text-[0.62rem] text-muted-foreground">{item.group}</span>
+                </button>
+              );
+            })
+          )}
+        </div>
+      </div>
+    </div>,
     document.body,
   );
 }

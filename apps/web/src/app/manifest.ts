@@ -4,11 +4,18 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: 'Lifune — Chỉnh nhịp sống mỗi ngày',
     short_name: 'Lifune',
-    description: 'Tune your daily rhythm — personal & shared life management with Otti AI.',
+    description:
+      'Tune your daily rhythm — dreamy personal & shared life management with custom characters, peeking reminders, Star Jar, and Marten AI.',
     start_url: '/dashboard',
     display: 'standalone',
-    background_color: '#f7fbfc',
-    theme_color: '#0d6a7e',
-    orientation: 'portrait-primary',
+    background_color: '#fcfaf7',
+    theme_color: '#256f4d',
+    icons: [
+      {
+        src: '/favicon.ico',
+        sizes: 'any',
+        type: 'image/x-icon',
+      },
+    ],
   };
 }

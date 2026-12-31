@@ -6,9 +6,9 @@
     "techStack": "Next.js 15 · NestJS 11 (Fastify) · Drizzle ORM · Postgres 16 · pg-boss",
     "infrastructure": "Vercel Hobby · Railway (API + DB) · Cloudflare R2",
     "budget": "$15 – $40 / tháng",
-    "aiCore": "Otti Multi-Agent (Gemini / OpenAI / Anthropic)"
+    "aiCore": "Marten Multi-Agent (Gemini / OpenAI / Anthropic)"
   },
-  "updatedAt": "2026-12-25",
+  "updatedAt": "2026-12-31",
   "phases": [
     {
       "code": "Phase 0",
