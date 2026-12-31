@@ -240,7 +240,7 @@
       "startDate": "2026-12-24",
       "endDate": "2026-12-31",
       "commit": "e23174d (#4), 2d4281b (#5), ba712b5 (#6), 332858b (#8), aa6cec3",
-      "note": "Đã chuyển sang Open Auth + Danh sách Bạn bè, đồng bộ hoạt ảnh FolderTabs & Sidebar gliding pill từ project.verune, nâng cấp Focus Room 3 trạng thái với 4 địa điểm động và làm thoáng toàn bộ Dashboard & 5 trang module."
+      "note": "Đã chuyển sang Open Auth + Danh sách Bạn bè, đồng bộ hoạt ảnh FolderTabs & Sidebar gliding pill từ project.verune, nâng cấp Focus Room 3 trạng thái với 4 địa điểm động chi tiết, bàn Focus 4 lớp chiều sâu có ghế trống tự căn giữa & tương tác trực tiếp (bấm đổi hoạt động / cổ vũ / rủ bạn)."
     },
     {
       "id": "P0-08",
