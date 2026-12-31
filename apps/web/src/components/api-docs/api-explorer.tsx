@@ -28,9 +28,7 @@ import type {
 } from '@lifune/shared';
 import { WorkspaceHeader } from '@/components/layout/workspace-header';
 import { MotionIcon } from '@/components/ui/motion-icon';
-import { GooeySegmented } from '@/components/ui/gooey-segmented';
-import { GooeyFilterBar } from '@/components/ui/gooey-filter-bar';
-import { SquishyPill } from '@/components/ui/squishy-pill';
+import { SimpleFilterBar, SimpleSegmented } from '@/components/ui/simple-controls';
 import { ApiResponseSkeleton, PixelSkeleton } from '@/components/ui/pixel-skeleton';
 import { BOUNCY_SPRING, SQUISH_TAP } from '@/components/ui/motion-tokens';
 import { useI18n } from '@/providers/i18n-provider';
@@ -360,7 +358,7 @@ export function ApiExplorer({ spec }: { spec: OpenApiDocument }) {
   const renderNavigatorList = (scope: 'desktop' | 'mobile', onPick?: () => void) => (
     <div className="flex flex-col h-full">
       {/* 2-Tab Split: Active (Live) vs Planned */}
-      <GooeySegmented
+      <SimpleSegmented
         options={[
           {
             id: 'live' as const,
@@ -389,7 +387,6 @@ export function ApiExplorer({ spec }: { spec: OpenApiDocument }) {
           if (next === 'live' && liveEndpoints[0]) setSelectedId(liveEndpoints[0].id);
           if (next === 'planned' && plannedEndpoints[0]) setSelectedId(plannedEndpoints[0].id);
         }}
-        layoutId={`api-list-tab-${scope}`}
         ariaLabel="Endpoint status"
         size="sm"
         className="w-full mb-2.5"
@@ -411,9 +408,9 @@ export function ApiExplorer({ spec }: { spec: OpenApiDocument }) {
         />
       </div>
 
-      {/* Gooey HTTP Method Filter Bar */}
+      {/* HTTP Method Filter Bar */}
       <div className="mb-3">
-        <GooeyFilterBar
+        <SimpleFilterBar
           count={activeList.length}
           countLabel={t.apiDocs.endpointsUnit}
           options={methodOptions}
@@ -491,14 +488,13 @@ export function ApiExplorer({ spec }: { spec: OpenApiDocument }) {
           <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
             {title}
           </h3>
-          <GooeySegmented
+          <SimpleSegmented
             options={[
               { id: 'table' as const, label: t.apiDocs.viewTable },
               { id: 'json' as const, label: t.apiDocs.viewJson },
             ]}
             value={schemaView}
             onChange={(next) => setSchemaView(next)}
-            layoutId={`schema-view-${title}`}
             ariaLabel={title}
             size="sm"
           />
@@ -630,14 +626,13 @@ export function ApiExplorer({ spec }: { spec: OpenApiDocument }) {
           <MotionIcon icon={ChevronDown} effect="nudge-down" className="text-base shrink-0 text-muted-foreground" />
         </motion.button>
 
-        <GooeySegmented
+        <SimpleSegmented
           options={[
             { id: 'doc' as const, label: t.apiDocs.mobileDocTab },
             { id: 'try' as const, label: t.apiDocs.mobileTryTab },
           ]}
           value={mobilePane}
           onChange={(next) => setMobilePane(next)}
-          layoutId="api-mobile-pane"
           ariaLabel="API view mode"
           className="w-full"
         />
@@ -816,7 +811,6 @@ export function ApiExplorer({ spec }: { spec: OpenApiDocument }) {
                     {selectedEndpoint.method} {selectedEndpoint.path}
                   </span>
                   {selectedEndpoint.status === 'live' ? (
-                    <SquishyPill strength={3}>
                       <motion.button
                         type="button"
                         layout
@@ -824,7 +818,7 @@ export function ApiExplorer({ spec }: { spec: OpenApiDocument }) {
                         disabled={tryState.loading}
                         transition={BOUNCY_SPRING}
                         className={cn(
-                          'inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-xs font-semibold transition-colors cursor-pointer disabled:opacity-70',
+                          'btn-soft inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-xs font-semibold transition-colors cursor-pointer disabled:opacity-70',
                           tryState.loading
                             ? 'bg-primary/85 text-primary-foreground'
                             : tryState.httpStatus !== undefined && tryState.httpStatus < 400
@@ -879,7 +873,6 @@ export function ApiExplorer({ spec }: { spec: OpenApiDocument }) {
                           )}
                         </AnimatePresence>
                       </motion.button>
-                    </SquishyPill>
                   ) : (
                     <span className="inline-flex h-8 shrink-0 items-center gap-1 rounded-full border border-border bg-muted px-2.5 text-[0.6875rem] font-semibold text-muted-foreground">
                       <MotionIcon icon={Clock} effect="spin" className="text-xs" />

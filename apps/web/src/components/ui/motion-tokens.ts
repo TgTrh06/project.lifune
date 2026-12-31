@@ -1,35 +1,33 @@
 /**
- * Centralized Lifune Aquatic Bouncy Spring Tokens
- * Tuned for crisp, playful elastic bounce (~260-320ms settle) at 60fps.
+ * Crisp 160ms–220ms UI transition tokens for Dreamy Minimalist Lifune.
  */
 export const BOUNCY_SPRING = {
   type: 'spring' as const,
-  stiffness: 460,
-  damping: 24,
-  mass: 0.72,
+  stiffness: 420,
+  damping: 30,
+  mass: 0.75,
 };
 
 export const SNAPPY_SPRING = {
   type: 'spring' as const,
-  stiffness: 520,
-  damping: 28,
-  mass: 0.65,
+  stiffness: 500,
+  damping: 34,
+  mass: 0.7,
 };
 
 export const GENTLE_SPRING = {
   type: 'spring' as const,
-  stiffness: 360,
-  damping: 28,
+  stiffness: 340,
+  damping: 30,
 };
 
 export const POPOVER_SPRING = {
   type: 'spring' as const,
   stiffness: 480,
-  damping: 26,
+  damping: 32,
   mass: 0.7,
 };
 
 export const SQUISH_TAP = {
-  scaleX: 1.045,
-  scaleY: 0.925,
+  scale: 0.96,
 };

@@ -55,8 +55,8 @@ export type HabitFrequency = z.infer<typeof HabitFrequencySchema>;
 export const AiRiskTierSchema = z.enum(['TIER_0_READ', 'TIER_1_AUTO_UNDO', 'TIER_2_CONFIRM']);
 export type AiRiskTier = z.infer<typeof AiRiskTierSchema>;
 
-// --- Theme & Locale (Aquatic Soft Bouncy Design System) ---
-export const ThemePaletteSchema = z.enum(['lagoon', 'kelp', 'coral', 'tide', 'reef']);
+// --- Theme, Sky Mood & Locale (Dreamy Minimalist Design System) ---
+export const ThemePaletteSchema = z.enum(['pine', 'coastal', 'cedar', 'slate', 'berry']);
 export type ThemePalette = z.infer<typeof ThemePaletteSchema>;
 
 export const ThemeConceptSchema = ThemePaletteSchema;
@@ -65,11 +65,284 @@ export type ThemeConcept = ThemePalette;
 export const ThemeModeSchema = z.enum(['system', 'light', 'dark']);
 export type ThemeMode = z.infer<typeof ThemeModeSchema>;
 
+export const SkyMoodSchema = z.enum(['dawn', 'day', 'sunset', 'night']);
+export type SkyMood = z.infer<typeof SkyMoodSchema>;
+
+export const SkyPreferenceSchema = z.enum(['auto', 'dawn', 'day', 'sunset', 'night']);
+export type SkyPreference = z.infer<typeof SkyPreferenceSchema>;
+
 export const UiZoomSchema = z.union([z.literal(90), z.literal(100), z.literal(110)]);
 export type UiZoom = z.infer<typeof UiZoomSchema>;
 
 export const LocaleSchema = z.enum(['vi', 'en']);
 export type Locale = z.infer<typeof LocaleSchema>;
+
+// --- Duolingo-Style Modular SVG Character Studio ---
+export const AvatarExpressionSchema = z.enum([
+  'calm',
+  'happy',
+  'mischievous',
+  'pleading',
+  'sweating',
+  'sleepy',
+]);
+export type AvatarExpression = z.infer<typeof AvatarExpressionSchema>;
+
+export const AvatarFaceShapeSchema = z.enum(['round', 'oval', 'soft-square', 'heart']);
+export type AvatarFaceShape = z.infer<typeof AvatarFaceShapeSchema>;
+
+export const AvatarSkinToneSchema = z.enum([
+  'porcelain',
+  'peach',
+  'warm-beige',
+  'honey',
+  'caramel',
+  'cocoa',
+]);
+export type AvatarSkinTone = z.infer<typeof AvatarSkinToneSchema>;
+
+export const AvatarHairStyleSchema = z.enum([
+  'short-fluff',
+  'bob-cut',
+  'wavy-long',
+  'bun-top',
+  'curly-puff',
+  'side-part',
+  'twin-tails',
+  'messy-spiky',
+]);
+export type AvatarHairStyle = z.infer<typeof AvatarHairStyleSchema>;
+
+export const AvatarHairColorSchema = z.enum([
+  'espresso',
+  'chestnut',
+  'midnight',
+  'honey-blonde',
+  'rose-pastel',
+  'lavender',
+  'sage',
+  'silver',
+]);
+export type AvatarHairColor = z.infer<typeof AvatarHairColorSchema>;
+
+export const AvatarEyeStyleSchema = z.enum([
+  'sparkle',
+  'round',
+  'smiling',
+  'cat-eye',
+  'sleepy',
+  'starry',
+]);
+export type AvatarEyeStyle = z.infer<typeof AvatarEyeStyleSchema>;
+
+export const AvatarMouthStyleSchema = z.enum([
+  'gentle-smile',
+  'cat-w',
+  'open-joy',
+  'whistle',
+  'shy-curve',
+  'grin',
+]);
+export type AvatarMouthStyle = z.infer<typeof AvatarMouthStyleSchema>;
+
+export const AvatarCheekStyleSchema = z.enum([
+  'soft-blush',
+  'peach-glow',
+  'freckles',
+  'star-sticker',
+  'none',
+]);
+export type AvatarCheekStyle = z.infer<typeof AvatarCheekStyleSchema>;
+
+export const AvatarGlassesSchema = z.enum([
+  'none',
+  'round-gold',
+  'square-ink',
+  'cat-rose',
+  'half-rim',
+]);
+export type AvatarGlasses = z.infer<typeof AvatarGlassesSchema>;
+
+export const AvatarHatSchema = z.enum([
+  'none',
+  'beret',
+  'beanie',
+  'sprout-clip',
+  'star-hairpin',
+  'cat-ears',
+  'headphones',
+  'sleep-cap',
+]);
+export type AvatarHat = z.infer<typeof AvatarHatSchema>;
+
+export const AvatarOutfitSchema = z.enum([
+  'cozy-sweater',
+  'collared-shirt',
+  'hoodie',
+  'cardigan',
+  'overalls',
+  'striped-tee',
+]);
+export type AvatarOutfit = z.infer<typeof AvatarOutfitSchema>;
+
+export const AvatarOutfitColorSchema = z.enum([
+  'pine',
+  'sky',
+  'peach',
+  'lavender',
+  'butter',
+  'ink',
+]);
+export type AvatarOutfitColor = z.infer<typeof AvatarOutfitColorSchema>;
+
+export const AvatarShoulderPetSchema = z.enum([
+  'none',
+  'mini-marten',
+  'cloud-cat',
+  'baby-duck',
+  'star-sprite',
+  'sprout-frog',
+]);
+export type AvatarShoulderPet = z.infer<typeof AvatarShoulderPetSchema>;
+
+export const AvatarBackdropColorSchema = z.enum([
+  'cream',
+  'mint',
+  'blush',
+  'sky',
+  'lavender',
+  'sunset',
+]);
+export type AvatarBackdropColor = z.infer<typeof AvatarBackdropColorSchema>;
+
+export const AvatarConfigSchema = z.object({
+  faceShape: AvatarFaceShapeSchema,
+  skinTone: AvatarSkinToneSchema,
+  hairStyle: AvatarHairStyleSchema,
+  hairColor: AvatarHairColorSchema,
+  eyeStyle: AvatarEyeStyleSchema,
+  mouthStyle: AvatarMouthStyleSchema,
+  cheekStyle: AvatarCheekStyleSchema,
+  glasses: AvatarGlassesSchema,
+  hat: AvatarHatSchema,
+  outfit: AvatarOutfitSchema,
+  outfitColor: AvatarOutfitColorSchema,
+  shoulderPet: AvatarShoulderPetSchema,
+  backdropColor: AvatarBackdropColorSchema,
+});
+export type AvatarConfig = z.infer<typeof AvatarConfigSchema>;
+
+export const DEFAULT_AVATAR_PRIMARY: AvatarConfig = {
+  faceShape: 'round',
+  skinTone: 'peach',
+  hairStyle: 'short-fluff',
+  hairColor: 'espresso',
+  eyeStyle: 'sparkle',
+  mouthStyle: 'gentle-smile',
+  cheekStyle: 'soft-blush',
+  glasses: 'round-gold',
+  hat: 'sprout-clip',
+  outfit: 'cozy-sweater',
+  outfitColor: 'pine',
+  shoulderPet: 'mini-marten',
+  backdropColor: 'mint',
+};
+
+export const DEFAULT_AVATAR_COMPANION: AvatarConfig = {
+  faceShape: 'heart',
+  skinTone: 'porcelain',
+  hairStyle: 'bob-cut',
+  hairColor: 'chestnut',
+  eyeStyle: 'starry',
+  mouthStyle: 'cat-w',
+  cheekStyle: 'peach-glow',
+  glasses: 'none',
+  hat: 'beret',
+  outfit: 'cardigan',
+  outfitColor: 'lavender',
+  shoulderPet: 'cloud-cat',
+  backdropColor: 'blush',
+};
+
+export const CharacterMemberProfileSchema = z.object({
+  id: z.string().min(1),
+  name: z.string().min(1).max(24),
+  tagline: z.string().max(60),
+  avatar: AvatarConfigSchema,
+});
+export type CharacterMemberProfile = z.infer<typeof CharacterMemberProfileSchema>;
+
+// --- Peeking Reminders & Playful Nudges ---
+export const PeekReminderToneSchema = z.enum([
+  'gentle',
+  'knock',
+  'pleading',
+  'celebrate',
+  'hug',
+]);
+export type PeekReminderTone = z.infer<typeof PeekReminderToneSchema>;
+
+export const PeekReminderSchema = z.object({
+  id: z.string().min(1),
+  senderId: z.string().min(1),
+  recipientId: z.string().min(1),
+  message: z.string().min(1).max(160),
+  tone: PeekReminderToneSchema,
+  createdAt: z.string(),
+  snoozedUntil: z.string().optional(),
+  completedAt: z.string().optional(),
+  repliedCount: z.number().int().min(0).default(0),
+});
+export type PeekReminder = z.infer<typeof PeekReminderSchema>;
+
+// --- Star Jar & Time Capsule ---
+export const StarJarSourceSchema = z.enum([
+  'task',
+  'habit',
+  'focus',
+  'nudge',
+  'memory',
+]);
+export type StarJarSource = z.infer<typeof StarJarSourceSchema>;
+
+export const StarJarColorSchema = z.enum([
+  'butter',
+  'peach',
+  'mint',
+  'sky',
+  'lavender',
+  'rose',
+]);
+export type StarJarColor = z.infer<typeof StarJarColorSchema>;
+
+export const StarJarEntrySchema = z.object({
+  id: z.string().min(1),
+  source: StarJarSourceSchema,
+  label: z.string().min(1).max(80),
+  color: StarJarColorSchema,
+  authorId: z.string().min(1),
+  createdAt: z.string(),
+});
+export type StarJarEntry = z.infer<typeof StarJarEntrySchema>;
+
+export const TimeCapsuleSchema = z.object({
+  id: z.string().min(1),
+  authorId: z.string().min(1),
+  recipientId: z.string().min(1),
+  title: z.string().min(1).max(60),
+  body: z.string().min(1).max(500),
+  unlockAt: z.string(),
+  createdAt: z.string(),
+  openedAt: z.string().optional(),
+});
+export type TimeCapsule = z.infer<typeof TimeCapsuleSchema>;
+
+// --- Focus Buddy ---
+export const FocusActivitySchema = z.enum(['typing', 'reading', 'lofi', 'sketching']);
+export type FocusActivity = z.infer<typeof FocusActivitySchema>;
+
+export const FocusAmbienceSchema = z.enum(['off', 'rain', 'brown-noise']);
+export type FocusAmbience = z.infer<typeof FocusAmbienceSchema>;
 
 // --- Constants ---
 export const DEFAULT_TIMEZONE = 'Asia/Ho_Chi_Minh';

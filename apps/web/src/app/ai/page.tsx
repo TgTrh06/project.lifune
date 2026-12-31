@@ -1,112 +1,98 @@
 'use client';
 
+import React from 'react';
 import Link from 'next/link';
-import { motion } from 'motion/react';
-import { ArrowRight, ShieldCheck, Sparkles, Cpu, Layers } from 'lucide-react';
+import { ArrowLeft, MessageSquare, ShieldCheck, Sparkles, Zap } from 'lucide-react';
 import { WorkspaceHeader } from '@/components/layout/workspace-header';
-import { OttiLagoonCluster } from '@/components/aquatic/aquatic-accents';
-import { OttiMascot } from '@/components/otti/otti-mascot';
-import { MotionIcon } from '@/components/ui/motion-icon';
-import { SquishyPill } from '@/components/ui/squishy-pill';
-import { BOUNCY_SPRING } from '@/components/ui/motion-tokens';
+import { MartenMascot } from '@/components/marten/marten-mascot';
 import { useI18n } from '@/providers/i18n-provider';
+import { getSpaceDisplayName, useWorkspace } from '@/providers/workspace-provider';
 
-export default function AiAssistantPage() {
+export default function AiPage() {
   const { locale, t } = useI18n();
-  const isEn = locale === 'en';
-
-  const features = isEn
-    ? [
-        { icon: Cpu, effect: 'spin' as const, title: 'Multi-Agent Routing', desc: 'Fast Flash triage routes quick logs to specialists and complex plans to Pro Planner.' },
-        { icon: ShieldCheck, effect: 'pop' as const, title: 'Tiered Approval', desc: 'Tier 1 runs instantly with 1-click Undo; Tier 2 (deletes, Google Calendar, >= 2M VND) pauses at a Confirm Card.' },
-        { icon: Layers, effect: 'tilt' as const, title: 'Provider Abstraction', desc: 'Swap Gemini, OpenAI, or Anthropic via .env using Vercel AI SDK Core with monthly budget hard cap.' },
-        { icon: Sparkles, effect: 'tilt' as const, title: 'Opt-in Free/Busy', desc: 'Finds common free slots across members in a shared space while stripping 100% of private event titles.' },
-      ]
-    : [
-        { icon: Cpu, effect: 'spin' as const, title: 'Đa tác tử (Multi-Agent)', desc: 'Router Flash phân luồng nhanh cho ghi chép hằng ngày, Planner Pro xử lý kế hoạch xuyên module.' },
-        { icon: ShieldCheck, effect: 'pop' as const, title: 'Phê duyệt phân tầng', desc: 'Tier 1 tự chạy kèm Hoàn tác 1 chạm; Tier 2 (xóa, Google Calendar, >= 2M VND) bật Confirm Card.' },
-        { icon: Layers, effect: 'tilt' as const, title: 'Đổi hãng AI linh hoạt', desc: 'Chuyển Gemini / OpenAI / Anthropic qua .env với Vercel AI SDK Core và trần ngân sách tháng.' },
-        { icon: Sparkles, effect: 'tilt' as const, title: 'Opt-in Free/Busy', desc: 'Tìm giờ trống chung giữa các thành viên trong khu vực chung mà ẩn 100% tiêu đề lịch riêng tư.' },
-      ];
+  const { activeSpace } = useWorkspace();
 
   return (
-    <div className="flex flex-1 flex-col">
+    <div className="flex min-h-full flex-col">
       <WorkspaceHeader
-        icon={<OttiMascot size="xs" pose="idle" interactive={false} />}
-        title="Otti"
+        icon={<MartenMascot size="xs" pose="idle" />}
+        title="Marten"
         badge={
-          <span className="inline-flex items-center gap-1 rounded-full border border-primary/30 bg-primary/10 px-2.5 py-0.5 font-mono text-[0.6875rem] font-semibold text-primary">
-            Phase 3
+          <span className="rounded-full border border-primary/25 bg-accent px-2.5 py-0.5 text-[0.65rem] font-semibold text-primary">
+            Phase 3 · Multi-Agent
           </span>
         }
       />
 
-      <div className="flex-1 p-4 sm:p-6">
-        <div className="max-w-3xl space-y-4">
-          {/* Otti Lagoon Sanctuary Intro Card */}
-          <div className="aquatic-mist relative rounded-2xl border border-border bg-card p-6 flex flex-col sm:flex-row items-center gap-6">
-            <div className="flex flex-col items-center shrink-0">
-              <OttiMascot size="lg" pose="happy" label="Otti AI Assistant" />
-              <OttiLagoonCluster className="-mt-2" />
+      <div className="mx-auto w-full max-w-4xl flex-1 space-y-5 px-4 py-6 sm:px-6">
+        <div className="sky-window-surface relative overflow-hidden rounded-3xl border border-border/80 p-6 shadow-sm">
+          <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-center">
+            <div className="char-bob rounded-full border-2 border-white/75 bg-white/60 p-2 shadow-sm">
+              <MartenMascot size="lg" pose="waving" />
             </div>
-
-            <div className="space-y-2 text-center sm:text-left">
-              <div className="inline-flex items-center rounded-full border border-chestnut/30 bg-chestnut/10 px-2.5 py-0.5 text-[0.6875rem] font-bold uppercase tracking-wider text-chestnut">
-                Lifune Assistant · Phase 3
+            <div className="space-y-2">
+              <div className="inline-flex items-center gap-1.5 rounded-full bg-white/80 px-2.5 py-0.5 text-[0.68rem] font-semibold text-slate-800">
+                <Sparkles className="h-3 w-3 text-emerald-700" />
+                {getSpaceDisplayName(activeSpace, locale)}
               </div>
-              <h2 className="text-xl font-bold tracking-tight">
-                {isEn ? 'Meet Otti — your calm aquatic companion' : 'Xin chào, mình là Otti'}
+              <h2 className="m-0 text-xl font-bold tracking-tight">
+                {locale === 'en' ? 'Meet Marten, your calm AI companion' : 'Gặp Marten — trợ lý AI gọn gàng của Lifune'}
               </h2>
-              <p className="text-sm leading-relaxed text-muted-foreground">
-                {isEn
-                  ? 'Otti connects safely to Tasks, Calendar, Habits, Nutrition, and VND Finance through Zod-validated domain services — never touching the database directly. Tap Otti to say hi!'
-                  : 'Otti kết nối an toàn với Công việc, Lịch trình, Thói quen, Dinh dưỡng và Tài chính VND qua các NestJS Domain Services có kiểm tra quyền — tuyệt đối không truy cập DB trực tiếp. Thử chạm vào Otti nhé!'}
+              <p className="m-0 max-w-2xl rounded-2xl border border-black/10 bg-white/82 px-3.5 py-2 text-xs leading-relaxed text-slate-800">
+                {t.aiDrawer.desc}
               </p>
             </div>
           </div>
+        </div>
 
-          {/* 4 Bouncy Capability Cards */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            {features.map((feat) => (
-              <motion.div
-                key={feat.title}
-                whileHover={{ y: -3 }}
-                transition={BOUNCY_SPRING}
-                className="rounded-2xl border border-border bg-card p-4 space-y-1.5 transition-colors hover:border-primary/40"
+        <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-3">
+          <div className="dreamy-card space-y-1.5 p-4">
+            <Zap className="h-4 w-4 text-primary" />
+            <div className="text-xs font-semibold text-foreground">Tier 0 · Read</div>
+            <p className="m-0 text-[0.72rem] leading-relaxed text-muted-foreground">
+              {locale === 'en'
+                ? 'Queries scoped tasks, free/busy blocks, budgets, and nutrition summaries.'
+                : 'Đọc dữ liệu đúng quyền Workspace hiện tại, tự ẩn chi tiết lịch riêng.'}
+            </p>
+          </div>
+          <div className="dreamy-card space-y-1.5 p-4">
+            <MessageSquare className="h-4 w-4 text-amber-600" />
+            <div className="text-xs font-semibold text-foreground">Tier 1 · Auto + Undo</div>
+            <p className="m-0 text-[0.72rem] leading-relaxed text-muted-foreground">
+              {locale === 'en'
+                ? 'Logs meals, habits, and small expenses instantly with a clear Undo button.'
+                : 'Ghi nhanh bữa ăn, thói quen và khoản chi nhỏ kèm nút Hoàn tác tức thì.'}
+            </p>
+          </div>
+          <div className="dreamy-card space-y-1.5 p-4">
+            <ShieldCheck className="h-4 w-4 text-rose-600" />
+            <div className="text-xs font-semibold text-foreground">Tier 2 · Confirm Card</div>
+            <p className="m-0 text-[0.72rem] leading-relaxed text-muted-foreground">
+              {locale === 'en'
+                ? 'Requires explicit confirmation for transactions >= 2,000,000 VND or deletes.'
+                : 'Bắt buộc thẻ xác nhận cho giao dịch >= 2.000.000 ₫ hoặc thao tác xóa.'}
+            </p>
+          </div>
+        </div>
+
+        <div className="dreamy-card space-y-2.5 p-5">
+          <div className="text-xs font-semibold text-foreground">{t.aiDrawer.samplesLabel}</div>
+          <div className="grid gap-2">
+            {t.aiDrawer.samples.map((s) => (
+              <div
+                key={s}
+                className="rounded-xl border border-border bg-background/70 px-3.5 py-2.5 text-xs text-foreground"
               >
-                <div className="flex items-center gap-2 text-sm font-semibold">
-                  <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-primary/10 text-primary shrink-0">
-                    <MotionIcon icon={feat.icon} effect={feat.effect} className="text-base" />
-                  </span>
-                  <span>{feat.title}</span>
-                </div>
-                <p className="text-xs leading-relaxed text-muted-foreground">{feat.desc}</p>
-              </motion.div>
+                “{s}”
+              </div>
             ))}
           </div>
-
-          <div className="flex flex-wrap items-center gap-2.5 pt-1">
-            <SquishyPill strength={3.5}>
-              <Link
-                href="/roadmap"
-                className="inline-flex h-10 items-center gap-1.5 rounded-full bg-primary px-5 text-xs font-semibold text-primary-foreground hover:bg-primary-hover transition-colors"
-              >
-                <span>{t.preview.viewRoadmap}</span>
-                <MotionIcon icon={ArrowRight} effect="nudge-right" className="text-sm" />
-              </Link>
-            </SquishyPill>
-            <SquishyPill strength={3}>
-              <Link
-                href="/api-docs"
-                className="inline-flex h-10 items-center gap-1.5 rounded-full border border-border bg-background px-5 text-xs font-semibold text-foreground hover:bg-muted/70 transition-colors"
-              >
-                {t.preview.viewApi}
-              </Link>
-            </SquishyPill>
+          <div className="pt-2">
             <Link
               href="/dashboard"
-              className="inline-flex h-10 items-center rounded-full px-3 text-xs font-medium text-muted-foreground hover:text-foreground"
+              className="btn-soft inline-flex h-9 items-center gap-1.5 rounded-full border border-border bg-background px-4 text-xs font-medium text-foreground hover:border-primary/40"
             >
+              <ArrowLeft className="h-3.5 w-3.5" />
               {t.preview.backDashboard}
             </Link>
           </div>
