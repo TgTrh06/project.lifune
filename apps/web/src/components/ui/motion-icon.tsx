@@ -1,7 +1,4 @@
-'use client';
-
 import React from 'react';
-import { motion } from 'motion/react';
 import {
   Blocks,
   ShieldCheck,
@@ -32,28 +29,6 @@ export type IconMotionEffect =
   | 'bounce'
   | 'pulse';
 
-const SPRING = { type: 'spring' as const, stiffness: 420, damping: 22 };
-
-function getMotionVariants(effect: IconMotionEffect) {
-  switch (effect) {
-    case 'spin':
-      return { whileHover: { rotate: 180, scale: 1.06 }, whileTap: { rotate: 270, scale: 0.94 } };
-    case 'tilt':
-      return { whileHover: { rotate: -10, scale: 1.12 }, whileTap: { rotate: 6, scale: 0.92 } };
-    case 'nudge-right':
-      return { whileHover: { x: 3 }, whileTap: { x: 1, scale: 0.94 } };
-    case 'nudge-down':
-      return { whileHover: { y: 2 }, whileTap: { y: 1, scale: 0.94 } };
-    case 'bounce':
-      return { whileHover: { y: -2.5, scale: 1.08 }, whileTap: { y: 0, scale: 0.92 } };
-    case 'pulse':
-      return { whileHover: { scale: 1.14 }, whileTap: { scale: 0.9 } };
-    case 'pop':
-    default:
-      return { whileHover: { scale: 1.12 }, whileTap: { scale: 0.9 } };
-  }
-}
-
 export function MotionIcon({
   icon: Icon,
   effect = 'pop',
@@ -65,20 +40,18 @@ export function MotionIcon({
   active?: boolean;
   className?: string;
 }) {
-  const { whileHover, whileTap } = getMotionVariants(effect);
-
   return (
-    <motion.span
-      className={cn('inline-flex shrink-0 items-center justify-center leading-none', className)}
-      initial={false}
-      animate={active ? { scale: [1, 1.12, 1] } : { scale: 1 }}
-      transition={active ? { duration: 0.32, ease: [0.22, 1, 0.36, 1] } : SPRING}
-      whileHover={whileHover}
-      whileTap={whileTap}
+    <span
+      className={cn(
+        'motion-icon',
+        `motion-icon--${effect}`,
+        active && 'motion-icon--active',
+        className,
+      )}
       aria-hidden="true"
     >
       <Icon className="h-[1em] w-[1em]" strokeWidth={1.85} />
-    </motion.span>
+    </span>
   );
 }
 

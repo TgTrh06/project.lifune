@@ -35,6 +35,7 @@ async function bootstrap(): Promise<void> {
   await app.register(fastifyCors, {
     origin: corsOrigins,
     credentials: true,
+    maxAge: 86400,
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
     allowedHeaders: ['Content-Type', 'Authorization', 'X-Workspace-Id', 'X-Requested-With'],
   });
@@ -44,8 +45,21 @@ async function bootstrap(): Promise<void> {
   const port = config.get('PORT', { infer: true });
   const host = config.get('HOST', { infer: true });
 
-  await app.listen(port, host);
-  logger.log(`Lifune API listening on http://${host}:${port}`);
+  let boundHost = host;
+  try {
+    await app.listen(port, host);
+  } catch (error) {
+    const code = (error as NodeJS.ErrnoException | undefined)?.code;
+    if (host === '::' && (code === 'EAFNOSUPPORT' || code === 'EADDRNOTAVAIL')) {
+      boundHost = '0.0.0.0';
+      await app.listen(port, boundHost);
+    } else {
+      throw error;
+    }
+  }
+
+  const displayHost = boundHost.includes(':') ? `[${boundHost}]` : boundHost;
+  logger.log(`Lifune API listening on http://${displayHost}:${port}`);
 }
 
 void bootstrap();

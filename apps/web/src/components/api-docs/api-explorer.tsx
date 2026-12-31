@@ -69,6 +69,27 @@ const API_BASE_URL = (process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4000'
   '',
 );
 
+const API_REQUEST_TIMEOUT_MS = 6000;
+
+async function fetchWithTimeout(
+  url: string,
+  init: RequestInit = {},
+  timeoutMs = API_REQUEST_TIMEOUT_MS,
+): Promise<Response> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    return await fetch(url, { ...init, signal: controller.signal });
+  } catch (error) {
+    if (error instanceof DOMException && error.name === 'AbortError') {
+      throw new Error(`Request timed out (${Math.round(timeoutMs / 1000)}s)`);
+    }
+    throw error;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 function parseSchemaToRows(schema?: Record<string, unknown>, prefix = ''): FieldRow[] {
   if (!schema || typeof schema !== 'object') return [];
   const props = schema.properties as Record<string, Record<string, unknown>> | undefined;
@@ -222,7 +243,7 @@ export function ApiExplorer({ spec }: { spec: OpenApiDocument }) {
     setHealth((prev) => ({ ...prev, loading: true }));
     const start = performance.now();
     try {
-      const res = await fetch(`${API_BASE_URL}/health/ready`, { cache: 'no-store' });
+      const res = await fetchWithTimeout(`${API_BASE_URL}/health/ready`, { cache: 'no-store' });
       const latencyMs = Math.round(performance.now() - start);
       const data = (await res.json()) as HealthReadyResponse;
       setHealth({ loading: false, online: res.ok, latencyMs, data });
@@ -293,7 +314,7 @@ export function ApiExplorer({ spec }: { spec: OpenApiDocument }) {
     setTryState({ loading: true });
     const start = performance.now();
     try {
-      const res = await fetch(`${API_BASE_URL}${selectedEndpoint.path}`, {
+      const res = await fetchWithTimeout(`${API_BASE_URL}${selectedEndpoint.path}`, {
         method: selectedEndpoint.method,
         cache: 'no-store',
       });
@@ -981,7 +1002,7 @@ export function ApiExplorer({ spec }: { spec: OpenApiDocument }) {
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
                 transition={{ duration: 0.16 }}
-                className="fixed inset-0 z-[80] flex items-end bg-black/45 backdrop-blur-[3px] lg:hidden"
+                className="fixed inset-0 z-[80] flex items-end bg-black/45 lg:hidden"
                 onClick={() => setPickerOpen(false)}
                 role="dialog"
                 aria-modal="true"
