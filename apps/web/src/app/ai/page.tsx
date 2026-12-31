@@ -40,18 +40,22 @@ export default function AiAssistantPage() {
       <div className="flex-1 p-4 sm:p-6">
         <div className="max-w-3xl space-y-4">
           <div className="clay-card p-6 flex flex-col sm:flex-row items-center gap-6">
-            <TuniAvatarBadge size="md" className="h-20 w-20" />
+            <img
+              src="/sprites/furniture/tuni_robot.webp"
+              alt="Tuni Robot"
+              className="cozy-bob-a h-24 w-auto object-contain shrink-0"
+            />
             <div className="space-y-2 text-center sm:text-left">
               <div className="inline-flex items-center rounded-full border border-chestnut/30 bg-chestnut/10 px-2.5 py-0.5 text-[0.6875rem] font-bold uppercase tracking-wider text-chestnut">
                 Mini Retro Robot · Lifune AI
               </div>
               <h2 className="text-xl font-bold tracking-tight">
-                {isEn ? 'Meet Tuni — your 3D room AI buddy' : 'Xin chào, mình là Tuni'}
+                {isEn ? 'Meet Tuni — your Cozy 2D room AI buddy' : 'Xin chào, mình là Tuni'}
               </h2>
               <p className="text-sm leading-relaxed text-muted-foreground">
                 {isEn
-                  ? 'Tuni lives right on the desk inside your 3D Cozy Clay room and connects safely to Tasks, Calendar, Habits, Nutrition, and VND Finance through Zod-validated domain services.'
-                  : 'Tuni sống ngay trên bàn góc phòng 3D của bạn, kết nối an toàn với Công việc, Lịch trình, Thói quen, Dinh dưỡng và Tài chính VND qua các NestJS Domain Services có kiểm tra quyền.'}
+                  ? 'Tuni lives right inside your Cozy 2D isometric room and connects safely to Tasks, Calendar, Habits, Nutrition, and VND Finance through Zod-validated domain services.'
+                  : 'Tuni sống ngay trong căn phòng Cozy 2D của bạn, kết nối an toàn với Công việc, Lịch trình, Thói quen, Dinh dưỡng và Tài chính VND qua các NestJS Domain Services có kiểm tra quyền.'}
               </p>
             </div>
           </div>

@@ -1,8 +1,5 @@
 import { z } from 'zod';
-import { ThemePaletteSchema, TransactionTypeSchema } from './schemas';
-
-export const RoomMoodSchema = ThemePaletteSchema;
-export type RoomMood = z.infer<typeof RoomMoodSchema>;
+import { TransactionTypeSchema } from './schemas';
 
 export const RoomModuleIdSchema = z.enum([
   'tasks',
@@ -18,21 +15,13 @@ export type RoomModuleId = z.infer<typeof RoomModuleIdSchema>;
 export const FurnitureSlotSchema = z.enum(['floor', 'rug', 'wall-left', 'wall-right']);
 export type FurnitureSlot = z.infer<typeof FurnitureSlotSchema>;
 
-export const FurnitureRotationSchema = z.union([
-  z.literal(0),
-  z.literal(90),
-  z.literal(180),
-  z.literal(270),
-]);
-export type FurnitureRotation = z.infer<typeof FurnitureRotationSchema>;
-
 export const PlacedFurnitureSchema = z.object({
   instanceId: z.string(),
   catalogId: z.string(),
   gx: z.number(),
   gz: z.number(),
-  rotation: FurnitureRotationSchema,
-  wallY: z.number().optional(),
+  flipped: z.boolean().default(false),
+  wallSide: z.enum(['left', 'right']).optional(),
   placedBy: z.string().optional(),
 });
 export type PlacedFurniture = z.infer<typeof PlacedFurnitureSchema>;
@@ -58,21 +47,28 @@ export const RoomReminderSchema = z.object({
 });
 export type RoomReminder = z.infer<typeof RoomReminderSchema>;
 
-export const ChibiHairStyleSchema = z.enum(['bob', 'spiky', 'bun', 'cap']);
-export type ChibiHairStyle = z.infer<typeof ChibiHairStyleSchema>;
+export const ChibiPresetIdSchema = z.enum([
+  'chibi_1',
+  'chibi_2',
+  'chibi_3',
+  'chibi_4',
+  'chibi_5',
+  'chibi_6',
+  'chibi_7',
+  'chibi_8',
+]);
+export type ChibiPresetId = z.infer<typeof ChibiPresetIdSchema>;
 
-export const ChibiAccessorySchema = z.enum(['none', 'headphones', 'beanie', 'bow']);
-export type ChibiAccessory = z.infer<typeof ChibiAccessorySchema>;
+export const ChibiEmoteSchema = z.enum(['heart', 'happy', 'coffee', 'busy', 'sleepy']);
+export type ChibiEmote = z.infer<typeof ChibiEmoteSchema>;
 
 export const ChibiAvatarSchema = z.object({
   id: z.string(),
   name: z.string().min(1).max(20),
-  hairStyle: ChibiHairStyleSchema,
-  hairColor: z.string(),
-  shirtColor: z.string(),
-  pantsColor: z.string(),
-  accessory: ChibiAccessorySchema,
+  presetId: ChibiPresetIdSchema,
+  badgeColor: z.string(),
   statusText: z.string().max(48).optional(),
+  activeEmote: ChibiEmoteSchema.optional(),
   gx: z.number(),
   gz: z.number(),
 });
@@ -130,7 +126,7 @@ export const RoomEventItemSchema = z.object({
 export type RoomEventItem = z.infer<typeof RoomEventItemSchema>;
 
 export const RoomWorkspaceStateSchema = z.object({
-  version: z.literal(3),
+  version: z.literal(4),
   spaceId: z.string(),
   gridSize: z.union([z.literal(8), z.literal(10)]),
   furniture: z.array(PlacedFurnitureSchema),

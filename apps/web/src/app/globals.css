@@ -314,12 +314,32 @@ a:active > .motion-icon {
   transition: transform 80ms ease-out !important;
 }
 
+@keyframes cozyBob {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -6px, 0);
+  }
+}
+
+.cozy-bob-a {
+  animation: cozyBob 3.2s ease-in-out infinite;
+}
+
+.cozy-bob-b {
+  animation: cozyBob 3.8s ease-in-out 0.4s infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .organic-skeleton-wave,
   .hud-backdrop,
   .hud-popover,
   .hud-panel-right,
   .hud-panel-bottom,
+  .cozy-bob-a,
+  .cozy-bob-b,
   .motion-icon--active {
     animation: none !important;
   }

@@ -23,7 +23,7 @@ import {
   ZoomOut,
   StickyNote,
 } from 'lucide-react';
-import { PALETTES, ZOOM_LEVELS, useTheme } from '@/providers/theme-provider';
+import { ZOOM_LEVELS, useTheme } from '@/providers/theme-provider';
 import { useI18n } from '@/providers/i18n-provider';
 import { getSpaceDisplayName, useWorkspace } from '@/providers/workspace-provider';
 import { SpaceIcon } from '@/components/layout/space-switcher';
@@ -47,7 +47,7 @@ export function CommandPalette({
   onClose: () => void;
 }) {
   const router = useRouter();
-  const { setMode, setPalette, setZoom } = useTheme();
+  const { setMode, setZoom } = useTheme();
   const { locale, t, toggleLocale } = useI18n();
   const { spaces, setActiveSpaceId, workspaceType } = useWorkspace();
   const [mounted, setMounted] = useState(false);
@@ -105,17 +105,9 @@ export function CommandPalette({
       { id: 'mode-sys', group: t.palette.groups.appearance, label: `${t.appearance.modeLabel}: ${t.appearance.modes.system}`, keywords: 'theme system', icon: <MotionIcon icon={Monitor} effect="pop" />, run: () => { setMode('system'); onClose(); } },
       { id: 'mode-light', group: t.palette.groups.appearance, label: `${t.appearance.modeLabel}: ${t.appearance.modes.light}`, keywords: 'theme light day sang', icon: <MotionIcon icon={Sun} effect="spin" />, run: () => { setMode('light'); onClose(); } },
       { id: 'mode-dark', group: t.palette.groups.appearance, label: `${t.appearance.modeLabel}: ${t.appearance.modes.dark}`, keywords: 'theme dark night toi', icon: <MotionIcon icon={Moon} effect="tilt" />, run: () => { setMode('dark'); onClose(); } },
-      ...PALETTES.map((p) => ({
-        id: `pal-${p.id}`,
-        group: t.palette.groups.appearance,
-        label: `Mood: ${p.name}`,
-        keywords: `mood palette color ${p.id} ${p.name}`,
-        icon: <span className="h-3.5 w-3.5 rounded-full border border-black/15" style={{ backgroundColor: p.accentLight }} />,
-        run: () => { setPalette(p.id); onClose(); },
-      })),
       { id: 'tool-lang', group: t.palette.groups.tools, label: t.palette.toggleLang, keywords: 'language vi en', icon: <MotionIcon icon={Languages} effect="tilt" />, run: () => { toggleLocale(); onClose(); } },
     ];
-  }, [locale, onClose, router, setActiveSpaceId, setMode, setPalette, setZoom, spaces, t, toggleLocale, workspaceType]);
+  }, [locale, onClose, router, setActiveSpaceId, setMode, setZoom, spaces, t, toggleLocale, workspaceType]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();

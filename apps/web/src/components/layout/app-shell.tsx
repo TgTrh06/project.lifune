@@ -33,7 +33,7 @@ import { MotionIcon, type IconMotionEffect } from '@/components/ui/motion-icon';
 import { CommandPalette } from '@/components/layout/command-palette';
 import { QuickAiDrawer } from '@/components/layout/quick-ai-drawer';
 import { SpaceIcon, SpaceSwitcherPanel } from '@/components/layout/space-switcher';
-import { PALETTES, useTheme } from '@/providers/theme-provider';
+import { useTheme } from '@/providers/theme-provider';
 import { useI18n } from '@/providers/i18n-provider';
 import { getSpaceDisplayName, useWorkspace } from '@/providers/workspace-provider';
 import { cn } from '@/lib/utils';
@@ -52,7 +52,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const activePanel = searchParams.get('panel');
-  const { palette, resolvedMode, zoom, zoomIn, zoomOut, resetZoom } = useTheme();
+  const { resolvedMode, zoom, zoomIn, zoomOut, resetZoom } = useTheme();
   const { locale, t } = useI18n();
   const { activeSpace, workspaceType } = useWorkspace();
 
@@ -149,9 +149,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     if (pathname === '/ai') setAiDrawerOpen(false);
   }, [pathname, activePanel]);
 
-  const currentPalette = PALETTES.find((p) => p.id === palette) ?? PALETTES[0];
-  const currentSwatch =
-    resolvedMode === 'dark' ? currentPalette.accentDark : currentPalette.accentLight;
+  const modeLabel =
+    resolvedMode === 'dark' ? t.appearance.modes.dark : t.appearance.modes.light;
+  const currentSwatch = resolvedMode === 'dark' ? '#82aef7' : '#3b5998';
 
   // All module links route to /dashboard?panel=<id> so the 3D WebGL Room stays persistent!
   const lifeNav: NavEntry[] = [
@@ -432,24 +432,18 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 'flex items-center rounded-full border border-[var(--sidebar-border)] bg-background/85 text-xs font-medium text-foreground transition-colors hover:bg-background cursor-pointer',
                 collapsed ? 'h-9 w-9 justify-center mx-auto' : 'h-9 w-full justify-between px-3',
               )}
-              title={`${currentPalette.name} (${resolvedMode}, ${zoom}%)`}
+              title={`${modeLabel} (${zoom}%)`}
             >
               <span className="flex items-center gap-2 min-w-0">
-                <span
-                  className="h-3 w-3 shrink-0 rounded-full"
-                  style={{ backgroundColor: currentSwatch }}
+                <MotionIcon
+                  icon={resolvedMode === 'dark' ? Moon : Sun}
+                  effect={resolvedMode === 'dark' ? 'tilt' : 'spin'}
+                  className="text-xs text-primary"
                 />
-                {!collapsed && <span className="truncate">{currentPalette.name}</span>}
+                {!collapsed && <span className="truncate">{modeLabel}</span>}
               </span>
               {!collapsed && (
-                <span className="flex items-center gap-1.5 text-muted-foreground">
-                  <span className="font-mono text-[0.6875rem]">{zoom}%</span>
-                  <MotionIcon
-                    icon={resolvedMode === 'dark' ? Moon : Sun}
-                    effect={resolvedMode === 'dark' ? 'tilt' : 'spin'}
-                    className="text-xs"
-                  />
-                </span>
+                <span className="font-mono text-[0.6875rem] text-muted-foreground">{zoom}%</span>
               )}
             </button>
 

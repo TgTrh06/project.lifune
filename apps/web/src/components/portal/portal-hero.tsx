@@ -2,46 +2,27 @@
 
 import React, { useRef, useState } from 'react';
 import Link from 'next/link';
-import dynamic from 'next/dynamic';
-import { ArrowRight, Map as MapIcon, Braces, Sun, Moon, Rotate3d } from 'lucide-react';
+import { ArrowRight, Map as MapIcon, Braces, Sun, Moon } from 'lucide-react';
 import { LifuneRoomLogo, TuniAvatarBadge } from '@/components/brand/tuni-badge';
 import { AppearancePanel } from '@/components/ui/palette-controls';
 import { AnchoredPopover } from '@/components/ui/anchored-popover';
 import { MotionIcon } from '@/components/ui/motion-icon';
-import { PALETTES, useTheme } from '@/providers/theme-provider';
+import { useTheme } from '@/providers/theme-provider';
 import { useI18n } from '@/providers/i18n-provider';
-import { useRoom } from '@/providers/room-provider';
-import { getRoomMoodPreset } from '@/components/room/moods';
-
-const RoomScene = dynamic(() => import('@/components/room/RoomScene'), {
-  ssr: false,
-  loading: () => (
-    <div className="flex h-full w-full items-center justify-center text-xs text-muted-foreground">
-      Loading 3D Preview…
-    </div>
-  ),
-});
+import { cn } from '@/lib/utils';
 
 export function PortalHero() {
-  const { palette, resolvedMode, zoom, setMode } = useTheme();
+  const { resolvedMode, zoom, setMode } = useTheme();
   const { t } = useI18n();
-  const { room } = useRoom();
   const [themeOpen, setThemeOpen] = useState(false);
   const btnRef = useRef<HTMLButtonElement>(null);
-
-  const currentPalette = PALETTES.find((p) => p.id === palette) ?? PALETTES[0];
-  const currentSwatch =
-    resolvedMode === 'dark' ? currentPalette.accentDark : currentPalette.accentLight;
-  const moodPreset = getRoomMoodPreset(palette, resolvedMode);
+  const isDark = resolvedMode === 'dark';
 
   return (
-    <div
-      className="relative min-h-dvh w-full overflow-x-clip flex flex-col transition-colors duration-200"
-      style={{ backgroundColor: moodPreset.bgColor }}
-    >
+    <div className="relative min-h-dvh w-full overflow-x-clip flex flex-col bg-background text-foreground transition-colors duration-200">
       {/* Minimal Top Bar */}
       <header className="relative z-30 flex min-h-14 items-center justify-between px-4 sm:px-8 pt-[env(safe-area-inset-top)]">
-        <Link href="/" className="inline-flex items-center gap-2 text-sm font-bold tracking-tight text-foreground">
+        <Link href="/" className="inline-flex items-center gap-2 text-sm font-bold tracking-tight">
           <LifuneRoomLogo className="h-5 w-5 text-primary" />
           <span>Lifune.</span>
         </Link>
@@ -49,26 +30,21 @@ export function PortalHero() {
         <div className="flex items-center gap-2">
           <button
             type="button"
-            onClick={() => setMode(resolvedMode === 'dark' ? 'light' : 'dark')}
-            className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-border bg-card/90 text-foreground hover:bg-muted cursor-pointer"
+            onClick={() => setMode(isDark ? 'light' : 'dark')}
+            className="inline-flex h-9 items-center gap-1.5 rounded-full border border-border bg-card px-3 text-xs font-semibold hover:bg-muted cursor-pointer"
             aria-label="Toggle day/night"
           >
-            <MotionIcon
-              icon={resolvedMode === 'dark' ? Sun : Moon}
-              effect={resolvedMode === 'dark' ? 'spin' : 'tilt'}
-              className="text-sm"
-            />
+            <MotionIcon icon={isDark ? Moon : Sun} effect={isDark ? 'tilt' : 'spin'} className="text-sm text-primary" />
+            <span>{isDark ? t.portal.previewNight : t.portal.previewDay}</span>
           </button>
 
           <button
             ref={btnRef}
             type="button"
             onClick={() => setThemeOpen((v) => !v)}
-            className="inline-flex h-9 items-center gap-2 rounded-full border border-border bg-card/90 px-3 text-xs font-medium text-foreground hover:bg-muted cursor-pointer"
+            className="inline-flex h-9 items-center gap-1.5 rounded-full border border-border bg-card px-3 font-mono text-[0.6875rem] font-semibold hover:bg-muted cursor-pointer"
           >
-            <span className="h-3 w-3 rounded-full" style={{ backgroundColor: currentSwatch }} />
-            <span className="hidden sm:inline">{currentPalette.name}</span>
-            <span className="font-mono text-[0.6875rem] text-muted-foreground">{zoom}%</span>
+            <span>{zoom}%</span>
           </button>
 
           <AnchoredPopover
@@ -77,18 +53,18 @@ export function PortalHero() {
             onClose={() => setThemeOpen(false)}
             preferredSide="bottom"
             align="end"
-            className="w-[min(19rem,calc(100vw-24px))]"
+            className="w-[min(18rem,calc(100vw-24px))]"
           >
             <AppearancePanel />
           </AnchoredPopover>
         </div>
       </header>
 
-      {/* Main Split Hero: Interactive 3D Diorama Preview + Clear CTAs */}
+      {/* Main Split Hero: Zero-WebGL Instant Illustrated 2D Room Preview */}
       <main className="relative z-10 mx-auto flex w-full max-w-[78rem] flex-1 flex-col-reverse lg:flex-row items-center justify-center gap-8 px-4 sm:px-8 py-6 lg:py-10 pb-[calc(28px+env(safe-area-inset-bottom))]">
-        {/* Left: Brand Headline & CTAs */}
+        {/* Left: Headline & CTAs */}
         <div className="w-full lg:w-[44%] space-y-5 text-center lg:text-left">
-          <div className="inline-flex items-center gap-2 rounded-full border border-border bg-card/90 px-3.5 py-1 text-[0.75rem] font-semibold text-primary">
+          <div className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3.5 py-1 text-[0.75rem] font-semibold text-primary">
             <TuniAvatarBadge size="xs" />
             <span>{t.portal.badge}</span>
           </div>
@@ -114,14 +90,14 @@ export function PortalHero() {
           <div className="flex flex-wrap items-center justify-center lg:justify-start gap-2 pt-1">
             <Link
               href="/roadmap"
-              className="inline-flex h-9 items-center gap-1.5 rounded-full border border-border bg-card/85 px-4 text-xs font-semibold text-foreground hover:bg-muted"
+              className="inline-flex h-9 items-center gap-1.5 rounded-full border border-border bg-card px-4 text-xs font-semibold text-foreground hover:bg-muted"
             >
               <MotionIcon icon={MapIcon} effect="bounce" className="text-sm text-primary" />
               <span>{t.portal.ctaRoadmap}</span>
             </Link>
             <Link
               href="/api-docs"
-              className="inline-flex h-9 items-center gap-1.5 rounded-full border border-border bg-card/85 px-4 text-xs font-semibold text-foreground hover:bg-muted"
+              className="inline-flex h-9 items-center gap-1.5 rounded-full border border-border bg-card px-4 text-xs font-semibold text-foreground hover:bg-muted"
             >
               <MotionIcon icon={Braces} effect="tilt" className="text-sm text-primary" />
               <span>{t.portal.ctaApi}</span>
@@ -131,20 +107,62 @@ export function PortalHero() {
           <p className="text-[0.72rem] text-muted-foreground">{t.portal.authNote}</p>
         </div>
 
-        {/* Right: Interactive Rotating 3D Diorama Preview */}
-        <div className="relative w-full lg:w-[56%] h-[19rem] sm:h-[26rem] lg:h-[32rem] rounded-3xl border border-border bg-card/30 overflow-hidden shadow-2xl">
-          <RoomScene
-            gridSize={room.gridSize}
-            mood={palette}
-            resolvedMode={resolvedMode}
-            furniture={room.furniture}
-            chibis={room.chibis}
-            autoRotate
-            compact
+        {/* Right: Lightweight Illustrated 2D Room Preview (Zero PixiJS on landing!) */}
+        <div className="relative w-full lg:w-[56%] max-w-[40rem] aspect-[4/3] rounded-3xl border border-border overflow-hidden shadow-2xl bg-card">
+          <img
+            src={isDark ? '/sprites/rooms/room_night.webp' : '/sprites/rooms/room_day.webp'}
+            alt="Lifune Cozy 2D Isometric Room"
+            className="h-full w-full object-cover"
           />
-          <div className="pointer-events-none absolute bottom-3 left-1/2 -translate-x-1/2 inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-black/55 px-3 py-1 text-[0.6875rem] font-medium text-white/90">
-            <Rotate3d className="h-3.5 w-3.5" />
-            <span>{t.portal.dragHint}</span>
+
+          {/* Cute illustrated overlay props & characters gently bobbing */}
+          <img
+            src="/sprites/furniture/pc_desk.webp"
+            alt=""
+            aria-hidden="true"
+            className="pointer-events-none absolute left-[28%] top-[44%] w-[20%] drop-shadow-sm"
+          />
+          <img
+            src="/sprites/furniture/piggy_bank.webp"
+            alt=""
+            aria-hidden="true"
+            className="pointer-events-none absolute right-[25%] bottom-[29%] w-[10%] drop-shadow-sm"
+          />
+          <img
+            src="/sprites/furniture/tuni_robot.webp"
+            alt="Tuni Robot"
+            className="cozy-bob-a pointer-events-none absolute left-[52%] top-[44%] w-[12%] drop-shadow-md"
+          />
+          <img
+            src="/sprites/chibis/chibi_1.webp"
+            alt="Chibi Avatar"
+            className="cozy-bob-b pointer-events-none absolute left-[40%] bottom-[24%] w-[13%] drop-shadow-md"
+          />
+
+          {/* Quick Day / Night toggle pill on preview */}
+          <div className="absolute bottom-3 left-1/2 -translate-x-1/2 inline-flex items-center rounded-full border border-border bg-popover/90 p-0.5 shadow-md">
+            <button
+              type="button"
+              onClick={() => setMode('light')}
+              className={cn(
+                'inline-flex h-7 items-center gap-1 rounded-full px-3 text-[0.7rem] font-semibold cursor-pointer transition-colors',
+                !isDark ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground',
+              )}
+            >
+              <Sun className="h-3 w-3" />
+              {t.portal.previewDay}
+            </button>
+            <button
+              type="button"
+              onClick={() => setMode('dark')}
+              className={cn(
+                'inline-flex h-7 items-center gap-1 rounded-full px-3 text-[0.7rem] font-semibold cursor-pointer transition-colors',
+                isDark ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground',
+              )}
+            >
+              <Moon className="h-3 w-3" />
+              {t.portal.previewNight}
+            </button>
           </div>
         </div>
       </main>

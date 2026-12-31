@@ -4,7 +4,7 @@ import React, { createContext, useCallback, useContext, useEffect, useMemo, useR
 import {
   RoomWorkspaceStateSchema,
   type ChibiAvatar,
-  type FurnitureRotation,
+  type ChibiEmote,
   type PlacedFurniture,
   type RoomEventItem,
   type RoomFinanceEntry,
@@ -13,56 +13,63 @@ import {
   type RoomWorkspaceState,
   type TransactionType,
 } from '@lifune/shared';
-import { CATALOG_MAP, getEffectiveFootprint, ROOM_CATALOG } from '@/components/room/catalog';
+import { CATALOG_2D_MAP, ROOM_CATALOG_2D } from '@/components/game2d/catalog2d';
 import { useWorkspace } from '@/providers/workspace-provider';
 
-const STORAGE_PREFIX = 'lifune.room.v3.';
+const STORAGE_PREFIX = 'lifune.room.v4.';
 
 export interface CoinBurstEvent {
   id: number;
-  x: number;
-  z: number;
+  gx: number;
+  gz: number;
   amount: number;
 }
 
-const STARTER_IDS = ROOM_CATALOG.filter((c) => c.starter).map((c) => c.id);
+export interface LifeSimStats {
+  focusPct: number;
+  energyPct: number;
+  vibePct: number;
+  mood: 'excited' | 'chill' | 'rest';
+}
+
+const STARTER_IDS = ROOM_CATALOG_2D.filter((c) => c.starter).map((c) => c.id);
 
 function buildDefaultPersonalState(spaceId: string): RoomWorkspaceState {
   return {
-    version: 3,
+    version: 4,
     spaceId,
     gridSize: 8,
     furniture: [
-      { instanceId: 'rug-1', catalogId: 'round_rug', gx: 1, gz: 2, rotation: 0 },
-      { instanceId: 'spk-1', catalogId: 'speaker_tower', gx: 0, gz: 1, rotation: 90 },
-      { instanceId: 'pc-1', catalogId: 'pc_desk', gx: 0, gz: 2, rotation: 90 },
-      { instanceId: 'chair-1', catalogId: 'office_chair', gx: 1, gz: 2.5, rotation: 270 },
-      { instanceId: 'spk-2', catalogId: 'speaker_tower', gx: 0, gz: 4, rotation: 90 },
-      { instanceId: 'lamp-1', catalogId: 'floor_lamp', gx: 1, gz: 0, rotation: 0 },
-      { instanceId: 'bin-1', catalogId: 'trash_bin', gx: 2, gz: 0, rotation: 0 },
-      { instanceId: 'retro-1', catalogId: 'retro_desk', gx: 3, gz: 0, rotation: 0 },
-      { instanceId: 'tv-1', catalogId: 'retro_tv', gx: 4, gz: 0, rotation: 0 },
-      { instanceId: 'stool-1', catalogId: 'stool', gx: 3, gz: 1, rotation: 0 },
-      { instanceId: 'tuni-1', catalogId: 'tuni_robot', gx: 5, gz: 1, rotation: 0 },
-      { instanceId: 'pig-1', catalogId: 'piggy_bank', gx: 6, gz: 2, rotation: 270 },
-      { instanceId: 'fridge-1', catalogId: 'mini_fridge', gx: 6, gz: 0, rotation: 0 },
-      { instanceId: 'box-1', catalogId: 'cardboard_boxes', gx: 2, gz: 5, rotation: 0 },
-      { instanceId: 'poster-1', catalogId: 'wall_poster', gx: 0, gz: 1.5, rotation: 90, wallY: 2.25 },
-      { instanceId: 'clock-1', catalogId: 'wall_clock', gx: 0, gz: 2.8, rotation: 90, wallY: 2.4 },
-      { instanceId: 'pin-1', catalogId: 'wall_pinboard', gx: 0, gz: 4.5, rotation: 90, wallY: 2.15 },
-      { instanceId: 'shelf-1', catalogId: 'wall_shelf', gx: 4.5, gz: 0, rotation: 0, wallY: 2.2 },
+      { instanceId: 'rug-1', catalogId: 'round_rug', gx: 2, gz: 2, flipped: false },
+      { instanceId: 'spk-1', catalogId: 'speaker_tower', gx: 0, gz: 1, flipped: false },
+      { instanceId: 'pc-1', catalogId: 'pc_desk', gx: 0, gz: 2, flipped: false },
+      { instanceId: 'chair-1', catalogId: 'office_chair', gx: 2, gz: 2, flipped: true },
+      { instanceId: 'spk-2', catalogId: 'speaker_tower', gx: 0, gz: 4, flipped: false },
+      { instanceId: 'lamp-1', catalogId: 'floor_lamp', gx: 1, gz: 0, flipped: false },
+      { instanceId: 'bin-1', catalogId: 'trash_bin', gx: 2, gz: 0, flipped: false },
+      { instanceId: 'retro-1', catalogId: 'retro_desk', gx: 3, gz: 0, flipped: false },
+      { instanceId: 'tv-1', catalogId: 'retro_tv', gx: 4, gz: 0, flipped: false },
+      { instanceId: 'stool-1', catalogId: 'stool', gx: 3, gz: 1, flipped: false },
+      { instanceId: 'tuni-1', catalogId: 'tuni_robot', gx: 5, gz: 1, flipped: false },
+      { instanceId: 'pig-1', catalogId: 'piggy_bank', gx: 6, gz: 2, flipped: true },
+      { instanceId: 'fridge-1', catalogId: 'mini_fridge', gx: 6, gz: 0, flipped: false },
+      { instanceId: 'box-1', catalogId: 'cardboard_boxes', gx: 2, gz: 5, flipped: false },
+      { instanceId: 'poster-1', catalogId: 'wall_poster', gx: 0, gz: 1, flipped: false, wallSide: 'left' },
+      { instanceId: 'clock-1', catalogId: 'wall_clock', gx: 0, gz: 3, flipped: false, wallSide: 'left' },
+      { instanceId: 'pin-1', catalogId: 'wall_pinboard', gx: 0, gz: 5, flipped: false, wallSide: 'left' },
+      { instanceId: 'shelf-1', catalogId: 'wall_shelf', gx: 4, gz: 0, flipped: true, wallSide: 'right' },
     ],
     reminders: [
       {
         id: 'rem-1',
         kind: 'wall-note',
-        text: 'Hoàn thiện prototype phòng 3D trước tối nay!',
+        text: 'Hoàn thiện góc phòng Cozy trước tối nay!',
         color: '#ffe082',
         authorId: 'me',
         authorName: 'Bạn',
         wall: 'left',
-        wallU: 4.4,
-        wallV: 2.35,
+        wallU: 4.6,
+        wallV: 0.45,
         dueLabel: 'Hôm nay',
         completed: false,
         createdAt: new Date().toISOString(),
@@ -82,7 +89,7 @@ function buildDefaultPersonalState(spaceId: string): RoomWorkspaceState {
       {
         id: 'rem-3',
         kind: 'chibi-status',
-        text: 'Đang tập trung build!',
+        text: 'Chill & làm việc hiệu quả!',
         color: '#d8f5a2',
         authorId: 'me',
         authorName: 'Bạn',
@@ -95,13 +102,10 @@ function buildDefaultPersonalState(spaceId: string): RoomWorkspaceState {
       {
         id: 'chibi-me',
         name: 'Bạn',
-        hairStyle: 'bob',
-        hairColor: '#3b2e35',
-        shirtColor: '#6b7fd7',
-        pantsColor: '#2d3748',
-        accessory: 'headphones',
-        statusText: 'Đang tập trung build!',
-        gx: 3,
+        presetId: 'chibi_1',
+        badgeColor: '#3b5998',
+        statusText: 'Chill & làm việc hiệu quả!',
+        gx: 4,
         gz: 3,
       },
     ],
@@ -111,8 +115,8 @@ function buildDefaultPersonalState(spaceId: string): RoomWorkspaceState {
       earnedToday: 35,
     },
     tasks: [
-      { id: 't-1', title: 'Kiểm tra API dual-stack trên local', dueLabel: 'Hôm nay', priority: 'high', done: true },
-      { id: 't-2', title: 'Sắp xếp góc PC & ghim lời nhắc tuần mới', dueLabel: '18:00', priority: 'medium', done: false },
+      { id: 't-1', title: 'Sắp xếp lại góc phòng Cozy 2D', dueLabel: 'Hôm nay', priority: 'high', done: true },
+      { id: 't-2', title: 'Ghim lời nhắc tuần mới lên bảng', dueLabel: '18:00', priority: 'medium', done: false },
       { id: 't-3', title: 'Rà soát ngân sách tháng dương lịch', dueLabel: 'Thứ Sáu', priority: 'medium', done: false },
       { id: 't-4', title: 'Chuẩn bị schema Auth Phase 1', dueLabel: 'Tuần sau', priority: 'low', done: false },
     ],
@@ -141,26 +145,26 @@ function buildDefaultPersonalState(spaceId: string): RoomWorkspaceState {
 function buildDefaultSharedState(spaceId: string): RoomWorkspaceState {
   // Rule #6: NO mini_fridge (Nutrition) inside Shared Spaces!
   return {
-    version: 3,
+    version: 4,
     spaceId,
     gridSize: 10,
     furniture: [
-      { instanceId: 's-rug-1', catalogId: 'round_rug', gx: 3, gz: 3, rotation: 0 },
-      { instanceId: 's-pc-1', catalogId: 'pc_desk', gx: 0, gz: 2, rotation: 90 },
-      { instanceId: 's-chair-1', catalogId: 'office_chair', gx: 1, gz: 2.5, rotation: 270 },
-      { instanceId: 's-spk-1', catalogId: 'speaker_tower', gx: 0, gz: 4, rotation: 90 },
-      { instanceId: 's-book-1', catalogId: 'bookshelf', gx: 2, gz: 0, rotation: 0 },
-      { instanceId: 's-retro-1', catalogId: 'retro_desk', gx: 5, gz: 0, rotation: 0 },
-      { instanceId: 's-tv-1', catalogId: 'retro_tv', gx: 5.5, gz: 0, rotation: 0 },
-      { instanceId: 's-tuni-1', catalogId: 'tuni_robot', gx: 7, gz: 1, rotation: 0 },
-      { instanceId: 's-pig-1', catalogId: 'piggy_bank', gx: 8, gz: 3, rotation: 270 },
-      { instanceId: 's-table-1', catalogId: 'coffee_table', gx: 3.5, gz: 4, rotation: 0 },
-      { instanceId: 's-bean-1', catalogId: 'beanbag', gx: 5.5, gz: 5, rotation: 0 },
-      { instanceId: 's-plant-1', catalogId: 'potted_plant', gx: 8, gz: 0, rotation: 0 },
-      { instanceId: 's-lamp-1', catalogId: 'floor_lamp', gx: 1, gz: 0, rotation: 0 },
-      { instanceId: 's-pin-1', catalogId: 'wall_pinboard', gx: 0, gz: 5.5, rotation: 90, wallY: 2.15 },
-      { instanceId: 's-cal-1', catalogId: 'wall_calendar', gx: 0, gz: 3.2, rotation: 90, wallY: 2.2 },
-      { instanceId: 's-clock-1', catalogId: 'wall_clock', gx: 4.5, gz: 0, rotation: 0, wallY: 2.4 },
+      { instanceId: 's-rug-1', catalogId: 'round_rug', gx: 3, gz: 3, flipped: false },
+      { instanceId: 's-pc-1', catalogId: 'pc_desk', gx: 0, gz: 2, flipped: false },
+      { instanceId: 's-chair-1', catalogId: 'office_chair', gx: 2, gz: 2, flipped: true },
+      { instanceId: 's-spk-1', catalogId: 'speaker_tower', gx: 0, gz: 4, flipped: false },
+      { instanceId: 's-book-1', catalogId: 'bookshelf', gx: 2, gz: 0, flipped: true },
+      { instanceId: 's-retro-1', catalogId: 'retro_desk', gx: 5, gz: 0, flipped: false },
+      { instanceId: 's-tv-1', catalogId: 'retro_tv', gx: 6, gz: 0, flipped: false },
+      { instanceId: 's-tuni-1', catalogId: 'tuni_robot', gx: 7, gz: 1, flipped: false },
+      { instanceId: 's-pig-1', catalogId: 'piggy_bank', gx: 8, gz: 3, flipped: true },
+      { instanceId: 's-table-1', catalogId: 'coffee_table', gx: 3, gz: 4, flipped: false },
+      { instanceId: 's-bean-1', catalogId: 'beanbag', gx: 6, gz: 5, flipped: false },
+      { instanceId: 's-plant-1', catalogId: 'potted_plant', gx: 8, gz: 0, flipped: false },
+      { instanceId: 's-lamp-1', catalogId: 'floor_lamp', gx: 1, gz: 0, flipped: false },
+      { instanceId: 's-pin-1', catalogId: 'wall_pinboard', gx: 0, gz: 5, flipped: false, wallSide: 'left' },
+      { instanceId: 's-cal-1', catalogId: 'wall_calendar', gx: 0, gz: 3, flipped: false, wallSide: 'left' },
+      { instanceId: 's-clock-1', catalogId: 'wall_clock', gx: 4, gz: 0, flipped: true, wallSide: 'right' },
     ],
     reminders: [
       {
@@ -172,7 +176,7 @@ function buildDefaultSharedState(spaceId: string): RoomWorkspaceState {
         authorName: 'An',
         wall: 'left',
         wallU: 5.5,
-        wallV: 2.3,
+        wallV: 0.45,
         dueLabel: 'T7 19:00',
         completed: false,
         createdAt: new Date().toISOString(),
@@ -194,35 +198,26 @@ function buildDefaultSharedState(spaceId: string): RoomWorkspaceState {
       {
         id: 'chibi-me',
         name: 'Minh',
-        hairStyle: 'spiky',
-        hairColor: '#2c2530',
-        shirtColor: '#4c6ef5',
-        pantsColor: '#2b2d42',
-        accessory: 'headphones',
+        presetId: 'chibi_3',
+        badgeColor: '#3f7650',
         statusText: 'Vừa thêm note tường!',
-        gx: 3,
-        gz: 5,
+        gx: 4,
+        gz: 6,
       },
       {
         id: 'chibi-an',
         name: 'An',
-        hairStyle: 'bun',
-        hairColor: '#5c3c2e',
-        shirtColor: '#f28c74',
-        pantsColor: '#3d405b',
-        accessory: 'bow',
-        statusText: 'Hẹn tối thứ 7 nha',
+        presetId: 'chibi_2',
+        badgeColor: '#cf6b4e',
+        statusText: 'Hẹn tối T7 nha!',
         gx: 6,
-        gz: 4,
+        gz: 3,
       },
       {
         id: 'chibi-lan',
         name: 'Lan',
-        hairStyle: 'cap',
-        hairColor: '#24303c',
-        shirtColor: '#51cf66',
-        pantsColor: '#343a40',
-        accessory: 'beanie',
+        presetId: 'chibi_4',
+        badgeColor: '#3b5998',
         gx: 2,
         gz: 6,
       },
@@ -259,17 +254,18 @@ function getDefaultState(spaceId: string, isPersonal: boolean): RoomWorkspaceSta
 interface RoomContextValue {
   room: RoomWorkspaceState;
   isPersonal: boolean;
+  lifeSim: LifeSimStats;
   coinBurst: CoinBurstEvent | null;
   canPlaceFurniture: (
     catalogId: string,
     gx: number,
     gz: number,
-    rotation: FurnitureRotation,
+    flipped: boolean,
     ignoreInstanceId?: string,
   ) => boolean;
-  placeFurniture: (catalogId: string, gx: number, gz: number, rotation?: FurnitureRotation) => boolean;
-  moveFurniture: (instanceId: string, gx: number, gz: number, rotation?: FurnitureRotation) => boolean;
-  rotateFurniture: (instanceId: string) => boolean;
+  placeFurniture: (catalogId: string, gx: number, gz: number, flipped?: boolean) => boolean;
+  moveFurniture: (instanceId: string, gx: number, gz: number) => boolean;
+  flipFurniture: (instanceId: string) => void;
   removeFurniture: (instanceId: string) => void;
   buyCatalogItem: (catalogId: string) => boolean;
   addReminder: (rem: Omit<RoomReminder, 'id' | 'createdAt' | 'completed'>) => void;
@@ -277,6 +273,7 @@ interface RoomContextValue {
   deleteReminder: (id: string) => void;
   updatePrimaryChibi: (patch: Partial<Omit<ChibiAvatar, 'id' | 'gx' | 'gz'>>) => void;
   movePrimaryChibiTo: (gx: number, gz: number) => void;
+  triggerEmote: (emote: ChibiEmote) => void;
   toggleTask: (taskId: string) => boolean;
   addTask: (title: string, dueLabel?: string, priority?: 'low' | 'medium' | 'high') => void;
   deleteTask: (taskId: string) => void;
@@ -302,8 +299,8 @@ export function RoomProvider({ children }: { children: React.ReactNode }) {
   );
   const [coinBurst, setCoinBurst] = useState<CoinBurstEvent | null>(null);
   const burstSeq = useRef(0);
+  const emoteTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  // Load room state whenever workspace changes
   useEffect(() => {
     const fallback = getDefaultState(spaceId, isPersonal);
     try {
@@ -317,12 +314,10 @@ export function RoomProvider({ children }: { children: React.ReactNode }) {
         setRoom(fallback);
         return;
       }
-      // Enforce Rule #6 even on imported/cached shared rooms
       if (!isPersonal) {
-        parsed.data.furniture = parsed.data.furniture.filter((f) => {
-          const cat = CATALOG_MAP.get(f.catalogId);
-          return !cat?.personalOnly;
-        });
+        parsed.data.furniture = parsed.data.furniture.filter(
+          (f) => !CATALOG_2D_MAP.get(f.catalogId)?.personalOnly,
+        );
       }
       setRoom(parsed.data);
     } catch {
@@ -345,9 +340,9 @@ export function RoomProvider({ children }: { children: React.ReactNode }) {
     [],
   );
 
-  const triggerCoinBurst = useCallback((amount: number, x = 0, z = 0) => {
+  const triggerCoinBurst = useCallback((amount: number, gx = 3, gz = 3) => {
     burstSeq.current += 1;
-    setCoinBurst({ id: burstSeq.current, x, z, amount });
+    setCoinBurst({ id: burstSeq.current, gx, gz, amount });
   }, []);
 
   const canPlaceFurniture = useCallback(
@@ -355,32 +350,29 @@ export function RoomProvider({ children }: { children: React.ReactNode }) {
       catalogId: string,
       gx: number,
       gz: number,
-      rotation: FurnitureRotation,
+      flipped: boolean,
       ignoreInstanceId?: string,
     ): boolean => {
-      const item = CATALOG_MAP.get(catalogId);
+      const item = CATALOG_2D_MAP.get(catalogId);
       if (!item) return false;
       if (item.personalOnly && !isPersonal) return false;
       const g = room.gridSize;
-
-      // Wall props sit cleanly along x=0 or z=0 edges
       if (item.slot === 'wall-left' || item.slot === 'wall-right') {
         return gx >= 0 && gx <= g - 1 && gz >= 0 && gz <= g - 1;
       }
-
-      const [w, d] = getEffectiveFootprint(item, rotation);
+      const [w, d] = flipped ? [item.footprint[1], item.footprint[0]] : item.footprint;
       const rx = Math.round(gx);
       const rz = Math.round(gz);
       if (rx < 0 || rz < 0 || rx + w > g || rz + d > g) return false;
-
-      // Rugs sit underneath floor items
       if (item.slot === 'rug') return true;
 
       for (const existing of room.furniture) {
         if (existing.instanceId === ignoreInstanceId) continue;
-        const exItem = CATALOG_MAP.get(existing.catalogId);
+        const exItem = CATALOG_2D_MAP.get(existing.catalogId);
         if (!exItem || exItem.slot !== 'floor') continue;
-        const [ew, ed] = getEffectiveFootprint(exItem, existing.rotation);
+        const [ew, ed] = existing.flipped
+          ? [exItem.footprint[1], exItem.footprint[0]]
+          : exItem.footprint;
         const ex = Math.floor(existing.gx);
         const ez = Math.floor(existing.gz);
         const overlaps = rx < ex + ew && rx + w > ex && rz < ez + ed && rz + d > ez;
@@ -392,18 +384,22 @@ export function RoomProvider({ children }: { children: React.ReactNode }) {
   );
 
   const placeFurniture = useCallback(
-    (catalogId: string, gx: number, gz: number, rotation: FurnitureRotation = 0): boolean => {
-      const item = CATALOG_MAP.get(catalogId);
-      if (!item) return false;
-      if (item.personalOnly && !isPersonal) return false;
-      if (!canPlaceFurniture(catalogId, gx, gz, rotation)) return false;
+    (catalogId: string, gx: number, gz: number, flipped = false): boolean => {
+      const item = CATALOG_2D_MAP.get(catalogId);
+      if (!item || (item.personalOnly && !isPersonal)) return false;
+      if (!canPlaceFurniture(catalogId, gx, gz, flipped)) return false;
       const instance: PlacedFurniture = {
         instanceId: `${catalogId}-${Date.now()}`,
         catalogId,
-        gx,
-        gz,
-        rotation,
-        wallY: item.defaultWallY,
+        gx: Math.round(gx),
+        gz: Math.round(gz),
+        flipped,
+        wallSide:
+          item.slot === 'wall-left'
+            ? 'left'
+            : item.slot === 'wall-right'
+              ? 'right'
+              : undefined,
         placedBy: 'me',
       };
       updateRoom((prev) => ({ ...prev, furniture: [...prev.furniture, instance] }));
@@ -413,15 +409,14 @@ export function RoomProvider({ children }: { children: React.ReactNode }) {
   );
 
   const moveFurniture = useCallback(
-    (instanceId: string, gx: number, gz: number, rotation?: FurnitureRotation): boolean => {
+    (instanceId: string, gx: number, gz: number): boolean => {
       const target = room.furniture.find((f) => f.instanceId === instanceId);
       if (!target) return false;
-      const nextRot = rotation ?? target.rotation;
-      if (!canPlaceFurniture(target.catalogId, gx, gz, nextRot, instanceId)) return false;
+      if (!canPlaceFurniture(target.catalogId, gx, gz, target.flipped, instanceId)) return false;
       updateRoom((prev) => ({
         ...prev,
         furniture: prev.furniture.map((f) =>
-          f.instanceId === instanceId ? { ...f, gx, gz, rotation: nextRot } : f,
+          f.instanceId === instanceId ? { ...f, gx: Math.round(gx), gz: Math.round(gz) } : f,
         ),
       }));
       return true;
@@ -429,20 +424,16 @@ export function RoomProvider({ children }: { children: React.ReactNode }) {
     [canPlaceFurniture, room.furniture, updateRoom],
   );
 
-  const rotateFurniture = useCallback(
-    (instanceId: string): boolean => {
-      const target = room.furniture.find((f) => f.instanceId === instanceId);
-      if (!target) return false;
-      const nextRot = (((target.rotation + 90) % 360) as FurnitureRotation);
+  const flipFurniture = useCallback(
+    (instanceId: string) => {
       updateRoom((prev) => ({
         ...prev,
         furniture: prev.furniture.map((f) =>
-          f.instanceId === instanceId ? { ...f, rotation: nextRot } : f,
+          f.instanceId === instanceId ? { ...f, flipped: !f.flipped } : f,
         ),
       }));
-      return true;
     },
-    [room.furniture, updateRoom],
+    [updateRoom],
   );
 
   const removeFurniture = useCallback(
@@ -458,7 +449,7 @@ export function RoomProvider({ children }: { children: React.ReactNode }) {
 
   const buyCatalogItem = useCallback(
     (catalogId: string): boolean => {
-      const item = CATALOG_MAP.get(catalogId);
+      const item = CATALOG_2D_MAP.get(catalogId);
       if (!item || (item.personalOnly && !isPersonal)) return false;
       if (room.wallet.unlockedCatalogIds.includes(catalogId)) return true;
       if (room.wallet.coins < item.priceCoins) return false;
@@ -532,8 +523,8 @@ export function RoomProvider({ children }: { children: React.ReactNode }) {
   const movePrimaryChibiTo = useCallback(
     (gx: number, gz: number) => {
       updateRoom((prev) => {
-        const clampedX = Math.max(0.5, Math.min(prev.gridSize - 0.5, gx));
-        const clampedZ = Math.max(0.5, Math.min(prev.gridSize - 0.5, gz));
+        const clampedX = Math.max(0, Math.min(prev.gridSize - 1, Math.round(gx)));
+        const clampedZ = Math.max(0, Math.min(prev.gridSize - 1, Math.round(gz)));
         return {
           ...prev,
           chibis: prev.chibis.map((c, idx) =>
@@ -545,9 +536,29 @@ export function RoomProvider({ children }: { children: React.ReactNode }) {
     [updateRoom],
   );
 
+  const triggerEmote = useCallback(
+    (emote: ChibiEmote) => {
+      updateRoom((prev) => ({
+        ...prev,
+        chibis: prev.chibis.map((c, idx) => (idx === 0 ? { ...c, activeEmote: emote } : c)),
+      }));
+      if (emoteTimer.current) clearTimeout(emoteTimer.current);
+      emoteTimer.current = setTimeout(() => {
+        updateRoom((prev) => ({
+          ...prev,
+          chibis: prev.chibis.map((c, idx) =>
+            idx === 0 ? { ...c, activeEmote: undefined } : c,
+          ),
+        }));
+      }, 4500);
+    },
+    [updateRoom],
+  );
+
   const toggleTask = useCallback(
     (taskId: string): boolean => {
       let rewarded = false;
+      const ch = room.chibis[0];
       updateRoom((prev) => {
         const tasks = prev.tasks.map((t) => {
           if (t.id !== taskId) return t;
@@ -566,10 +577,10 @@ export function RoomProvider({ children }: { children: React.ReactNode }) {
             : prev.wallet,
         };
       });
-      if (rewarded) triggerCoinBurst(10, 0, -1);
+      if (rewarded) triggerCoinBurst(10, ch?.gx ?? 3, ch?.gz ?? 3);
       return rewarded;
     },
-    [triggerCoinBurst, updateRoom],
+    [room.chibis, triggerCoinBurst, updateRoom],
   );
 
   const addTask = useCallback(
@@ -597,6 +608,7 @@ export function RoomProvider({ children }: { children: React.ReactNode }) {
   const toggleHabitDay = useCallback(
     (habitId: string, dayIdx: number): boolean => {
       let rewarded = false;
+      const ch = room.chibis[0];
       updateRoom((prev) => {
         const habits = prev.habits.map((h) => {
           if (h.id !== habitId) return h;
@@ -617,10 +629,10 @@ export function RoomProvider({ children }: { children: React.ReactNode }) {
             : prev.wallet,
         };
       });
-      if (rewarded) triggerCoinBurst(15, -1.5, 0.5);
+      if (rewarded) triggerCoinBurst(15, ch?.gx ?? 3, ch?.gz ?? 3);
       return rewarded;
     },
-    [triggerCoinBurst, updateRoom],
+    [room.chibis, triggerCoinBurst, updateRoom],
   );
 
   const addHabit = useCallback(
@@ -698,7 +710,7 @@ export function RoomProvider({ children }: { children: React.ReactNode }) {
           ...parsed.data,
           spaceId,
           furniture: !isPersonal
-            ? parsed.data.furniture.filter((f) => !CATALOG_MAP.get(f.catalogId)?.personalOnly)
+            ? parsed.data.furniture.filter((f) => !CATALOG_2D_MAP.get(f.catalogId)?.personalOnly)
             : parsed.data.furniture,
         };
         updateRoom(() => next);
@@ -714,15 +726,41 @@ export function RoomProvider({ children }: { children: React.ReactNode }) {
     updateRoom(() => getDefaultState(spaceId, isPersonal));
   }, [isPersonal, spaceId, updateRoom]);
 
+  // 3 Positive Life-Sim Gauges (never penalize below comfortable baseline)
+  const lifeSim = useMemo<LifeSimStats>(() => {
+    const totalTasks = Math.max(1, room.tasks.length);
+    const doneTasks = room.tasks.filter((t) => t.done).length;
+    const focusPct = Math.min(100, Math.max(25, Math.round(30 + (doneTasks / totalTasks) * 70)));
+
+    let energyPct = 60;
+    if (isPersonal && room.meals.length > 0) {
+      const kcal = room.meals.reduce((s, m) => s + m.calories, 0);
+      energyPct = Math.min(100, Math.max(35, Math.round(35 + Math.min(1, kcal / 2200) * 65)));
+    } else if (!isPersonal) {
+      const totalH = Math.max(1, room.habits.length * 7);
+      const checkedH = room.habits.reduce((s, h) => s + h.days.filter(Boolean).length, 0);
+      energyPct = Math.min(100, Math.max(35, Math.round(35 + (checkedH / totalH) * 65)));
+    }
+
+    const totalChecks = Math.max(1, room.habits.length * 7);
+    const doneChecks = room.habits.reduce((s, h) => s + h.days.filter(Boolean).length, 0);
+    const vibePct = Math.min(100, Math.max(30, Math.round(30 + (doneChecks / totalChecks) * 70)));
+
+    const avg = (focusPct + energyPct + vibePct) / 3;
+    const mood: LifeSimStats['mood'] = avg >= 72 ? 'excited' : avg >= 52 ? 'chill' : 'rest';
+    return { focusPct, energyPct, vibePct, mood };
+  }, [isPersonal, room.habits, room.meals, room.tasks]);
+
   const value = useMemo<RoomContextValue>(
     () => ({
       room,
       isPersonal,
+      lifeSim,
       coinBurst,
       canPlaceFurniture,
       placeFurniture,
       moveFurniture,
-      rotateFurniture,
+      flipFurniture,
       removeFurniture,
       buyCatalogItem,
       addReminder,
@@ -730,6 +768,7 @@ export function RoomProvider({ children }: { children: React.ReactNode }) {
       deleteReminder,
       updatePrimaryChibi,
       movePrimaryChibiTo,
+      triggerEmote,
       toggleTask,
       addTask,
       deleteTask,
@@ -745,11 +784,12 @@ export function RoomProvider({ children }: { children: React.ReactNode }) {
     [
       room,
       isPersonal,
+      lifeSim,
       coinBurst,
       canPlaceFurniture,
       placeFurniture,
       moveFurniture,
-      rotateFurniture,
+      flipFurniture,
       removeFurniture,
       buyCatalogItem,
       addReminder,
@@ -757,6 +797,7 @@ export function RoomProvider({ children }: { children: React.ReactNode }) {
       deleteReminder,
       updatePrimaryChibi,
       movePrimaryChibiTo,
+      triggerEmote,
       toggleTask,
       addTask,
       deleteTask,
