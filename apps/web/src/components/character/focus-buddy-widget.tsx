@@ -15,7 +15,6 @@ import {
   Play,
   Plus,
   RotateCcw,
-  Sparkles,
   Star,
   Trash2,
   Trees,
@@ -26,12 +25,15 @@ import {
   BookOpen,
   User,
 } from 'lucide-react';
-import type { FocusAmbience, FocusVenue } from '@lifune/shared';
+import type { FocusActivity, FocusAmbience, FocusVenue } from '@lifune/shared';
 import { CharacterAvatar } from '@/components/character/character-avatar';
 import { FOCUS_VENUE_META, FocusVenueScene } from '@/components/character/focus-venue-scene';
+import { FocusDeskStage } from '@/components/character/focus-desk-stage';
 import { useCompanion } from '@/providers/companion-provider';
 import { useI18n } from '@/providers/i18n-provider';
 import { cn } from '@/lib/utils';
+
+const ACTIVITY_CYCLE: readonly FocusActivity[] = ['typing', 'reading', 'lofi', 'sketching'];
 
 const VENUE_ORDER: readonly FocusVenue[] = [
   'coffee-shop',
@@ -83,6 +85,7 @@ export function FocusBuddyWidget() {
     cheerFriend,
     setFocusAmbience,
     setFocusAmbienceVolume,
+    setFocusActivity,
     addFocusTask,
     toggleFocusTask,
     removeFocusTask,
@@ -113,6 +116,21 @@ export function FocusBuddyWidget() {
   const venueMeta = FOCUS_VENUE_META[focus.venue];
   const VenueIcon = VENUE_ICONS[focus.venue];
   const invitedFriends = friends.filter((f) => focus.invitedFriendIds.includes(f.id));
+
+  const handleCycleActivity = () => {
+    const idx = ACTIVITY_CYCLE.indexOf(focus.activity);
+    setFocusActivity(ACTIVITY_CYCLE[(idx + 1) % ACTIVITY_CYCLE.length]);
+  };
+
+  const handleEmptySeatClick = () => {
+    const unseated = friends.find((f) => !focus.invitedFriendIds.includes(f.id));
+    if (unseated) {
+      toggleInviteFriend(unseated.id);
+    } else {
+      setFocusMode('friends');
+      setPanelOpen(true);
+    }
+  };
 
   // STATE 1: MINI PILL
   if (focus.viewMode === 'pill') {
@@ -162,13 +180,13 @@ export function FocusBuddyWidget() {
         aria-label="Focus Buddy"
         className="hud-enter fixed inset-x-3 bottom-[calc(4.85rem+env(safe-area-inset-bottom))] z-[60] overflow-hidden rounded-2xl border border-primary/25 bg-card shadow-2xl sm:left-4 sm:right-auto sm:w-[21.5rem] lg:bottom-5 lg:left-[16.25rem]"
       >
-        {/* Mini Live Animated Scene Preview */}
-        <div className="relative h-28 w-full overflow-hidden">
-          <FocusVenueScene venue={focus.venue} className="h-full w-full" />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-black/15 to-black/25" />
+        {/* Mini Live Animated Scene Preview with Seated Characters */}
+        <div className="relative h-32 w-full overflow-hidden">
+          <FocusVenueScene venue={focus.venue} className="absolute inset-0 h-full w-full" />
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/35 via-transparent to-black/35" />
 
-          <div className="absolute top-2.5 inset-x-2.5 flex items-center justify-between gap-2">
-            <span className="inline-flex items-center gap-1 rounded-full bg-black/45 px-2.5 py-0.5 text-[0.65rem] font-semibold text-white">
+          <div className="absolute top-2 inset-x-2.5 z-40 flex items-center justify-between gap-2">
+            <span className="inline-flex items-center gap-1 rounded-full bg-black/50 px-2.5 py-0.5 text-[0.65rem] font-semibold text-white">
               <VenueIcon className="h-3 w-3" />
               {locale === 'en' ? venueMeta.labelEn : venueMeta.labelVi}
             </span>
@@ -178,7 +196,7 @@ export function FocusBuddyWidget() {
                 onClick={() => setFocusViewMode('pill')}
                 title={locale === 'en' ? 'Minimize to pill' : 'Thu gọn thành thanh nhỏ'}
                 aria-label="Minimize"
-                className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-full bg-black/45 text-white hover:bg-black/65"
+                className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-full bg-black/50 text-white hover:bg-black/70"
               >
                 <Minimize2 className="h-3.5 w-3.5" />
               </button>
@@ -187,7 +205,7 @@ export function FocusBuddyWidget() {
                 onClick={() => setFocusViewMode('fullscreen')}
                 title={locale === 'en' ? 'Enter Fullscreen Room' : 'Phóng to phòng Focus'}
                 aria-label="Fullscreen"
-                className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-full bg-black/45 text-white hover:bg-black/65"
+                className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-full bg-black/50 text-white hover:bg-black/70"
               >
                 <Maximize2 className="h-3.5 w-3.5" />
               </button>
@@ -195,24 +213,30 @@ export function FocusBuddyWidget() {
                 type="button"
                 onClick={() => setFocusViewMode('closed')}
                 aria-label="Close"
-                className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-full bg-black/45 text-white hover:bg-black/65"
+                className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-full bg-black/50 text-white hover:bg-black/70"
               >
                 <X className="h-3.5 w-3.5" />
               </button>
             </div>
           </div>
 
-          <div className="absolute bottom-2 inset-x-3 flex items-end justify-between">
-            <div className="font-mono text-2xl font-bold tracking-tight text-white drop-shadow-sm tabular-nums">
-              {formatTimer(focus.remainingSeconds)}
-            </div>
-            <div className="flex -space-x-2">
-              <CharacterAvatar config={authUser.avatar} size={34} showBackdrop />
-              {focus.mode === 'friends' &&
-                invitedFriends.slice(0, 2).map((f) => (
-                  <CharacterAvatar key={f.id} config={f.avatar} size={32} showBackdrop />
-                ))}
-            </div>
+          <div className="pointer-events-none absolute top-9 left-3 z-40 font-mono text-xl font-bold tracking-tight text-white drop-shadow-sm tabular-nums">
+            {formatTimer(focus.remainingSeconds)}
+          </div>
+
+          <div className="relative z-10 h-full">
+            <FocusDeskStage
+              venue={focus.venue}
+              size="card"
+              running={focus.running}
+              locale={locale}
+              selfName={authUser.name}
+              selfAvatar={authUser.avatar}
+              selfActivity={focus.activity}
+              mode={focus.mode}
+              invitedFriends={invitedFriends}
+              cheeredFriendId={focus.cheeredFriendId}
+            />
           </div>
         </div>
 
@@ -424,125 +448,101 @@ export function FocusBuddyWidget() {
         </div>
       </header>
 
-      {/* Main Immersive Stage + Optional Right Overlay Drawer */}
-      <div className="relative z-10 flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-4 pb-5 sm:px-6 lg:flex-row lg:items-end lg:justify-between">
-        {/* Center Stage: Big Timer + Seated Characters */}
-        <div className="flex flex-1 flex-col items-center justify-center gap-6 py-4 text-center">
-          <div className="rounded-3xl border border-white/20 bg-black/40 px-7 py-5 shadow-2xl">
-            <div className="text-[0.7rem] font-semibold uppercase tracking-widest text-white/75">
-              {locale === 'en' ? venueMeta.labelEn : venueMeta.labelVi}
-            </div>
-            <div className="mt-1 font-mono text-5xl font-bold tracking-tight tabular-nums sm:text-6xl">
-              {formatTimer(focus.remainingSeconds)}
-            </div>
-            <div className="mt-3 flex flex-wrap items-center justify-center gap-1.5">
-              {([15, 25, 45] as const).map((min) => (
+      {/* Main Immersive Stage: Upper-sky Timer + 4-Layer Seated Desk anchored bottom */}
+      <div className="relative z-10 flex min-h-0 flex-1 overflow-hidden">
+        <div className="flex min-w-0 flex-1 flex-col justify-between overflow-y-auto">
+          {/* Upper Sky Timer Pill — completely clears the window horizon, chairs & desk */}
+          <div className="flex flex-col items-center px-4 pt-3 sm:pt-5">
+            <div className="flex flex-col items-center gap-2.5 rounded-3xl border border-white/20 bg-black/42 px-6 py-4 text-center shadow-2xl">
+              <div className="flex items-center gap-2 text-[0.65rem] font-semibold uppercase tracking-widest text-white/75">
+                <VenueIcon className="h-3.5 w-3.5" />
+                <span>{locale === 'en' ? venueMeta.labelEn : venueMeta.labelVi}</span>
+              </div>
+              <div className="font-mono text-4xl font-bold leading-none tracking-tight tabular-nums sm:text-5xl">
+                {formatTimer(focus.remainingSeconds)}
+              </div>
+              <div className="flex flex-wrap items-center justify-center gap-1.5">
+                {([15, 25, 45] as const).map((min) => (
+                  <button
+                    key={min}
+                    type="button"
+                    onClick={() => setFocusDuration(min)}
+                    className={cn(
+                      'h-6 cursor-pointer rounded-full border px-2.5 text-[0.68rem] font-medium',
+                      focus.durationMinutes === min
+                        ? 'border-white bg-white text-slate-900'
+                        : 'border-white/25 bg-white/10 text-white/85 hover:bg-white/20',
+                    )}
+                  >
+                    {min}p
+                  </button>
+                ))}
+              </div>
+              <div className="flex items-center justify-center gap-2">
                 <button
-                  key={min}
                   type="button"
-                  onClick={() => setFocusDuration(min)}
-                  className={cn(
-                    'h-7 cursor-pointer rounded-full border px-3 text-xs font-medium',
-                    focus.durationMinutes === min
-                      ? 'border-white bg-white text-slate-900'
-                      : 'border-white/25 bg-white/10 text-white/85 hover:bg-white/20',
-                  )}
+                  onClick={focus.running ? pauseFocus : startFocus}
+                  className="btn-soft inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full bg-white px-5 text-xs font-bold text-slate-900 shadow-md hover:bg-white/90"
                 >
-                  {min}p
+                  {focus.running ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
+                  {focus.running
+                    ? locale === 'en'
+                      ? 'Pause'
+                      : 'Tạm dừng'
+                    : locale === 'en'
+                      ? 'Start'
+                      : 'Bắt đầu'}
                 </button>
-              ))}
-            </div>
-
-            <div className="mt-4 flex items-center justify-center gap-2">
-              <button
-                type="button"
-                onClick={focus.running ? pauseFocus : startFocus}
-                className="btn-soft inline-flex h-10 cursor-pointer items-center gap-2 rounded-full bg-white px-6 text-xs font-bold text-slate-900 shadow-md hover:bg-white/90"
-              >
-                {focus.running ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
-                {focus.running
-                  ? locale === 'en'
-                    ? 'Pause'
-                    : 'Tạm dừng'
-                  : locale === 'en'
-                    ? 'Start Focus'
-                    : 'Bắt đầu tập trung'}
-              </button>
-              <button
-                type="button"
-                onClick={resetFocus}
-                aria-label="Reset"
-                className="btn-soft inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-white/25 bg-white/10 text-white hover:bg-white/20"
-              >
-                <RotateCcw className="h-4 w-4" />
-              </button>
-              <button
-                type="button"
-                onClick={completeFocusNow}
-                className="btn-soft inline-flex h-10 cursor-pointer items-center gap-1 rounded-full border border-amber-300/60 bg-amber-300/20 px-3.5 text-xs font-semibold text-amber-200 hover:bg-amber-300/30"
-              >
-                <Star className="h-3.5 w-3.5" />
-                +1 {locale === 'en' ? 'Star' : 'Sao'}
-              </button>
+                <button
+                  type="button"
+                  onClick={resetFocus}
+                  aria-label="Reset"
+                  className="btn-soft inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-white/25 bg-white/10 text-white hover:bg-white/20"
+                >
+                  <RotateCcw className="h-3.5 w-3.5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={completeFocusNow}
+                  className="btn-soft inline-flex h-9 cursor-pointer items-center gap-1 rounded-full border border-amber-300/60 bg-amber-300/20 px-3 text-xs font-semibold text-amber-200 hover:bg-amber-300/30"
+                >
+                  <Star className="h-3 w-3" />
+                  +1
+                </button>
+              </div>
             </div>
           </div>
 
-          {/* Seated Avatars on Desk */}
-          <div className="flex flex-wrap items-end justify-center gap-5 sm:gap-8">
-            <div className="flex flex-col items-center gap-1.5">
-              <div className={focus.running ? 'char-bob' : undefined}>
-                <CharacterAvatar
-                  config={authUser.avatar}
-                  variant="focus-desk"
-                  activity={focus.activity}
-                  expression={focus.running ? 'calm' : 'happy'}
-                  size={108}
-                />
-              </div>
-              <span className="rounded-full bg-black/50 px-3 py-0.5 text-[0.7rem] font-semibold text-white">
-                {authUser.name} ({locale === 'en' ? 'You' : 'Bạn'})
+          {/* True 4-Layer Seated Desk Stage anchored cleanly to bottom edge */}
+          <div className="relative mt-auto w-full pt-6">
+            <FocusDeskStage
+              venue={focus.venue}
+              size="fullscreen"
+              running={focus.running}
+              locale={locale}
+              selfName={authUser.name}
+              selfAvatar={authUser.avatar}
+              selfActivity={focus.activity}
+              mode={focus.mode}
+              invitedFriends={invitedFriends}
+              cheeredFriendId={focus.cheeredFriendId}
+              onCycleSelfActivity={handleCycleActivity}
+              onCheerFriend={cheerFriend}
+              onEmptySeatClick={handleEmptySeatClick}
+            />
+            <div className="pointer-events-none absolute inset-x-0 bottom-1.5 z-40 hidden justify-center sm:flex">
+              <span className="rounded-full bg-black/45 px-3 py-0.5 text-[0.62rem] font-medium text-white/80">
+                {locale === 'en'
+                  ? 'Click yourself to switch activity · Click empty seat to invite · Click a friend to cheer'
+                  : 'Bấm vào mình để đổi hoạt động · Bấm ghế trống để rủ bạn · Bấm bạn để cổ vũ'}
               </span>
             </div>
-
-            {focus.mode === 'friends' &&
-              invitedFriends.map((f, idx) => {
-                const isCheered = focus.cheeredFriendId === f.id;
-                return (
-                  <div key={f.id} className="flex flex-col items-center gap-1.5">
-                    <div
-                      className={isCheered ? 'char-knock' : focus.running ? 'char-bob' : undefined}
-                      style={{ animationDelay: `${(idx + 1) * 0.45}s` }}
-                    >
-                      <CharacterAvatar
-                        config={f.avatar}
-                        variant="focus-desk"
-                        activity={idx % 2 === 0 ? 'reading' : 'lofi'}
-                        expression={isCheered ? 'happy' : 'calm'}
-                        cheered={isCheered}
-                        size={96}
-                      />
-                    </div>
-                    <div className="flex items-center gap-1.5 rounded-full bg-black/50 py-0.5 pl-2.5 pr-1 text-[0.68rem]">
-                      <span className="font-semibold text-white">{f.name}</span>
-                      <button
-                        type="button"
-                        onClick={() => cheerFriend(f.id)}
-                        title={locale === 'en' ? 'Send quiet cheer' : 'Cổ vũ nhẹ'}
-                        className="inline-flex h-5 cursor-pointer items-center gap-0.5 rounded-full bg-amber-300/25 px-1.5 text-[0.6rem] font-semibold text-amber-200 hover:bg-amber-300/40"
-                      >
-                        <Sparkles className="h-2.5 w-2.5" />
-                        {isCheered ? 'Yay!' : locale === 'en' ? 'Cheer' : 'Cổ vũ'}
-                      </button>
-                    </div>
-                  </div>
-                );
-              })}
           </div>
         </div>
 
         {/* Collapsible Right Panel: Soundscape, Checklist & Friends */}
         {panelOpen && (
-          <aside className="hud-enter w-full shrink-0 space-y-4 rounded-2xl border border-white/20 bg-black/55 p-4 shadow-2xl lg:w-[20.5rem] lg:self-stretch lg:overflow-y-auto">
+          <aside className="hud-enter m-3 ml-0 hidden w-[19.5rem] shrink-0 space-y-4 overflow-y-auto rounded-2xl border border-white/20 bg-black/60 p-4 shadow-2xl lg:block">
             {/* Soundscape */}
             <div className="space-y-2">
               <div className="flex items-center justify-between text-[0.68rem] font-semibold uppercase tracking-wider text-white/75">

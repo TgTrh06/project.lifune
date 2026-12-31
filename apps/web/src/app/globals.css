@@ -457,6 +457,20 @@
   animation: venueTreeSway 6.5s ease-in-out infinite;
 }
 
+@keyframes deskHandTap {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -1.6px, 0);
+  }
+}
+
+.desk-hand-tap {
+  animation: deskHandTap 1.4s ease-in-out infinite;
+}
+
 /* =========================================================================
    Smooth Staircase Pixel Shimmer Skeleton (60fps GPU-composited)
    ========================================================================= */
@@ -610,6 +624,7 @@ a:active > .motion-icon {
   .sky-cloud,
   .marten-tail,
   .hud-enter,
+  .desk-hand-tap,
   .motion-icon--active {
     animation: none !important;
   }
